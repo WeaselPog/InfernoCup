@@ -66,7 +66,7 @@ nav .sp{flex:1 0 12px}
 </style>
 <button class="btn gear" id="gear">Settings</button>
 <nav class="chrome" aria-label="Pages">
-  <a href="#bracket" data-p="bracket">Bracket</a><a href="#setup" data-p="setup">Setup</a><a href="#teams" data-p="teams">Teams</a><a href="#style" data-p="style">Style</a><a href="#schedule" data-p="schedule">Schedule</a><a href="#stats" data-p="stats">Stats</a><a href="#leaders" data-p="leaders">Leaderboard</a><a href="#events" data-p="events">Events</a><a href="#labels" data-p="labels">Labels</a><a href="#stream" data-p="stream">OBS</a><a href="#share" data-p="share">Share</a>
+  <a href="#bracket" data-p="bracket">Bracket</a><a href="#setup" data-p="setup">Setup</a><a href="#teams" data-p="teams">Teams</a><a href="#style" data-p="style">Style</a><a href="#schedule" data-p="schedule">Schedule</a><a href="#stats" data-p="stats">Stats</a><a href="#squads" data-p="squads"><span class="vonly">Teams</span><span class="aonly">Team stats</span></a><a href="#leaders" data-p="leaders">Leaderboard</a><a href="#events" data-p="events">Events</a><a href="#labels" data-p="labels">Labels</a><a href="#stream" data-p="stream">OBS</a><a href="#share" data-p="share">Share</a>
   <span class="sp"></span><button class="btn" id="undo" title="Undo (Ctrl+Z)" disabled>Undo</button><button class="btn" id="redo" title="Redo (Ctrl+Y)" disabled>Redo</button><button class="btn" id="clear" title="Clears results and stats for the stage on screen and every stage after it">Clear results</button>
 </nav>
 <div class="awarn chrome" id="appWarn" hidden></div>
@@ -225,7 +225,7 @@ nav .sp{flex:1 0 12px}
 .evr:first-child{border-top:0}.evr .inp{max-width:280px;font-weight:700}.evr b{font-size:16px}
 .evr small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
 .m.hasst{box-shadow:0 0 0 1.5px var(--ac);cursor:pointer}.ov .m.hasst{box-shadow:none;cursor:default}
-body.viewer nav a:not([data-p=bracket]):not([data-p=leaders]):not([data-p=events]),body.viewer .ownonly,body.viewer #clear,body.viewer #undo,body.viewer #redo{display:none}
+body.viewer nav a:not([data-p=bracket]):not([data-p=leaders]):not([data-p=events]):not([data-p=squads]),body.viewer .ownonly,body.viewer #clear,body.viewer #undo,body.viewer #redo{display:none}
 body.viewer .n{cursor:default}body.viewer .n:hover{background:none}
 .svbg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:grid;place-items:center;padding:16px}
 .svbg[hidden]{display:none}
@@ -269,6 +269,24 @@ body.obslive .wrap{padding:0}
 body.obslive{overflow:hidden}
 @media(max-width:900px){#stage:not(.ov) .board{flex-direction:column}#stage:not(.ov) .board>.fins{flex:1 1 auto}#stage:not(.ov) .fins{flex-direction:row;flex-wrap:wrap}#stage:not(.ov) .fb{flex:1 1 240px}}
 .vb-t,.swp{display:none}
+body.viewer .aonly,body:not(.viewer) .vonly{display:none}
+.tlink{cursor:pointer}.tlink:hover span,.tlink:hover{text-decoration:underline}
+#stage.ov .tlink,body.obslive .tlink{cursor:default;text-decoration:none}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:14px}
+.tcard{background:var(--panel);border:var(--bw) solid var(--line);border-radius:var(--rp);padding:14px 16px;cursor:pointer;text-align:left;color:inherit;font:inherit;display:flex;flex-direction:column;gap:8px}
+.tcard:hover{border-color:var(--ac)}
+.tch{display:flex;align-items:center;gap:10px}.tch .lg{width:34px;height:34px}.tch b{font-family:var(--hf);font-weight:var(--hw);font-size:18px;text-transform:uppercase;line-height:1.1}
+.tch small{display:block;color:var(--mute);font-weight:700;font-size:12px;letter-spacing:.04em}
+.tcard .rost{margin:0}
+.tvh{display:flex;align-items:center;gap:12px;padding:2px 70px 10px 0}.tvh .lg{width:46px;height:46px}.tvh h2{font-size:26px}
+.tvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:6px 0 14px}
+.tvs div{background:var(--box);border:1px solid var(--line);border-radius:var(--rb);padding:8px 10px;text-align:center}.tvs b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.tvs small{color:var(--mute);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.tvr{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
+.tvm{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--box);border:1px solid var(--line);border-radius:var(--rb);padding:7px 10px;font-size:14px}
+.tvm em{font-style:normal;font-weight:800;text-align:center;border-radius:4px;padding:2px 0;font-size:12px}.tvm em.w{background:var(--win);color:var(--ink)}.tvm em.l{background:var(--line);color:var(--mute)}.tvm em.u{color:var(--mute)}
+.tvm small{color:var(--mute);display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.tvm b.sc2{font-variant-numeric:tabular-nums}
+.tvx h3{font-family:var(--bf);font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--ac);margin:4px 0 8px;text-transform:uppercase}
 .rost{grid-column:3/-1;display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:2px}.rost span{font-size:12px;font-weight:600;color:var(--mute);background:var(--box);border:1px solid var(--line);border-radius:4px;padding:2px 7px}
 .watch{margin-top:18px;background:var(--panel);border:var(--bw) solid var(--ac);border-radius:var(--rp);padding:14px 16px 16px;max-width:1100px}.wh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}.wh h3{font-family:var(--bf);font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--ac)}.wh a{color:var(--mute);font-size:13px;font-weight:600}.wv{position:relative;aspect-ratio:16/9;border-radius:calc(var(--rb) + 2px);overflow:hidden;background:#000}.wv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #watch[hidden]{display:none}body.obslive #watch{display:none}
@@ -303,6 +321,9 @@ body.obslive{overflow:hidden}
 .lb .lbh{border-bottom:0;padding:0}
 .lb .lbr i,.lb .lbr b{font-size:12px}
 .lb .lbr i{padding:5px 1px}
+.tvs{grid-template-columns:repeat(2,1fr)}
+.tvh{padding-right:76px}.tvh h2{font-size:22px}
+nav a{padding-left:10px;padding-right:10px}
 }
 </style>
 <main>
@@ -400,6 +421,11 @@ body.obslive{overflow:hidden}
     <div class="row" style="margin-top:10px"><button class="btn pri" id="evNew">Finish event and start a new one</button><button class="btn" id="evArchive">Save a copy without clearing</button></div>
     <p class="hint" id="evMsg"></p></div>
   <div class="card"><h3>Past events</h3><div id="evList"></div></div>
+</div></section>
+
+<section id="p-squads" class="page"><div class="pg">
+  <h2>Teams</h2><p class="hint">Click a team to see its players, results and stats.</p>
+  <div class="tgrid" id="squadList"></div>
 </div></section>
 
 <section id="p-leaders" class="page"><div class="pg">
@@ -751,7 +777,7 @@ function finalsHTML(){
     if(k===3&&pl)h+=`<div class="fb"><h3>${esc(l.thirdBox)}</h3><div class="pl" style="border:0;padding:0">${place(l.p3,team(FIN.win[2]),T[2].name+' '+l.final+' '+l.winner)}${place(l.p4,loserOf(FIN.lastM(2)),T[2].name+' '+l.final+' loser')}</div></div>`}
   return h}
 function standingsHTML(md){const l=L(),st=md.st;
-  return `<div class="fb grow"><h3>${esc(l.standings)}</h3><div class="stn">${md.table.map((r,i)=>`<div class="sr ${r.s}"><i>${i+1}</i><span>${logoImg(r.t)}<span>${esc(nameOf(r.t))}</span></span><b>${r.w}–${r.l}${md.type==='rr'&&r.w+r.l>0?` <small>${r.md>0?'+':''}${r.md}</small>`:''}</b>${r.s==='q'?`<em>${esc(l.qualified)}</em>`:r.s==='e'?`<em>${esc(l.eliminated)}</em>`:'<em></em>'}</div>`).join('')}</div>${md.type==='rr'&&!md.seeding?`<div class="ifn">Top ${Math.min(st.advance,md.n)} ${esc(l.advance)}</div>`:''}</div>`}
+  return `<div class="fb grow"><h3>${esc(l.standings)}</h3><div class="stn">${md.table.map((r,i)=>`<div class="sr ${r.s}"><i>${i+1}</i><span class="tlink" data-team="${r.t}">${logoImg(r.t)}<span>${esc(nameOf(r.t))}</span></span><b>${r.w}–${r.l}${md.type==='rr'&&r.w+r.l>0?` <small>${r.md>0?'+':''}${r.md}</small>`:''}</b>${r.s==='q'?`<em>${esc(l.qualified)}</em>`:r.s==='e'?`<em>${esc(l.eliminated)}</em>`:'<em></em>'}</div>`).join('')}</div>${md.type==='rr'&&!md.seeding?`<div class="ifn">Top ${Math.min(st.advance,md.n)} ${esc(l.advance)}</div>`:''}</div>`}
 function swissSim(recs,W,Lz){const rounds=[];
   for(let r=0;r<20;r++){const act=recs.filter(x=>x.w<W&&x.l<Lz);if(act.length<2)break;
     act.sort((a,b)=>(b.w-b.l)-(a.w-a.l)||b.w-a.w||a.s-b.s);
@@ -851,8 +877,8 @@ function statsViewHTML(si,id,mi){const md=MODELS[si],ts=teamsOf(md,id),e=md.st.s
       return `<div class="svr"><span class="pn"><b>${esc(dispName(x.n)||'Player')}</b><small>${esc(nameOf(ts[k]))}${x.ag?' · '+esc(x.ag):''}</small></span><i>${x.r.toFixed(2)}</i><i>${esc(x.ps||0)}</i><i class="kda">${esc(x.k||0)} / ${esc(x.d||0)} / ${esc(x.a||0)}</i><i class="${pm>0?'pos':pm<0?'neg':''}">${pm>0?'+':''}${pm}</i><i>${esc(x.fb||0)}</i><i>${esc(x.tr||0)}</i><i>${esc(x.pl||0)}</i><i>${esc(x.df||0)}</i></div>`}).join('')+`</div>`};
   return head+tab(0)+tab(1)+`<p class="hint" style="margin-top:12px">R = rating (1.00 is about average for the lobby${mi==='all'&&multi?'; averaged across maps':''}) · PS = performance score${mi==='all'&&multi?' per map':''} · FB = first bloods · TR = trades · PL = plants · DF = defuses</p>`}
 function openModal(html){$('svc').innerHTML=html;$('sv').hidden=false;$('svClose').focus()}
-function closeModal(){$('sv').hidden=true;$('svc').innerHTML='';ED=null;SV=null}
-function openStatsView(si,id){computeAll();const h=statsViewHTML(si,id);if(h){openModal(h);SV={si,id}}}
+function closeModal(){$('sv').hidden=true;$('svc').innerHTML='';ED=null;SV=null;TV=null}
+function openStatsView(si,id){computeAll();const h=statsViewHTML(si,id);if(h){openModal(h);SV={si,id};TV=null}}
 let ED=null;
 const blankMap=()=>({map:'',s:['',''],p:[0,1].map(()=>Array.from({length:5},blankP))});
 function openEditor(si,id){computeAll();const md=MODELS[si],ts=teamsOf(md,id);if(!ok(ts[0])||!ok(ts[1]))return;
@@ -1174,9 +1200,34 @@ function leaders(){const P={};S.stages.forEach((st,si)=>{const md=MODELS[si];if(
 const LBCOLS=[['r','R'],['ps','PS'],['k','K'],['d','D'],['a','A'],['pm','+/\u2013'],['fb','FB']];
 function leaderRows(by,limit,min){const rows=leaders().filter(o=>o.maps>=min).sort((a,b)=>(by==='d'?a[by]-b[by]:b[by]-a[by])||b.r-a.r);return limit?rows.slice(0,limit):rows}
 function leaderTable(rows,by){if(!rows.length)return '<p class="hint" style="margin:0">No player stats yet. Add stats to matches on the Stats page.</p>';
-  return `<div class="lb"><div class="lbr lbh"><b>#</b><b style="text-align:left">Player</b><b>Maps</b>${LBCOLS.map(([k,lab])=>`<b>${lab}</b>`).join('')}</div>`+rows.map((o,i)=>`<div class="lbr"><span class="rk">${i+1}</span><span class="lbp">${logoImg(o.team)}<span><b>${esc(o.n)}</b><small>${esc(nameOf(o.team))}</small></span></span><i>${o.maps}</i>`+
+  return `<div class="lb"><div class="lbr lbh"><b>#</b><b style="text-align:left">Player</b><b>Maps</b>${LBCOLS.map(([k,lab])=>`<b>${lab}</b>`).join('')}</div>`+rows.map((o,i)=>`<div class="lbr"><span class="rk">${i+1}</span><span class="lbp">${logoImg(o.team)}<span><b>${esc(o.n)}</b><small class="tlink" data-team="${o.team}">${esc(nameOf(o.team))}</small></span></span><i>${o.maps}</i>`+
     LBCOLS.map(([k])=>{const v=k==='r'?o.r.toFixed(2):k==='pm'?(o.pm>0?'+':'')+o.pm:o[k];return `<i class="${k===by?'hl':''}${k==='pm'?(o.pm>0?' pos':o.pm<0?' neg':''):''}">${esc(v)}</i>`}).join('')+`</div>`).join('')+`</div>`}
 let lbBy='r';
+/* ---------- team pages ---------- */
+let TV=null;
+function teamData(t){computeAll();const out={mw:0,ml:0,pw:0,pl:0,rd:0,list:[]};
+  MODELS.forEach(md=>{if(md.type==='msg'||!md.known)return;matchesOf(md).forEach(m=>{const k=m.ts.indexOf(t);if(k<0||!ok(m.ts[1-k]))return;
+    const opp=m.ts[1-k],ff=ffOf(md.st,m.id,m.ts),sc=scoreOfSt(md.st,m.id,m.ts),bo=boOf(md,m.id),e=hasStats(md.st,m.id,m.ts)?md.st.stats[m.id]:null;
+    let my='',their='';if(ff){my=ff.k===k?'FF':'W';their=ff.k===k?'W':'FF'}else if(sc&&sc[0]!==''&&sc[1]!==''){my=sc[k];their=sc[1-k]}
+    if(m.w!=null){m.w===t?out.mw++:out.ml++}
+    const maps=e?e.maps.filter(x=>x.s&&x.s[0]!==''&&x.s[1]!==''):[];
+    if(maps.length)maps.forEach(x=>{const a=+x.s[k],b=+x.s[1-k];a>b?out.pw++:b>a?out.pl++:0;out.rd+=a-b});
+    else if(!ff&&sc&&sc[0]!==''&&sc[1]!==''){if(bo===1){const a=+sc[k],b=+sc[1-k];a>b?out.pw++:b>a?out.pl++:0;out.rd+=a-b}else{out.pw+=+sc[k]||0;out.pl+=+sc[1-k]||0}}
+    out.list.push({md,id:m.id,opp,w:m.w,my,their,bo,maps:maps.map(x=>x.map).filter(Boolean),tm:md.st.times&&md.st.times[m.id],hs:!!e})})});
+  return out}
+function openTeam(t,keep){t=+t;if(!ok(t))return;const d=teamData(t),l=L(),ros=rosterOf(t),pl=leaders().filter(o=>o.team===t).sort((a,b)=>b.r-a.r);
+  const res=d.list.map(x=>{const done=x.w!=null,win=x.w===t;
+    return `<div class="tvm"${x.hs?` data-sview="${x.md.i}" data-mid="${x.id}" style="cursor:pointer"`:''}><em class="${done?(win?'w':'l'):'u'}">${done?(win?'W':'L'):'\u2013'}</em><span>vs ${logoImg(x.opp)} <b>${esc(nameOf(x.opp))}</b><small>${esc(x.md.st.name)}${x.bo>1?' \u00b7 Bo'+x.bo:''}${x.maps.length?' \u00b7 '+esc(x.maps.join(', ')):''}${!done&&x.tm?' \u00b7 '+esc(fmtTime(x.tm)):''}${x.hs?' \u00b7 tap for stats':''}</small></span><b class="sc2">${x.my!==''?esc(x.my)+' \u2013 '+esc(x.their):done?'':'upcoming'}</b></div>`}).join('');
+  const html=`<div class="tvx"><div class="tvh">${logoImg(t)}<div><h2>${esc(nameOf(t))}</h2></div></div>
+    ${ros.length?`<div class="rost" style="margin:0 0 12px">${ros.map(p=>`<span>${esc(p.name||p.riot)}</span>`).join('')}</div>`:''}
+    <div class="tvs"><div><b>${d.mw}\u2013${d.ml}</b><small>Matches</small></div><div><b>${d.pw}\u2013${d.pl}</b><small>Maps</small></div><div><b>${d.rd>0?'+':''}${d.rd}</b><small>Round diff</small></div>${pl.length?`<div><b>${(pl.reduce((a,o)=>a+o.r*o.maps,0)/pl.reduce((a,o)=>a+o.maps,0)).toFixed(2)}</b><small>Avg rating</small></div>`:''}</div>
+    <h3>Players</h3><div style="overflow-x:auto;margin-bottom:14px">${pl.length?leaderTable(pl,'r'):'<p class="hint" style="margin:0">No player stats for this team yet.</p>'}</div>
+    <h3>Matches</h3><div class="tvr">${res||'<p class="hint" style="margin:0">No matches yet.</p>'}</div></div>`;
+  if(keep){$('svc').innerHTML=html;return}openModal(html);TV=t}
+function renderSquads(){if(!$('p-squads').classList.contains('on'))return;
+  $('squadList').innerHTML=Array.from({length:S.count},(_,t)=>{const d=teamData(t),r=rosterOf(t);
+    return `<button class="tcard" data-team="${t}"><div class="tch">${logoImg(t)}<div><b>${esc(nameOf(t))}</b><small>${d.mw}\u2013${d.ml} matches \u00b7 ${d.pw}\u2013${d.pl} maps</small></div></div>${r.length?`<div class="rost">${r.map(p=>`<span>${esc(p.name||p.riot)}</span>`).join('')}</div>`:''}</button>`}).join('')}
+document.addEventListener('click',e=>{const tl=e.target.closest('[data-team]');if(!tl||document.body.classList.contains('obslive')||e.target.closest('#stage.ov'))return;e.preventDefault();e.stopPropagation();openTeam(tl.dataset.team)},true);
 function renderLeaders(){if(!$('p-leaders').classList.contains('on'))return;computeAll();
   $('lbSort').innerHTML='<span class="hint" style="margin:0">Sort by</span>'+LBCOLS.map(([k,lab])=>`<button class="btn${k===lbBy?' on':''}" data-lb-by="${k}">${lab==='R'?'Rating':lab==='PS'?'Perf. score':lab==='K'?'Kills':lab==='D'?'Fewest deaths':lab==='A'?'Assists':lab==='FB'?'First bloods':'+/\u2013'}</button>`).join('');
   $('lbBody').innerHTML=`<div style="overflow-x:auto">${leaderTable(leaderRows(lbBy,0,1),lbBy)}</div>`}
@@ -1223,7 +1274,7 @@ function renderWatch(){const el=$('watch');if(!el)return;const e=PUBLIC&&!ARCHVI
 function renderBoard(){if(document.body.classList.contains('notyours'))return;computeAll();if(liveMode()&&OVMODE!=='bracket'&&renderOverlayMode()){renderPreview();return}$('stage').innerHTML=liveMode()?stageHTML(viewIndex(),true):(ARCHVIEW?'':VIEWER?viewerBar():nextNotice())+stageHTML(viewIndex(),false);fit();renderPreview();renderWatch()}
 let pend=false;
 function schedule(){if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;applyTheme();renderBoard();save(true)})}
-function refreshAll(){applyTheme();renderBoard();save();renderStreamCtl();renderLeaders()}
+function refreshAll(){applyTheme();renderBoard();save();renderStreamCtl();renderLeaders();renderSquads();if(TV!=null&&!$('sv').hidden)openTeam(TV,true)}
 
 /* ---------- settings pages ---------- */
 const COLORS=[['accent','Accent'],['bg','Page background'],['panel','Panels'],['box','Match boxes'],['line','Lines and borders'],['text','Text'],['muted','Faded text'],['t2','Middle / 2nd bracket border'],['t3','Lower bracket border'],['p1c','1st place team name'],['p2c','2nd place team name'],['p3c','3rd place team name']];
@@ -1276,15 +1327,16 @@ function setCount(n){viewIdx=null;n=Math.max(2,Math.min(64,Math.round(+n)||2));
   while(S.teams.length<n)S.teams.push({name:DEMO[S.teams.length]||'Team '+(S.teams.length+1),logo:''});S.count=n;syncControls();restructure()}
 
 /* ---------- routing ---------- */
-const PAGES=['bracket','setup','teams','schedule','stats','leaders','events','style','labels','stream','share'];
-function route(){const h=location.hash.slice(1),p=VIEWER?(['leaders','events'].includes(h)?h:'bracket'):(PAGES.includes(h)?h:'bracket');
+const PAGES=['bracket','setup','teams','schedule','stats','squads','leaders','events','style','labels','stream','share'];
+function route(){const h=location.hash.slice(1),p=VIEWER?(['leaders','events','squads'].includes(h)?h:'bracket'):(PAGES.includes(h)?h:'bracket');
   PAGES.forEach(x=>$('p-'+x).classList.toggle('on',x===p));
-  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));renderPreview();if(p==='schedule')renderSchedule();if(p==='stats')renderStatsPage();if(p==='leaders')renderLeaders();if(p==='events')renderEvents();if(p==='stream')renderStreamCtl()}
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));renderPreview();if(p==='schedule')renderSchedule();if(p==='stats')renderStatsPage();if(p==='leaders')renderLeaders();if(p==='squads')renderSquads();if(p==='events')renderEvents();if(p==='stream')renderStreamCtl()}
 addEventListener('hashchange',route);
 addEventListener('resize',()=>{fit();renderPreview()});
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
+  const tvs=e.target.closest('#svc [data-sview]');if(tvs){openStatsView(+tvs.dataset.sview,tvs.dataset.mid);return}
   const mb=e.target.closest('#stage .m.hasst');
   if(VIEWER){if(mb)openStatsView(+mb.dataset.st,mb.dataset.m);else{const v=e.target.closest('[data-view]');if(v){S.obsStage=+v.dataset.view;renderBoard()}}return}
   if(mb&&!e.target.closest('.n,.sc')){openStatsView(+mb.dataset.st,mb.dataset.m);return}

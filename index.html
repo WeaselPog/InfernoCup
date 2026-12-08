@@ -606,7 +606,7 @@ function elimPlaces(){const P={};if(!FIN||!M)return P;let c=null,r=null,t3=null;
   else{const g=FIN.gf&&M[FIN.gf],gw=g?winner(g):null,up=team(FIN.win[0]);
     if(gw!=null){if(gw===up||!FIN.gf2){c=gw;r=loserOf(FIN.gf)}else{const w2=winner(M[FIN.gf2]);if(w2!=null){c=w2;r=loserOf(FIN.gf2)}}}
     t3=CK===2?loserOf(FIN.lastM(1)):team(FIN.win[2])}
-  if(!ok(c))t3=null;P._lf=CK===2?FIN.lastM(1):null;P._ms=new Set((CK===1?[FIN.lastM(0),FIN.third]:[FIN.gf,FIN.gf2,FIN.lastM(CK-1)]).filter(Boolean));[[c,1],[r,2],[t3,3]].forEach(([t,k])=>{if(ok(t)&&!(t in P))P[t]=k});return P}
+  if(!ok(c)&&CK===1)t3=null;P._lf=CK===2?FIN.lastM(1):null;P._ms=new Set((CK===1?[FIN.lastM(0),FIN.third]:[FIN.gf,FIN.gf2,FIN.lastM(CK-1)]).filter(Boolean));[[c,1],[r,2],[t3,3]].forEach(([t,k])=>{if(ok(t)&&!(t in P))P[t]=k});return P}
 const loserOf=id=>{if(!id)return null;const m=M[id],w=winner(m);if(w==null)return null;const ts=m.s.map(team);return w===ts[0]?ts[1]:ts[0]};
 function gf2Live(){if(!FIN.gf2)return false;const w=winner(M[FIN.gf]);return w!=null&&w===team(FIN.win[1])}
 function champOf(){if(CK===1)return team(FIN.win[0]);const gw=winner(M[FIN.gf]);if(gw==null)return null;

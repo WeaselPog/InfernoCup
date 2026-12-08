@@ -120,6 +120,14 @@ nav .sp{flex:1 0 12px}
 .pl span .lg{width:26px;height:26px}
 .pl span.tbd{color:var(--mute)}
 .mst{position:relative}
+.tierset{display:grid;grid-template-columns:minmax(0,1fr);border:var(--bw) solid var(--ac);border-radius:var(--rp);background:var(--panel);overflow:hidden}
+.ov .tierset{grid-template-columns:max-content}
+.ov .tierset .tier{grid-template-columns:minmax(0,1fr)}
+.tierset .tier{border:0;border-radius:0;background:none}
+.tierset .tier+.tier{border-top:var(--bw) solid var(--line)}
+.tierset .tl{border-top:0;border-bottom:1px solid var(--line)}
+.tierset .tl h2{color:var(--bc)}
+.board.nofin{grid-template-columns:minmax(0,1fr)}.ov .board.nofin{grid-template-columns:max-content}
 .res .s .n{cursor:default}.res .s.lose{color:var(--mute)}.fb .m{position:relative}
 .m.done{transition:transform .15s ease,box-shadow .15s ease}
 .m.done:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 0 2px var(--ac);z-index:5}
@@ -626,7 +634,7 @@ function tierHTML(ti){
   const n=tr.rounds.reduce((a,r)=>a+r.length,0);
   const bc=['var(--ac)','var(--t2)','var(--t3)'][ti];
   const losses=CK===1?l.single:ti+' '+(ti===1?l.loss:l.losses);
-  return `<section class="tier" style="--bc:${bc}"><div class="tb"><div class="cv" style="width:${W}px;height:${H+HD}px"><svg width="${W}" height="${H+HD}" fill="none" stroke-width="${th.lineW}">${paths}</svg>${heads}${boxes}</div></div><div class="tl"><h2>${esc(tr.name)} ${esc(l.bracket)}</h2>${th.showLosses?`<b>${esc(losses)}</b>`:''}${th.showCounts?`<small>${n} ${esc(l.matches)}</small>`:''}</div></section>`}
+  return `<section class="tier" style="--bc:${bc}"><div class="tl"><h2>${esc(tr.name)} ${esc(l.bracket)}</h2>${th.showLosses?`<b>${esc(losses)}</b>`:''}${th.showCounts?`<small>${n} ${esc(l.matches)}</small>`:''}</div><div class="tb"><div class="cv" style="width:${W}px;height:${H+HD}px"><svg width="${W}" height="${H+HD}" fill="none" stroke-width="${th.lineW}">${paths}</svg>${heads}${boxes}</div></div></section>`}
 function place(n,t,fb){return `<div><b>${esc(n)}</b>${ok(t)?`<span>${logoImg(t)}${esc(nameOf(t))}</span>`:`<span class="tbd">${esc(fb)}</span>`}</div>`}
 function finalsHTML(){
   const k=CK,l=L(),pl=S.theme.showPlaces;let h='';
@@ -681,7 +689,7 @@ function subText(md){if(S.subtitle.trim())return S.subtitle;
 function stageHTML(vi,ov){const t=S.theme,md=MODELS[vi];if(!md)return '';
   const head=(!ov&&(t.showTitle||t.showSub)?`<header class="sh">${t.showTitle?`<h1>${esc(S.title||'Tournament')}</h1>`:''}${t.showSub?`<p>${esc(subText(md))}</p>`:''}</header>`:'')+(t.showRoad&&MODELS.length>1?roadHTML(vi):'');
   let body;
-  if(md.type==='elim'){useModel(md);body=`<div class="board"><div class="tiers">${T.map((_,i)=>tierHTML(i)).join('')}</div><aside class="fins">${finalsHTML()}</aside></div>`}
+  if(md.type==='elim'){useModel(md);body=`<div class="board${ov?' nofin':''}"><div class="tiers"><div class="tierset">${T.map((_,i)=>tierHTML(i)).join('')}</div></div>${ov?'':`<aside class="fins">${finalsHTML()}</aside>`}</div>`}
   else if(md.type==='msg')body=`<div class="fb" style="max-width:520px"><h3>${esc(md.st.name)}</h3><div class="vs" style="font-size:15px">${esc(md.msg)}</div></div>`;
   else body=groupHTML(md);
   return head+body}

@@ -128,6 +128,7 @@ nav .sp{flex:1 0 12px}
 .ov .tierset .tier{grid-template-columns:minmax(0,1fr)}
 .tierset .tier{border:0;border-radius:0;background:none}
 .tierset .tier+.tier{border-top:var(--bw) solid var(--line)}
+.tl{border-top:0!important;border-bottom:1px solid var(--line)}
 .tierset .tl{border-top:0;border-bottom:1px solid var(--line)}
 .tierset .tl h2{color:var(--bc)}
 .board.nofin{grid-template-columns:minmax(0,1fr)}.ov .board.nofin{grid-template-columns:max-content}
@@ -270,7 +271,7 @@ body.obslive{overflow:hidden}
   <div class="card" id="bkCard"><h3>Backup</h3><p class="hint" style="margin-top:0">Your tournament is saved only in this browser. Save a backup file now and then (before a stream, after each match day) so clearing Chrome can't wipe it.</p>
     <div class="row" style="margin-top:10px"><button class="btn pri" id="bkSave">Save backup file</button><label class="btn" style="display:inline-flex;align-items:center">Load backup file<input type="file" accept=".json,application/json" id="bkLoad" hidden></label></div>
     <p class="hint" id="bkMsg"></p></div>
-  <div class="card"><h3>Testing</h3><p class="hint" style="margin-top:0">Fills in random results for the stage that's on screen, so you can see how the bracket and overlays look. Don't use it during a real tournament (Undo takes it back).</p>
+  <div class="card"><h3>Testing</h3><p class="hint" style="margin-top:0">Fills in random results and realistic fake player stats for the stage that's on screen, so you can see how the bracket, stats, leaderboard and overlays look. Don't use it during a real tournament (Undo takes it back).</p>
     <div class="row" style="margin-top:10px"><button class="btn" id="sim">Simulate results</button></div></div>
   <div class="card"><h3>Start over</h3><button class="btn" id="wipe">Reset everything to default</button><p class="hint">Clears teams, logos, stages, style and labels.</p></div>
 </div></section>
@@ -683,7 +684,7 @@ function colsHTML(md){const l=L(),st=md.st,sw=md.type==='swiss';
   return `<div class="cols">${cols.join('')}</div>`}
 function groupHTML(md){const st=md.st,l=L(),th=S.theme,sw=md.type==='swiss';
   const info=sw?`<b>${st.wins} ${esc(l.toQualify)}</b><small>${st.losses} ${esc(l.lossesOut)}</small>`:`<b>${md.n} teams</b>${md.seeding?'':`<small>Top ${Math.min(st.advance,md.n)} ${esc(l.advance)}</small>`}`;
-  return `<div class="board"><div class="tiers"><section class="tier" style="--bc:var(--ac)"><div class="tb">${colsHTML(md)}</div><div class="tl"><h2>${esc(st.name)}</h2>${th.showLosses?info:''}</div></section></div><aside class="fins">${standingsHTML(md)}</aside></div>`}
+  return `<div class="board"><div class="tiers"><section class="tier" style="--bc:var(--ac)"><div class="tl"><h2>${esc(st.name)}</h2>${th.showLosses?info:''}</div><div class="tb">${colsHTML(md)}</div></section></div><aside class="fins">${standingsHTML(md)}</aside></div>`}
 function roadHTML(vi){const l=L();
   return `<div class="road">${MODELS.map((m,i)=>{const done=m.known&&m.complete,live=i===CURI&&!done;
     return `<button class="rs${i===vi?' on':''}${live?' live':''}${done?' done':''}" data-view="${i}"><b>${esc(m.st.name)}</b><small>${esc(done?l.complete:live?l.live:l.upnext)}</small></button>${i<MODELS.length-1?'<span class="ra" aria-hidden="true">→</span>':''}`}).join('')}</div>`}
@@ -1092,11 +1093,26 @@ $('noLogos').onclick=()=>{S.teams.forEach(t=>t.logo='');renderTeams();refreshAll
 $('lbReset').onclick=()=>{S.labels=Object.assign({},LABELS0);syncControls();refreshAll()};
 let clearT=0;$('clear').onclick=()=>{const b=$('clear');if(Date.now()-clearT>4000){clearT=Date.now();b.textContent='Click again to clear';b.classList.add('pri');setTimeout(()=>{b.textContent='Clear results';b.classList.remove('pri')},4000);return}
   clearT=0;b.textContent='Clear results';b.classList.remove('pri');computeAll();clearFrom(viewIndex(false));refreshAll();renderRoad()};
+const FMAPS=['Ascent','Bind','Haven','Lotus','Sunset','Split','Icebox','Abyss','Pearl','Breeze','Fracture','Corrode'];
+const FAGENTS=['Jett','Raze','Omen','Sova','Killjoy','Cypher','Sage','Skye','Viper','Breach','Fade','Gekko','Clove','Neon','Reyna','Astra','Harbor','KAY/O','Iso','Deadlock','Chamber','Yoru','Phoenix','Brimstone','Tejo','Waylay','Vyse'];
+const FHANDLES=['Blaze','Nova','Vex','Kairo','Zephyr','Rift','Echo','Juno','Hex','Talon','Mako','Onyx','Pyro','Sable','Drift','Frost','Ghost','Lynx','Orbit','Quill','Rook','Saint','Tempo','Volt','Wraith','Yuki','Ziggy','Cobalt','Dusk','Flux','Grim','Ion'];
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function fakeRoster(t){const tag=(nameOf(t).replace(/[^A-Za-z0-9]/g,'').slice(0,4)||'T'+(t+1)).toUpperCase();return Array.from({length:5},(_,i)=>tag+' '+FHANDLES[(t*7+i*5)%FHANDLES.length])}
+function fakeMap(ts,ra,rb,mapName){const R=ra+rb,ag=FAGENTS.slice().sort(()=>Math.random()-.5),won=[ra,rb];
+  const kills=[0,1].map(k=>Math.max(10,Math.round(R*(3.1+(won[k]/R-.5)*1.6))+rnd(-4,4)));
+  const team=k=>{const names=fakeRoster(ts[k]),w=names.map(()=>.6+Math.random()),sw=w.reduce((a,b)=>a+b,0),dw=names.map(()=>.7+Math.random()*.6),sd=dw.reduce((a,b)=>a+b,0),fbT=Math.round(won[k]*.55)+rnd(1,3);
+    return names.map((n,i)=>{const kk=Math.max(2,Math.round(kills[k]*w[i]/sw)),d=Math.max(3,Math.round(kills[1-k]*dw[i]/sd)),a=Math.max(0,Math.round(kk*(.25+Math.random()*.5)));
+      return {n,ag:ag[k*5+i],ps:String(Math.round(kk/R*190+a/R*45+rnd(40,80))),k:String(kk),d:String(d),a:String(a),fb:String(Math.max(0,Math.round(fbT*w[i]/sw))),tr:String(rnd(1,8)),pl:String(rnd(0,5)),df:String(rnd(0,3))}})};
+  return {map:mapName,s:[String(ra),String(rb)],p:[team(0),team(1)]}}
+function fakeRounds(winSide){const ot=Math.random()<.12,w=ot?rnd(14,16):13,l=ot?w-2:rnd(3,11);return winSide===0?[w,l]:[l,w]}
+function fakeSeries(ts,k,bo){const pool=FMAPS.slice().sort(()=>Math.random()-.5);
+  if(bo===1){const [a,b]=fakeRounds(k);return {maps:[fakeMap(ts,a,b,pool[0])],v:[String(a),String(b)]}}
+  const need=Math.ceil(bo/2),lw=rnd(0,need-1),seq=Array(need-1).fill(k).concat(Array(lw).fill(1-k)).sort(()=>Math.random()-.5).concat([k]);
+  return {maps:seq.map((side,i)=>{const [a,b]=fakeRounds(side);return fakeMap(ts,a,b,pool[i])}),v:k?[String(lw),String(need)]:[String(need),String(lw)]}}
 $('sim').onclick=()=>{computeAll();const vi=viewIndex(false);
   for(let it=0;it<80;it++){computeAll();const md=MODELS[vi];if(!md||!md.known||md.type==='msg')break;let n=0;
-    for(const m of matchesOf(md))if(ok(m.ts[0])&&ok(m.ts[1])&&m.w==null){const k=Math.random()<.5?0:1,bo=boOf(md,m.id),need=Math.ceil(bo/2),
-      hi=String(bo>1?need:13),lo=String(Math.floor(Math.random()*(bo>1?need:12)));
-      md.st.results[m.id]=m.ts[k];md.st.scores[m.id]={t:m.ts,v:k?[lo,hi]:[hi,lo]};n++}
+    for(const m of matchesOf(md))if(ok(m.ts[0])&&ok(m.ts[1])&&m.w==null){const k=Math.random()<.5?0:1,bo=boOf(md,m.id),fs=fakeSeries(m.ts,k,bo);
+      md.st.results[m.id]=m.ts[k];md.st.scores[m.id]={t:m.ts,v:fs.v};md.st.stats[m.id]={t:m.ts,maps:fs.maps};n++}
     if(!n)break}
   refreshAll();renderRoad()};
 let wipeT=0;$('wipe').onclick=()=>{const b=$('wipe');if(Date.now()-wipeT>4000){wipeT=Date.now();b.textContent='Click again to confirm';setTimeout(()=>b.textContent='Reset everything to default',4000);return}

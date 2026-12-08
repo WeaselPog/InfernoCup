@@ -574,8 +574,8 @@ function rrModel(st,ent){
       const id=`r${r}m${ms.length}`,v=st.results[id],ts=[a,b],w=(ok(a)&&ok(b)&&(v===a||v===b))?v:null,m={id,ts,w};ms.push(m);md.byId[id]=m;md.matches.push(m);if(w!=null)applyResult(st,R,m)}
     md.rounds.push({ms});arr=[arr[0],arr[n-1],...arr.slice(1,n-1)]}
   const adv=Math.min(st.advance,ent.length);
-  md.table=standings(md,R,seedOf,(x,i)=>i<adv?'q':'');
   md.complete=md.matches.every(m=>m.w!=null);
+  md.table=standings(md,R,seedOf,(x,i)=>md.complete&&i<adv?'q':md.complete?'e':'');
   md.advancers=md.table.slice(0,adv).map(x=>x.t);md.expectedOut=adv;
   return md}
 function computeAll(){MODELS=[];let ent=Array.from({length:S.count},(_,i)=>i),known=true;
@@ -918,8 +918,8 @@ function renderStreamCtl(){if(!$('p-stream').classList.contains('on')||VIEWER)re
 /* ---------- render ---------- */
 function fitStage(el,W,H){const t=S.theme,p=+t.obsPad;el.style.transform='';
   const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)return;
-  const s=Math.min(t.obsMax/100,(W-2*p)/w,(H-2*p)/h);const x=p;
-  el.style.transform=`translate(${x}px,${p}px) scale(${s})`}
+  const s=Math.min(t.obsMax/100,(W-2*p)/w,(H-2*p)/h);const x=Math.max(p,(W-w*s)/2),y=Math.max(p,(H-h*s)/2);
+  el.style.transform=`translate(${x}px,${y}px) scale(${s})`}
 function fit(){if(!liveMode())return;if(OVMODE==='now'||OVMODE==='nowbox'){$('stage').style.transform='';renderOverlayMode();return}fitStage($('stage'),innerWidth,innerHeight)}
 function renderPreview(){if(!MODELS.length)return;
   document.querySelectorAll('[data-pv]').forEach(pv=>{if(!pv.offsetParent)return;

@@ -67,7 +67,7 @@ nav .sp{flex:1 0 12px}
 <button class="btn gear" id="gear">Settings</button>
 <nav class="chrome" aria-label="Pages">
   <a href="#bracket" data-p="bracket">Bracket</a><a href="#setup" data-p="setup">Setup</a><a href="#teams" data-p="teams">Teams</a><a href="#style" data-p="style">Style</a><a href="#schedule" data-p="schedule">Schedule</a><a href="#stats" data-p="stats">Stats</a><a href="#leaders" data-p="leaders">Leaderboard</a><a href="#labels" data-p="labels">Labels</a><a href="#stream" data-p="stream">OBS</a><a href="#share" data-p="share">Share</a>
-  <span class="sp"></span><button class="btn" id="undo" title="Undo (Ctrl+Z)" disabled>Undo</button><button class="btn" id="redo" title="Redo (Ctrl+Y)" disabled>Redo</button><button class="btn" id="clear" title="Clears results for the stage on screen and every stage after it">Clear results</button>
+  <span class="sp"></span><button class="btn" id="undo" title="Undo (Ctrl+Z)" disabled>Undo</button><button class="btn" id="redo" title="Redo (Ctrl+Y)" disabled>Redo</button><button class="btn" id="clear" title="Clears results and stats for the stage on screen and every stage after it">Clear results</button>
 </nav>
 
 <style>
@@ -989,7 +989,7 @@ function syncControls(){
     const o=document.querySelector(`[data-o="${el.dataset.th}"]`);if(o)o.textContent=v+el.dataset.u});
   document.querySelectorAll('[data-lb]').forEach(el=>el.value=S.labels[el.dataset.lb]);
   renderTeams()}
-function clearFrom(i){for(let j=Math.max(0,i);j<S.stages.length;j++){S.stages[j].results={};S.stages[j].scores={}}}
+function clearFrom(i){for(let j=Math.max(0,i);j<S.stages.length;j++){S.stages[j].results={};S.stages[j].scores={};S.stages[j].stats={}}}
 function restructure(){clearFrom(0);refreshAll()}
 function renderRoad(){const n=S.stages.length;
   const numF=(i,k,lab,mi,ma)=>`<label class="f" style="width:170px">${lab}<input type="number" min="${mi}" max="${ma}" data-sopt="${i}" data-key="${k}" value="${S.stages[i][k]}"></label>`;

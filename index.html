@@ -120,6 +120,7 @@ nav .sp{flex:1 0 12px}
 .pl span{font-weight:700;text-transform:uppercase;font-size:14px;line-height:1.25;display:flex;align-items:center;gap:8px}
 .pl span .lg{width:26px;height:26px}
 .pl span.tbd{color:var(--mute)}
+.pl .pc1 span:not(.tbd){color:var(--p1)}.pl .pc2 span:not(.tbd){color:var(--p2)}.pl .pc3 span:not(.tbd){color:var(--p3)}
 .mst{position:relative}
 @keyframes livepulse{from{background-color:var(--live1)}to{background-color:var(--live2)}}
 .m.m.live{background-color:var(--live2);border-color:var(--ac);box-shadow:0 0 0 1px var(--ac);animation:livepulse 2s ease-in-out infinite alternate}
@@ -465,7 +466,7 @@ const PRESETS={
   Gold:{accent:'#f5b301',bg:'#111111',panel:'#1a1712',box:'#15120d',line:'#3a3326',text:'#f7f1e3',muted:'#9a8f78',t2:'#9a7a1a',t3:'#6b6252',radiusPanel:6,radiusBox:3,headFont:'Anton',bodyFont:'Oswald'},
   Light:{accent:'#e11d48',bg:'#f4f4f5',panel:'#ffffff',box:'#ffffff',line:'#d4d4d8',text:'#18181b',muted:'#71717a',t2:'#fb7185',t3:'#a1a1aa',radiusPanel:14,radiusBox:6,headFont:'Bebas Neue',bodyFont:'Barlow'},
   Square:{accent:'#ff4655',bg:'#121216',panel:'#1a1a1f',box:'#141418',line:'#3a3a42',text:'#f2f2f4',muted:'#8d8d97',t2:'#9c3a4c',t3:'#6e6e78',radiusPanel:0,radiusBox:0,headFont:'Archivo Black',bodyFont:'Inter'}};
-const THEMEBASE={borderW:1.5,lineW:1.5,matchW:190,rowH:24,nameSize:13,gapX:44,gapY:14,winMix:22,nameCase:'none',logos:true,logoShape:'rounded',seeds:true,showTitle:true,showSub:true,showLosses:true,showCounts:true,showPlaces:true,showRoad:true,showTimes:true,autoW:true,obsBg:'clear',obsBgColor:'#00ff00',obsMax:150,obsPad:24,obsAlign:'center'};
+const THEMEBASE={borderW:1.5,lineW:1.5,matchW:190,rowH:24,nameSize:13,gapX:44,gapY:14,winMix:22,nameCase:'none',logos:true,logoShape:'rounded',seeds:true,showTitle:true,showSub:true,showLosses:true,showCounts:true,showPlaces:true,showRoad:true,showTimes:true,autoW:true,obsBg:'clear',obsBgColor:'#00ff00',obsMax:150,obsPad:24,obsAlign:'center',p1c:'#f5c542',p2c:'#c3cad5',p3c:'#d08b4f'};
 const LABELS0={main:'Main',upper:'Upper',middle:'Middle',lower:'Lower',bracket:'Bracket',round:'Round',final:'Final',loss:'Loss',losses:'Losses',matches:'Matches',single:'Single elimination',winner:'Winner',semiLoser:'Semifinal loser',gf:'Grand final',reset:'Bracket reset',gfLoser:'Loser of the grand final',thirdMatch:'3rd place match',thirdBox:'3rd place',champion:'Champion',vs:'vs',p1:'1st',p2:'2nd',p3:'3rd',p4:'4th',standings:'Standings',qualified:'Qualified',eliminated:'Out',toQualify:'wins to qualify',lossesOut:'losses and out',advance:'advance',complete:'Complete',live:'Live',upnext:'Up next',seed:'Seed'};
 const LSPEC=[['main','Single-elim bracket name'],['upper','Upper bracket name'],['middle','Middle bracket name'],['lower','Lower bracket name'],['bracket','Word under bracket names'],['round','Round'],['final','Final'],['loss','Loss (1)'],['losses','Losses (2+)'],['matches','Matches'],['single','Single-elim panel subtitle'],['winner','Winner'],['semiLoser','Semifinal loser'],['gf','Grand final'],['reset','Bracket reset'],['gfLoser','Grand final loser'],['thirdMatch','3rd place match'],['thirdBox','3rd place box'],['champion','Champion'],['vs','vs'],['p1','1st place'],['p2','2nd place'],['p3','3rd place'],['p4','4th place'],['standings','Standings'],['qualified','Qualified tag'],['eliminated','Eliminated tag'],['toQualify','“wins to qualify”'],['lossesOut','“losses and out”'],['advance','“advance”'],['complete','Stage complete'],['live','Stage live'],['upnext','Stage up next'],['seed','Seed (empty slot)']];
 const TYPES=[['swiss','Swiss'],['rr','Round robin'],['single','Single elimination'],['double','Double elimination'],['triple','Triple elimination']];
@@ -521,7 +522,7 @@ function applyTheme(){
   const t=S.theme,r=document.documentElement.style;
   const hf=HEAD.find(f=>f[0]===t.headFont)||HEAD[0],bf=BODY.find(f=>f[0]===t.bodyFont)||BODY[0];
   loadFont(hf[1]);loadFont(bf[1]);
-  const v={'--ac':t.accent,'--bg':t.bg,'--panel':t.panel,'--box':t.box,'--line':t.line,'--ink':t.text,'--mute':t.muted,'--t2':t.t2,'--t3':t.t3,
+  const v={'--ac':t.accent,'--bg':t.bg,'--panel':t.panel,'--box':t.box,'--line':t.line,'--ink':t.text,'--mute':t.muted,'--t2':t.t2,'--t3':t.t3,'--p1':t.p1c||'#f5c542','--p2':t.p2c||'#c3cad5','--p3':t.p3c||'#d08b4f',
     '--rp':t.radiusPanel+'px','--rb':t.radiusBox+'px','--bw':t.borderW+'px','--ns':t.nameSize+'px','--rh':t.rowH+'px','--mw':t.matchW+'px','--gx':t.gapX+'px','--gy':t.gapY+'px','--case':t.nameCase,
     '--lgr':{circle:'50%',rounded:'22%',square:'0'}[t.logoShape]||'22%','--win':rgba(t.accent,t.winMix/100),'--win2':rgba(t.accent,Math.min(.9,t.winMix/50)),'--live1':rgba(t.accent,.10),'--live2':rgba(t.accent,.42),'--hov':rgba(t.text,.07),
     '--hf':`"${hf[0]}",Impact,sans-serif`,'--hw':hf[2],'--bf':`"${bf[0]}",system-ui,sans-serif`};
@@ -672,19 +673,22 @@ function tierHTML(ti){
       return {id,y:f.length?f.reduce((a,b)=>a+b,0)/f.length:null}});
     list.forEach((o,i)=>{if(o.y==null)o.y=i*(MH+GY)});list.sort((a,b)=>a.y-b.y);
     let next=0;list.forEach(o=>{if(o.y<next)o.y=next;next=o.y+MH+GY;pos[o.id]={x:r*(CW+GX),y:o.y};H=Math.max(H,o.y+MH)})});
-  const W=Math.max(1,tr.rounds.length*(CW+GX)-GX);let paths='';
+  const ext=[];if(ti===0&&CK>1&&FIN.gf&&M[FIN.gf]){const uf=tr.rounds[tr.rounds.length-1][0],R=tr.rounds.length;ext.push(FIN.gf);if(gf2Live())ext.push(FIN.gf2);
+    ext.forEach((id,j)=>{pos[id]={x:(R+j)*(CW+GX),y:pos[uf]?pos[uf].y:0}})}
+  const W=Math.max(1,(tr.rounds.length+ext.length)*(CW+GX)-GX);let paths='';
+  if(ext[1]){const a=pos[ext[0]],b=pos[ext[1]],y=a.y+TH+RH+HD;paths+=`<path d="M${a.x+CW} ${y}H${b.x}" stroke="${winner(M[ext[0]])!=null?'var(--bc)':'var(--line)'}"/>`}
   for(const id in pos){const m=M[id],p=pos[id];m.s.forEach((s,k)=>{if(s.t==='w'&&M[s.m].tier===ti&&pos[s.m]){const f=pos[s.m];
     const x1=f.x+CW,y1=f.y+TH+RH+HD,x2=p.x,y2=p.y+TH+RH*k+RH/2+HD,mx=x2-GX/2;
     paths+=`<path d="M${x1} ${y1}H${mx}V${y2}H${x2}" stroke="${winner(M[s.m])!=null?'var(--bc)':'var(--line)'}"/>`}})}
   const l=L();
   const heads=tr.rounds.map((_,r)=>{const fin=r===tr.rounds.length-1;
-    return `<div class="rh ${fin?'fin':''}" style="left:${r*(CW+GX)}px">${esc(fin?(CK===1?l.final:tr.name+' '+l.final):l.round+' '+(r+1))}</div>`}).join('');
+    return `<div class="rh ${fin?'fin':''}" style="left:${r*(CW+GX)}px">${esc(fin?(CK===1?l.final:tr.name+' '+l.final):l.round+' '+(r+1))}</div>`}).join('')+ext.map((id,j)=>`<div class="rh fin" style="left:${(tr.rounds.length+j)*(CW+GX)}px">${esc(j?l.reset:l.gf)}</div>`).join('');
   const boxes=Object.keys(pos).map(id=>matchHTML(M[id],`left:${pos[id].x}px;top:${pos[id].y+HD}px`)).join('');
-  const n=tr.rounds.reduce((a,r)=>a+r.length,0);
+  const n=tr.rounds.reduce((a,r)=>a+r.length,0)+ext.length;
   const bc=['var(--ac)','var(--t2)','var(--t3)'][ti];
   const losses=CK===1?l.single:ti+' '+(ti===1?l.loss:l.losses);
   return `<section class="tier" style="--bc:${bc}"><div class="tl"><h2>${esc(tr.name)} ${esc(l.bracket)}</h2>${th.showLosses?`<b>${esc(losses)}</b>`:''}${th.showCounts?`<small>${n} ${esc(l.matches)}</small>`:''}</div>${tr.rounds.length>2?'<div class="swp">Swipe sideways for later rounds \u2192</div>':''}<div class="tb"><div class="cv" style="width:${W}px;height:${H+HD}px"><svg width="${W}" height="${H+HD}" fill="none" stroke-width="${th.lineW}">${paths}</svg>${heads}${boxes}</div></div></section>`}
-function place(n,t,fb){return `<div><b>${esc(n)}</b>${ok(t)?`<span>${logoImg(t)}${esc(nameOf(t))}</span>`:`<span class="tbd">${esc(fb)}</span>`}</div>`}
+function place(n,t,fb){const k=n===L().p1?1:n===L().p2?2:n===L().p3?3:0;return `<div${k?` class="pc${k}"`:''}><b>${esc(n)}</b>${ok(t)?`<span>${logoImg(t)}${esc(nameOf(t))}</span>`:`<span class="tbd">${esc(fb)}</span>`}</div>`}
 function finalsHTML(){
   const k=CK,l=L(),pl=S.theme.showPlaces;let h='';
   if(k===1){const fm=FIN.lastM(0),champ=team(FIN.win[0]),ru=loserOf(fm),fw=`${l.final} ${l.winner}`;
@@ -692,8 +696,8 @@ function finalsHTML(){
     if(FIN.third)h+=`<div class="fb"><h3>${esc(l.thirdMatch)}</h3>${matchHTML(M[FIN.third])}</div>`;
   }else{const g=M[FIN.gf],gw=winner(g),up=team(FIN.win[0]);let champ=null,ru=null;
     if(gw!=null){if(gw===up||!FIN.gf2){champ=gw;ru=loserOf(FIN.gf)}else{const w2=winner(M[FIN.gf2]);if(w2!=null){champ=w2;ru=loserOf(FIN.gf2)}}}
-    h+=`<div class="fb grow"><h3>${esc(l.gf)}</h3><div class="vs">${esc(T[0].name+' '+l.winner)}<small>${esc(l.vs)}</small>${esc(T[1].name+' '+l.winner)}</div>${matchHTML(g)}`;
-    if(FIN.gf2)h+=gf2Live()?`<h3 style="margin-top:4px">${esc(l.reset)}</h3>${matchHTML(M[FIN.gf2])}`:`<div class="ifn">${esc(l.reset)}: only if the ${esc(T[1].name.toLowerCase())} winner takes game one</div>`;
+    h+=`<div class="fb grow"><h3>${esc(l.champion)}</h3><div class="vs">${ok(champ)?logoImg(champ)+esc(nameOf(champ)):esc(l.gf+' '+l.winner)}</div>`;
+    if(FIN.gf2&&!gf2Live()&&winner(g)==null)h+=`<div class="ifn">${esc(l.reset)}: only if the ${esc(T[1].name.toLowerCase())} winner takes game one</div>`;
     if(pl)h+=`<div class="pl">${place(l.p1,champ,(S.title||'')+' '+l.champion)}${place(l.p2,ru,l.gfLoser)}${k===2?place(l.p3,loserOf(FIN.lastM(1)),T[1].name+' '+l.final+' loser'):''}</div>`;
     h+=`</div>`;
     if(k===3&&pl)h+=`<div class="fb"><h3>${esc(l.thirdBox)}</h3><div class="pl" style="border:0;padding:0">${place(l.p3,team(FIN.win[2]),T[2].name+' '+l.final+' '+l.winner)}${place(l.p4,loserOf(FIN.lastM(2)),T[2].name+' '+l.final+' loser')}</div></div>`}
@@ -1068,7 +1072,7 @@ function schedule(){if(pend)return;pend=true;requestAnimationFrame(()=>{pend=fal
 function refreshAll(){applyTheme();renderBoard();save();renderStreamCtl();renderLeaders()}
 
 /* ---------- settings pages ---------- */
-const COLORS=[['accent','Accent'],['bg','Page background'],['panel','Panels'],['box','Match boxes'],['line','Lines and borders'],['text','Text'],['muted','Faded text'],['t2','Middle / 2nd bracket border'],['t3','Lower bracket border']];
+const COLORS=[['accent','Accent'],['bg','Page background'],['panel','Panels'],['box','Match boxes'],['line','Lines and borders'],['text','Text'],['muted','Faded text'],['t2','Middle / 2nd bracket border'],['t3','Lower bracket border'],['p1c','1st place team name'],['p2c','2nd place team name'],['p3c','3rd place team name']];
 const SHAPE=[['radiusPanel','Panel corner roundness',0,40,1,'px'],['radiusBox','Match box corner roundness',0,22,1,'px'],['borderW','Panel border width',0,6,.5,'px'],['lineW','Connector line width',1,5,.5,'px']];
 const SIZE=[['matchW','Match box width',130,300,5,'px'],['rowH','Row height',18,44,1,'px'],['nameSize','Team name size',10,22,1,'px'],['gapX','Space between rounds',20,110,2,'px'],['gapY','Space between matches',4,40,1,'px'],['winMix','Winner highlight strength',0,60,1,'%']];
 const OVR=[['obsMax','Maximum zoom',50,250,5,'%'],['obsPad','Edge padding',0,120,2,'px']];

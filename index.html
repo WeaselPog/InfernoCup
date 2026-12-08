@@ -897,23 +897,40 @@ async function sendShots(files,force){const {si,id}=shotTarget||{};shotTarget=nu
   catch(err){shotMsg(err&&err.status===401?'GitHub says the token is wrong or expired.':'Could not upload: '+(err&&err.message||'check your internet')+'.')}
   renderStatsPage();shotPoll()}
 async function ghDel(path){const g=await ghApi('/contents/'+path+'?ref='+GBR);if(!g.ok)return;const sha=(await g.json()).sha;await ghApi('/contents/'+path,{method:'DELETE',body:JSON.stringify({message:'Done with '+path,sha,branch:GBR})})}
-async function shotPoll(){clearTimeout(shotT);if(!ghReady()||!(gh.inbox||[]).length)return;let changed=false;const msgs=[];
+function applyShot(stg,md,id,ts,mi,v){let e=stg.stats[id];if(!e||e.t[0]!==ts[0]||e.t[1]!==ts[1])e=stg.stats[id]={t:ts,maps:[]};
+  if(mi==null){mi=e.maps.filter(mapHasData).length}while(e.maps.length<=mi)e.maps.push(blankMap());
+  const sc=Array.isArray(v.score)?v.score:['',''];
+  e.maps[mi]={map:String(v.map||'').slice(0,30),s:[0,1].map(k=>String(sc[k]??'').replace(/\D/g,'').slice(0,3)),p:[0,1].map(k=>(Array.isArray(v.teams[k])?v.teams[k]:[]).slice(0,10).map(cleanPlayer))};
+  let last=-1;e.maps.forEach((m,i)=>{if(mapHasData(m))last=i});e.maps=e.maps.slice(0,last+1);
+  const bo=boOf(md,id),sv=seriesOf(e.maps,bo);if(sv)setSeries(stg,id,ts,sv,bo);return mi}
+const nmEq=(a,b)=>String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase();
+async function shotDirect(msgs){let r;try{r=await ghApi('/contents/inbox?ref='+GBR)}catch(e){return false}if(!r.ok)return false;let list=[];try{list=await r.json()}catch(e){}
+  const known=new Set((gh.inbox||[]).map(x=>x.key));let changed=false;
+  for(const f of (Array.isArray(list)?list:[])){const m=/^(.+)\.result\.json$/.exec(f.name||'');if(!m||known.has(m[1]))continue;
+    try{const g=await ghApi('/contents/inbox/'+encodeURIComponent(f.name)+'?ref='+GBR,{headers:{'Accept':'application/vnd.github.raw+json'}});if(!g.ok)continue;const v=JSON.parse(await g.text());
+      if(!v||!Array.isArray(v.match)||!Array.isArray(v.teams)||v.teams.length<2)continue;computeAll();let hit=null;
+      for(const md of MODELS){if(md.type==='msg'||!md.known)continue;if(v.stage&&MODELS.some(x=>nmEq(x.st.name,v.stage))&&!nmEq(md.st.name,v.stage))continue;
+        for(const mm of matchesOf(md)){if(!ok(mm.ts[0])||!ok(mm.ts[1])||ffOf(md.st,mm.id,mm.ts))continue;const a=nameOf(mm.ts[0]),b=nameOf(mm.ts[1]);
+          if(nmEq(a,v.match[0])&&nmEq(b,v.match[1]))hit={md,mm,flip:false};else if(nmEq(a,v.match[1])&&nmEq(b,v.match[0]))hit={md,mm,flip:true}}}
+      if(!hit){msgs.push(`A stats file for ${v.match.join(' vs ')} did not match any match in the bracket, so it was skipped. Check the team names.`);try{await ghDel('inbox/'+f.name)}catch(e){}continue}
+      const {md,mm,flip}=hit,w=flip?Object.assign({},v,{teams:[v.teams[1],v.teams[0]],score:Array.isArray(v.score)?[v.score[1],v.score[0]]:v.score}):v;
+      const mi=applyShot(S.stages[md.i],md,mm.id,mm.ts,v.mapNum?Math.max(0,Math.min(4,(+v.mapNum||1)-1)):null,w);changed=true;
+      msgs.push(`Added stats for ${nameOf(mm.ts[0])} vs ${nameOf(mm.ts[1])}, map ${mi+1}.`);
+      try{await ghDel('inbox/'+f.name)}catch(e){}}catch(e){}}
+  return changed}
+async function shotPoll(){clearTimeout(shotT);if(!ghReady())return;let changed=false;const msgs=[];gh.inbox=gh.inbox||[];
+  if(await shotDirect(msgs))changed=true;
   for(const x of gh.inbox.slice()){try{const r=await ghApi('/contents/inbox/'+x.key+'.result.json?ref='+GBR,{headers:{'Accept':'application/vnd.github.raw+json'}});if(!r.ok)continue;
       const v=JSON.parse(await r.text());const stg=S.stages[x.si];computeAll();const md=MODELS[x.si],ts=md?teamsOf(md,x.id):[null,null];
       if(v.error){gh.inbox=gh.inbox.filter(y=>y!==x);changed=true;msgs.push(`Could not read the map ${x.map+1} screenshot for ${md&&ok(ts[0])?nameOf(ts[0])+' vs '+nameOf(ts[1]):'a match'}: ${String(v.error).slice(0,120)} Type that one in with Add stats.`);for(const ext of ['.jpg','.json','.result.json'])try{await ghDel('inbox/'+x.key+ext)}catch(e){}}
       else if(stg&&ok(ts[0])&&ts[0]===x.t[0]&&ts[1]===x.t[1]&&Array.isArray(v.teams)&&v.teams.length>=2){
-        let e=stg.stats[x.id];if(!e||e.t[0]!==ts[0]||e.t[1]!==ts[1])e=stg.stats[x.id]={t:ts,maps:[]};
-        while(e.maps.length<=x.map)e.maps.push(blankMap());
-        const sc=Array.isArray(v.score)?v.score:['',''];
-        e.maps[x.map]={map:String(v.map||'').slice(0,30),s:[0,1].map(k=>String(sc[k]??'').replace(/\D/g,'').slice(0,3)),p:[0,1].map(k=>(Array.isArray(v.teams[k])?v.teams[k]:[]).slice(0,10).map(cleanPlayer))};
-        let last=-1;e.maps.forEach((m,i)=>{if(mapHasData(m))last=i});e.maps=e.maps.slice(0,last+1);
-        const sv=seriesOf(e.maps,boOf(md,x.id));if(sv)setSeries(stg,x.id,ts,sv,boOf(md,x.id));
+        applyShot(stg,md,x.id,ts,x.map,v);
         gh.inbox=gh.inbox.filter(y=>y!==x);changed=true;msgs.push(`Added stats for ${nameOf(ts[0])} vs ${nameOf(ts[1])}, map ${x.map+1}. Check them with Edit.`);
         for(const ext of ['.jpg','.json','.result.json'])try{await ghDel('inbox/'+x.key+ext)}catch(e){}}
       else{gh.inbox=gh.inbox.filter(y=>y!==x);changed=true}
       saveGh()}catch(e){}}
   if(msgs.length)shotMsg(msgs.join(' '));if(changed)refreshAll();renderStatsPage();
-  if(gh.inbox.length)shotT=setTimeout(shotPoll,120000)}
+  shotT=setTimeout(shotPoll,120000)}
 document.addEventListener('paste',e=>{if(VIEWER||OBS)return;const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(x=>x.kind==='file'&&/^image\//.test(x.type));if(!it)return;
   const f=it.getAsFile();if(!f)return;e.preventDefault();
   if(ED&&!$('sv').hidden){if(SAMPLE){readShot(f);return}if(ghReady()){shotTarget={si:ED.si,id:ED.id};sendShots([f],ED.mi);return}

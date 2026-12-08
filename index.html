@@ -69,6 +69,7 @@ nav .sp{flex:1 0 12px}
   <a href="#bracket" data-p="bracket">Bracket</a><a href="#setup" data-p="setup">Setup</a><a href="#teams" data-p="teams">Teams</a><a href="#style" data-p="style">Style</a><a href="#schedule" data-p="schedule">Schedule</a><a href="#stats" data-p="stats">Stats</a><a href="#leaders" data-p="leaders">Leaderboard</a><a href="#events" data-p="events">Events</a><a href="#labels" data-p="labels">Labels</a><a href="#stream" data-p="stream">OBS</a><a href="#share" data-p="share">Share</a>
   <span class="sp"></span><button class="btn" id="undo" title="Undo (Ctrl+Z)" disabled>Undo</button><button class="btn" id="redo" title="Redo (Ctrl+Y)" disabled>Redo</button><button class="btn" id="clear" title="Clears results and stats for the stage on screen and every stage after it">Clear results</button>
 </nav>
+<div class="awarn chrome" id="appWarn" hidden></div>
 <div class="archbar" id="archBar" hidden><span id="archTxt"></span><button class="btn pri" data-exitev>Back to the current event</button></div>
 
 <style>
@@ -267,6 +268,11 @@ body.obslive .wrap{padding:0}
 body.obslive{overflow:hidden}
 @media(max-width:900px){#stage:not(.ov) .board{flex-direction:column}#stage:not(.ov) .board>.fins{flex:1 1 auto}#stage:not(.ov) .fins{flex-direction:row;flex-wrap:wrap}#stage:not(.ov) .fb{flex:1 1 240px}}
 .vb-t,.swp{display:none}
+.watch{margin-top:18px;background:var(--panel);border:var(--bw) solid var(--ac);border-radius:var(--rp);padding:14px 16px 16px;max-width:1100px}.wh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}.wh h3{font-family:var(--bf);font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--ac)}.wh a{color:var(--mute);font-size:13px;font-weight:600}.wv{position:relative;aspect-ratio:16/9;border-radius:calc(var(--rb) + 2px);overflow:hidden;background:#000}.wv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#watch[hidden]{display:none}body.obslive #watch{display:none}
+.m.ffm .sc{font-weight:800;letter-spacing:.02em}.m.ffm .s.lose .sc{color:var(--mute)}
+.m.bad{outline:2px dashed #fbbf24;outline-offset:2px}.ffsel{width:auto;min-width:0;max-width:210px}
+.awarn{margin:10px max(3vw,14px) 0;padding:10px 14px;border:1px solid var(--ac);border-radius:var(--rp);background:var(--win);font-weight:600;font-size:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.awarn[hidden]{display:none}body.viewer .awarn,body.obsmode .awarn{display:none}
 @media(hover:none){.vb-d{display:none}.vb-t{display:inline}.m.done:hover{transform:none;box-shadow:none}}
 @media(max-width:600px){
 .wrap{padding:12px 10px 32px}
@@ -298,7 +304,7 @@ body.obslive{overflow:hidden}
 }
 </style>
 <main>
-<section id="p-bracket" class="page"><div class="wrap"><div id="stage"></div></div></section>
+<section id="p-bracket" class="page"><div class="wrap"><div id="stage"></div><div id="watch" hidden></div></div></section>
 
 <section id="p-setup" class="page chrome"><div class="pg">
   <h2>Setup</h2><p class="hint">Build the road to the trophy. When a stage finishes, its qualifiers move into the next stage automatically, seeded by their results.</p>
@@ -375,6 +381,8 @@ body.obslive{overflow:hidden}
 
 <section id="p-stats" class="page chrome"><div class="pg">
   <h2>Stats</h2><p class="hint" id="statsHint">Add player stats to any finished or live match. The rating is worked out from K / D / A and performance score, so an average player in the lobby is about 1.00. Matches with stats get an outline in the bracket: hover one and click Stats to open them. On the viewer site, people tap the outlined match.</p>
+  <div class="card" id="shotCard" hidden><h3>Auto-read screenshots</h3><p class="hint" style="margin:0">Click <b>Send screenshots</b> on a match and pick the end-of-game scoreboard screenshots, one per map, in map order (they are sorted by file name). They go to your GitHub repo, get read about once an hour, and the stats fill in here by themselves. Check them afterwards with Edit.</p><p class="hint" id="shotMsg" style="margin:8px 0 0"></p></div>
+  <input type="file" id="shotIn" accept="image/*" multiple hidden>
   <div id="statsList"></div>
 </div></section>
 
@@ -439,9 +447,15 @@ body.obslive{overflow:hidden}
     <div class="grid" style="margin-top:10px"><label class="f">Repository (username/repo)<input type="text" id="ghRepo" placeholder="yourname/bracket" autocomplete="off" spellcheck="false"></label>
     <label class="f">GitHub token<input type="password" id="ghToken" autocomplete="off"></label></div>
     <label class="chk" style="margin-top:8px"><input type="checkbox" id="ghAuto"> Update the viewer site automatically when something changes</label>
-    <div class="row" style="margin-top:8px"><button class="btn pri" id="ghGo">Publish now</button></div>
+    <label class="f" style="margin-top:8px;max-width:260px">Token expires on<input type="date" id="ghExp"></label>
+    <p class="hint" style="margin:4px 0 0">Copy this from the token's page on GitHub. You get a warning here 2 weeks before it runs out.</p>
+    <div class="row" style="margin-top:8px"><button class="btn pri" id="ghGo">Publish now</button><button class="btn" id="ghRestore" title="Replaces what is in this app with the last version on the viewer site">Restore from GitHub</button></div>
     <p class="hint" id="ghMsg">Not set up yet.</p>
   </div>
+  <div class="card"><h3>Stream on the viewer website</h3>
+    <p class="hint" style="margin-top:0">Shows your stream under the bracket on the viewer website. Paste a Twitch channel (name or link), a YouTube video or live link, or a YouTube channel ID (starts with UC). Leave it empty to hide it.</p>
+    <label class="f">Stream<input type="text" id="streamUrl" placeholder="twitch.tv/yourchannel" autocomplete="off" spellcheck="false"></label>
+    <p class="hint" id="streamMsg"></p></div>
   <div class="card" id="ghOff" hidden><h3>Public viewer site</h3><p class="hint" style="margin:0">Publishing to GitHub works from the app on your PC (bracket-live.html), not from this page.</p></div>
   <div class="card"><h3>Setup code</h3>
     <p class="hint" style="margin-top:0">Copies the whole tournament as text so you can load it on another computer or give it to a co-organizer. Their copy won't stay in sync with yours. For safekeeping, use Setup → Backup instead.</p>
@@ -494,10 +508,12 @@ function cleanStage(x){const s=newStage('Stage','swiss');x=x&&typeof x==='object
   s.stats={};if(x.stats&&typeof x.stats==='object')for(const k in x.stats){const e=x.stats[k];if(e&&Array.isArray(e.t)){const src=Array.isArray(e.maps)?e.maps:(Array.isArray(e.p)?[{map:e.map,s:['',''],p:e.p}]:[]);
     const maps=src.slice(0,5).filter(m=>m&&Array.isArray(m.p)&&m.p.length===2).map(m=>({map:String(m.map||'').slice(0,30),s:(Array.isArray(m.s)?m.s:['','']).slice(0,2).map(x=>String(x??'').replace(/\D/g,'').slice(0,3)),p:m.p.map(arr=>(Array.isArray(arr)?arr:[]).slice(0,10).map(cleanPlayer))}));
     if(maps.length)s.stats[k]={t:e.t,maps}}}
-  s.results=x.results&&typeof x.results==='object'?x.results:{};s.scores=x.scores&&typeof x.scores==='object'?x.scores:{};return s}
+  s.results=x.results&&typeof x.results==='object'?x.results:{};s.scores=x.scores&&typeof x.scores==='object'?x.scores:{};
+  s.ff={};if(x.ff&&typeof x.ff==='object')for(const k in x.ff){const f=x.ff[k];if(f&&Array.isArray(f.t)&&(f.k===0||f.k===1))s.ff[k]={t:f.t,k:f.k}}return s}
 function normalize(d){
   const s=fresh();d=d&&typeof d==='object'?d:{};
   for(const k of ['title','subtitle','count','showScores','obsStage'])if(d[k]!=null)s[k]=d[k];
+  s.stream=typeof d.stream==='string'?d.stream.slice(0,200):'';
   for(const k of ['now','board'])if(d[k]&&typeof d[k]==='object')Object.assign(s[k],d[k]);
   Object.assign(s.theme,d.theme||{});if(!s.theme.hc1){s.theme.showLosses=false;s.theme.showCounts=false;s.theme.hc1=1}Object.assign(s.labels,d.labels||{});
   if(!d.theme&&d.accent)s.theme.accent=d.accent;
@@ -589,7 +605,7 @@ function elimPlaces(){const P={};if(!FIN||!M)return P;let c=null,r=null,t3=null;
   else{const g=FIN.gf&&M[FIN.gf],gw=g?winner(g):null,up=team(FIN.win[0]);
     if(gw!=null){if(gw===up||!FIN.gf2){c=gw;r=loserOf(FIN.gf)}else{const w2=winner(M[FIN.gf2]);if(w2!=null){c=w2;r=loserOf(FIN.gf2)}}}
     t3=CK===2?loserOf(FIN.lastM(1)):team(FIN.win[2])}
-  if(!ok(c))t3=null;[[c,1],[r,2],[t3,3]].forEach(([t,k])=>{if(ok(t)&&!(t in P))P[t]=k});return P}
+  if(!ok(c))t3=null;P._ms=new Set((CK===1?[FIN.lastM(0),FIN.third]:[FIN.gf,FIN.gf2,FIN.lastM(CK-1)]).filter(Boolean));[[c,1],[r,2],[t3,3]].forEach(([t,k])=>{if(ok(t)&&!(t in P))P[t]=k});return P}
 const loserOf=id=>{if(!id)return null;const m=M[id],w=winner(m);if(w==null)return null;const ts=m.s.map(team);return w===ts[0]?ts[1]:ts[0]};
 function gf2Live(){if(!FIN.gf2)return false;const w=winner(M[FIN.gf]);return w!=null&&w===team(FIN.win[1])}
 function champOf(){if(CK===1)return team(FIN.win[0]);const gw=winner(M[FIN.gf]);if(gw==null)return null;
@@ -670,14 +686,16 @@ function matchesOf(md){if(md.type==='elim'){useModel(md);return order.filter(m=>
 function renderMatch(md,id,ts,w,phs,byes,style){
   const st=md.st,ready=ok(ts[0])&&ok(ts[1]),sc=scoreOfSt(st,id,ts),tm=st.times[id];
   const hs=hasStats(st,id,ts);
-  const live=ready&&w==null&&((S.now&&S.now.si===md.i&&S.now.id===id)||(sc&&(sc[0]!==''||sc[1]!=='')));
+  const ff=ffOf(st,id,ts);const scW=sc&&sc[0]!==''&&sc[1]!==''&&+sc[0]!==+sc[1]?ts[+sc[0]>+sc[1]?0:1]:null,bad=!ff&&!VIEWER&&!OBS&&ready&&w!=null&&scW!=null&&scW!==w;
+  const live=!ff&&ready&&w==null&&((S.now&&S.now.si===md.i&&S.now.id===id)||(sc&&(sc[0]!==''||sc[1]!=='')));
   const stb=hs&&!VIEWER?`<button class="stb" data-sview="${md.i}" data-mid="${id}">Stats</button>`:'';
-  return `<div class="m${style?'':' mst'}${hs?' hasst':''}${live?' live':''}${w!=null&&ready?' done':''}" data-st="${md.i}" data-m="${id}"${style?` style="${style}"`:''}>`+(md.hasTimes?`<div class="mt">${tm?esc(fmtTime(tm)):''}</div>`:'')+[0,1].map(k=>{const t=ts[k],real=ok(t);
+  return `<div class="m${style?'':' mst'}${hs?' hasst':''}${live?' live':''}${w!=null&&ready?' done':''}${ff?' ffm':''}${bad?' bad':''}" data-st="${md.i}" data-m="${id}"${bad?' title="The score says the other team won. Fix the score or click the right winner."':''}${style?` style="${style}"`:''}>`+(md.hasTimes?`<div class="mt">${tm?esc(fmtTime(tm)):''}</div>`:'')+[0,1].map(k=>{const t=ts[k],real=ok(t);
     let c=!real?'ph':(w==null?'':(w===t?'win':'lose'));if(byes&&byes[k]&&real&&w==null)c+=' bye';
-    const pk=real&&md.places?md.places[t]:0,label=t!=null?`${S.theme.seeds&&real?`<i>${md.ent.indexOf(t)+1}</i>`:''}${logoImg(t)}<span${pk?` class="metal pm${pk}"`:''}>${esc(nameOf(t))}</span>`:`<span>${esc(phs[k]||'')}</span>`;
-    const box=S.showScores?`<input class="sc" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Score" data-st="${md.i}" data-m="${id}" data-k="${k}" value="${sc?esc(sc[k]):''}" ${ready?'':'disabled'} ${VIEWER?'readonly tabindex="-1"':''}>`:'';
+    const pk=real&&md.places&&md.places._ms&&md.places._ms.has(id)?md.places[t]:0,label=t!=null?`${S.theme.seeds&&real?`<i>${md.ent.indexOf(t)+1}</i>`:''}${logoImg(t)}<span${pk?` class="metal pm${pk}"`:''}>${esc(nameOf(t))}</span>`:`<span>${esc(phs[k]||'')}</span>`;
+    const box=S.showScores?`<input class="sc" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Score" data-st="${md.i}" data-m="${id}" data-k="${k}" value="${ff?(ff.k===k?'FF':'W'):sc?esc(sc[k]):''}" ${ready?'':'disabled'} ${VIEWER||ff?'readonly tabindex="-1"':''}>`:'';
     return `<div class="s ${c}"><button class="n" data-st="${md.i}" data-m="${id}" data-t="${real?t:''}" ${S.showScores?'tabindex="-1"':''} ${ready?'':'disabled'} title="${real?esc(nameOf(t)):''}">${label}</button>${box}</div>`}).join('')+stb+`</div>`}
-function hasStats(st,id,ts){const e=st.stats&&st.stats[id];return !!(e&&ok(ts[0])&&ok(ts[1])&&e.t[0]===ts[0]&&e.t[1]===ts[1])}
+function ffOf(st,id,ts){const f=st.ff&&st.ff[id];return f&&ok(ts[0])&&ok(ts[1])&&f.t[0]===ts[0]&&f.t[1]===ts[1]?f:null}
+function hasStats(st,id,ts){if(ffOf(st,id,ts))return false;const e=st.stats&&st.stats[id];return !!(e&&ok(ts[0])&&ok(ts[1])&&e.t[0]===ts[0]&&e.t[1]===ts[1])}
 function fmtTime(v){const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(v||'');if(!m)return '';
   const d=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]);
   return d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+' \u00b7 '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
@@ -859,11 +877,47 @@ async function readShot(file){const msg=$('eMsg');msg.textContent='Reading the s
     if(!fillMap(v))throw {message:'Could not find two teams in that image.'};
     renderEditor();$('eMsg').textContent='Filled in. Check the numbers and which team is which (use Swap teams if needed), then Save.'}
   catch(err){if(err&&err.code==='not_granted'){SAMPLE=null}$('eMsg').textContent='Could not read that screenshot'+(err&&err.message?': '+err.message:'.')+' You can type the numbers instead.'}}
-function renderStatsPage(){if(!$('p-stats').classList.contains('on'))return;computeAll();
+/* ---------- screenshot inbox (GitHub) ---------- */
+const shotPend=(si,id)=>{const p=(gh.inbox||[]).filter(x=>x.si===si&&x.id===id);return p.length?`<div class="hint" style="margin:6px 0 0;width:100%">Waiting for the auto-reader: map ${p.map(x=>x.map+1).join(', ')}</div>`:''};
+let shotTarget=null,shotT=null;
+const shotMsg=t=>{const el=$('shotMsg');if(el)el.textContent=t};
+function shrinkImage(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,2560/img.width),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.92).split(',')[1])};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('not an image'))};img.src=u})}
+async function ghPutRaw(path,b64,msg){const r=await ghApi('/contents/'+path,{method:'PUT',body:JSON.stringify({message:msg,content:b64,branch:GBR})});if(!r.ok)throw r}
+async function sendShots(files){const {si,id}=shotTarget||{};shotTarget=null;if(si==null)return;computeAll();const md=MODELS[si],ts=teamsOf(md,id);if(!ok(ts[0])||!ok(ts[1]))return;
+  files=[...files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));const e=hasStats(md.st,id,ts)?md.st.stats[id]:null;let base=e?e.maps.filter(mapHasData).length:0;
+  gh.inbox=gh.inbox||[];base=Math.max(base,...gh.inbox.filter(x=>x.si===si&&x.id===id).map(x=>x.map+1));
+  try{await ghEnsureBranch();let n=0;
+    for(const f of files){const mi=base+n,key=`${Date.now().toString(36)}-${si}-${id}-map${mi+1}`;shotMsg(`Uploading screenshot ${n+1} of ${files.length}\u2026`);
+      await ghPutRaw(`inbox/${key}.jpg`,await shrinkImage(f),'Screenshot for '+key);
+      await ghPutRaw(`inbox/${key}.json`,btoa(unescape(encodeURIComponent(JSON.stringify({si,id,map:mi,stage:md.st.name,teams:[nameOf(ts[0]),nameOf(ts[1])],image:key+'.jpg'})))),'Screenshot info for '+key);
+      gh.inbox.push({key,si,id,map:mi,t:ts});saveGh();n++}
+    shotMsg(`Sent ${n} screenshot${n===1?'':'s'}. The stats fill in within about an hour. Keep this app open, or they get added next time you open it.`)}
+  catch(err){shotMsg(err&&err.status===401?'GitHub says the token is wrong or expired.':'Could not upload: '+(err&&err.message||'check your internet')+'.')}
+  renderStatsPage();shotPoll()}
+async function ghDel(path){const g=await ghApi('/contents/'+path+'?ref='+GBR);if(!g.ok)return;const sha=(await g.json()).sha;await ghApi('/contents/'+path,{method:'DELETE',body:JSON.stringify({message:'Done with '+path,sha,branch:GBR})})}
+async function shotPoll(){clearTimeout(shotT);if(!ghReady()||!(gh.inbox||[]).length)return;let changed=false;const msgs=[];
+  for(const x of gh.inbox.slice()){try{const r=await ghApi('/contents/inbox/'+x.key+'.result.json?ref='+GBR,{headers:{'Accept':'application/vnd.github.raw+json'}});if(!r.ok)continue;
+      const v=JSON.parse(await r.text());const stg=S.stages[x.si];computeAll();const md=MODELS[x.si],ts=md?teamsOf(md,x.id):[null,null];
+      if(v.error){gh.inbox=gh.inbox.filter(y=>y!==x);changed=true;msgs.push(`Could not read the map ${x.map+1} screenshot for ${md&&ok(ts[0])?nameOf(ts[0])+' vs '+nameOf(ts[1]):'a match'}: ${String(v.error).slice(0,120)} Type that one in with Add stats.`);for(const ext of ['.jpg','.json','.result.json'])try{await ghDel('inbox/'+x.key+ext)}catch(e){}}
+      else if(stg&&ok(ts[0])&&ts[0]===x.t[0]&&ts[1]===x.t[1]&&Array.isArray(v.teams)&&v.teams.length>=2){
+        let e=stg.stats[x.id];if(!e||e.t[0]!==ts[0]||e.t[1]!==ts[1])e=stg.stats[x.id]={t:ts,maps:[]};
+        while(e.maps.length<=x.map)e.maps.push(blankMap());
+        const sc=Array.isArray(v.score)?v.score:['',''];
+        e.maps[x.map]={map:String(v.map||'').slice(0,30),s:[0,1].map(k=>String(sc[k]??'').replace(/\D/g,'').slice(0,3)),p:[0,1].map(k=>(Array.isArray(v.teams[k])?v.teams[k]:[]).slice(0,10).map(cleanPlayer))};
+        let last=-1;e.maps.forEach((m,i)=>{if(mapHasData(m))last=i});e.maps=e.maps.slice(0,last+1);
+        const sv=seriesOf(e.maps,boOf(md,x.id));if(sv)setSeries(stg,x.id,ts,sv,boOf(md,x.id));
+        gh.inbox=gh.inbox.filter(y=>y!==x);changed=true;msgs.push(`Added stats for ${nameOf(ts[0])} vs ${nameOf(ts[1])}, map ${x.map+1}. Check them with Edit.`);
+        for(const ext of ['.jpg','.json','.result.json'])try{await ghDel('inbox/'+x.key+ext)}catch(e){}}
+      else{gh.inbox=gh.inbox.filter(y=>y!==x);changed=true}
+      saveGh()}catch(e){}}
+  if(msgs.length)shotMsg(msgs.join(' '));if(changed)refreshAll();renderStatsPage();
+  if(gh.inbox.length)shotT=setTimeout(shotPoll,120000)}
+const BTNS=(md,m,live,has)=>`<button class="btn${live?' pri':''}" data-snow="${md.i}" data-mid="${m.id}">${live?'On stream now':'Show on stream'}</button>`+(has?`<button class="btn" data-sview="${md.i}" data-mid="${m.id}">View</button><button class="btn" data-sedit="${md.i}" data-mid="${m.id}">Edit</button>`:`<button class="btn pri" data-sedit="${md.i}" data-mid="${m.id}">Add stats</button>`);
+function renderStatsPage(){if(!$('p-stats').classList.contains('on'))return;computeAll();$('shotCard').hidden=!ghReady();
   $('statsList').innerHTML=MODELS.filter(md=>md.type!=='msg'&&md.known).map(md=>{const ms=matchesOf(md).filter(m=>ok(m.ts[0])&&ok(m.ts[1]));
     if(!ms.length)return '';
-    return `<div class="card"><h3>${esc(md.st.name)}</h3>`+ms.map(m=>{const sc=scoreOfSt(md.st,m.id,m.ts),has=hasStats(md.st,m.id,m.ts),bo=boOf(md,m.id),live=S.now.si===md.i&&S.now.id===m.id;
-      return `<div class="slr"><span>${esc(nameOf(m.ts[0]))} ${sc&&sc[0]!==''?esc(sc[0])+'–'+esc(sc[1]):'vs'} ${esc(nameOf(m.ts[1]))}${bo>1?` <small class="hint">Bo${bo}</small>`:''}</span><div class="row"><button class="btn${live?' pri':''}" data-snow="${md.i}" data-mid="${m.id}">${live?'On stream now':'Show on stream'}</button>${has?`<button class="btn" data-sview="${md.i}" data-mid="${m.id}">View</button><button class="btn" data-sedit="${md.i}" data-mid="${m.id}">Edit</button>`:`<button class="btn pri" data-sedit="${md.i}" data-mid="${m.id}">Add stats</button>`}</div></div>`}).join('')+`</div>`}).join('')||'<div class="card"><p class="hint" style="margin:0">Matches show up here once both teams are known.</p></div>'}
+    return `<div class="card"><h3>${esc(md.st.name)}</h3>`+ms.map(m=>{const sc=scoreOfSt(md.st,m.id,m.ts),has=hasStats(md.st,m.id,m.ts),bo=boOf(md,m.id),live=S.now.si===md.i&&S.now.id===m.id,ff=ffOf(md.st,m.id,m.ts);
+      return `<div class="slr"><span>${esc(nameOf(m.ts[0]))} ${ff?(ff.k?'W–FF':'FF–W'):sc&&sc[0]!==''?esc(sc[0])+'–'+esc(sc[1]):'vs'} ${esc(nameOf(m.ts[1]))}${bo>1?` <small class="hint">Bo${bo}</small>`:''}</span><div class="row"><select class="inp ffsel" data-ffst="${md.i}" data-mid="${m.id}" title="Forfeit"><option value="">No forfeit</option>${[0,1].map(k=>`<option value="${k}"${ff&&ff.k===k?' selected':''}>${esc(nameOf(m.ts[k]))} forfeits</option>`).join('')}</select>${ff?'':BTNS(md,m,live,has)}${!ff&&ghReady()?`<button class="btn" data-shotup="${md.i}" data-mid="${m.id}">Send screenshots</button>`:''}</div>${shotPend(md.i,m.id)}</div>`}).join('')+`</div>`}).join('')||'<div class="card"><p class="hint" style="margin:0">Matches show up here once both teams are known.</p></div>'}
 $('sv').addEventListener('click',e=>{if(e.target===$('sv'))closeModal()});
 $('svClose').onclick=closeModal;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sv').hidden)closeModal()});
@@ -898,7 +952,16 @@ function ghWait(){const now=Date.now(),ts=(gh.pubTimes||[]).filter(t=>now-t<3600
   return Math.max(1200,last+GH_GAP-now,slot)}
 function scheduleGH(){if(!ghReady()||!gh.auto)return;clearTimeout(ghT);const w=ghWait();ghT=setTimeout(ghPublish,w);
   if(w>15000)ghMsg(`Waiting ${w>90000?Math.ceil(w/60000)+' min':Math.ceil(w/1000)+' s'} to update the viewer site: GitHub only lets each viewer download about 60 updates an hour, so changes are being batched. Publish now sends immediately.`)}
-function ghApi(path,opt){opt=opt||{};return fetch('https://api.github.com/repos/'+gh.repo+path,Object.assign({},opt,{cache:'no-store',headers:Object.assign({'Authorization':'Bearer '+gh.token,'Accept':'application/vnd.github+json'},opt.headers||{})}))}
+function ghApi(path,opt){opt=opt||{};return ghFetch('https://api.github.com/repos/'+gh.repo+path,Object.assign({},opt,{cache:'no-store',headers:Object.assign({'Authorization':'Bearer '+gh.token,'Accept':'application/vnd.github+json'},opt.headers||{})}))}
+async function ghFetch(u,o){const r=await fetch(u,o);try{const e=r.headers.get('github-authentication-token-expiration');if(e){const d=new Date(e.replace(' ','T').replace(/ ([+-]\d\d)(\d\d)$/,'$1:$2').replace(/ UTC$/,'Z'));if(!isNaN(d)){const iso=d.toISOString().slice(0,10);if(gh.exp!==iso){gh.exp=iso;saveGh();if($('ghExp'))$('ghExp').value=iso;appWarn()}}}}catch(e){}return r}
+let ghFail='';
+function appWarn(){const el=$('appWarn');if(!el)return;let t='';
+  if(location.protocol==='file:'&&!OBS&&!VIEWER&&gh.repo&&gh.token){
+    if(ghFail)t=`The viewer website is not updating: ${ghFail} <a href="#share">Open Share</a>`;
+    else if(gh.exp){const t0=new Date();t0.setHours(0,0,0,0);const d=Math.round((new Date(gh.exp+'T00:00:00')-t0)/86400000);
+      if(d<0)t='Your GitHub token has expired, so the viewer website stopped updating. Make a new token on GitHub and paste it in <a href="#share">Share</a>.';
+      else if(d<=14)t=`Your GitHub token runs out in ${d} day${d===1?'':'s'} (${new Date(gh.exp+'T12:00:00').toLocaleDateString([],{month:'short',day:'numeric'})}). After that the viewer website stops updating. Make a new token and paste it in <a href="#share">Share</a>.`}}
+  el.innerHTML=t;el.hidden=!t}
 async function ghEnsureBranch(){let r=await ghApi('/git/ref/heads/'+GBR);if(r.ok)return;if(r.status!==404)throw r;
   r=await ghApi('');if(!r.ok)throw r;const repo=await r.json();
   r=await ghApi('/git/ref/heads/'+encodeURIComponent(repo.default_branch));if(!r.ok)throw r;const base=await r.json();
@@ -922,14 +985,29 @@ async function ghPublish(force){if(!ghReady())return;if(ghBusy){ghAgain=true;ret
     ghMsg('Publishing to GitHub\u2026');await ghEnsureBranch();await ghEnsureSite();
     let r=await ghPut(body);if(r.status===409||r.status===422){ghSha=null;r=await ghPut(body)}
     if(!r.ok)throw r;ghSha=(await r.json()).content.sha;ghLast=body;gh.pubTimes=(gh.pubTimes||[]).concat(Date.now()).slice(-GH_BUDGET*2);saveGh();if(archDirty||force)await ghPublishArchive();
-    ghMsg('Viewer site updated at '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'. Viewers see it within a few seconds.')}
-  catch(err){const c=err&&err.status;ghMsg(c===401?'GitHub says the token is wrong or expired. Make a new token and paste it here.':c===404?'GitHub could not find that repository, or the token was not given access to it.':c===403?'The token does not have permission to write to this repository. Give it Contents: Read and write.':'Could not reach GitHub. It will try again on your next change.')}
+    ghFail='';appWarn();ghMsg('Viewer site updated at '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'. Viewers see it within a few seconds.')}
+  catch(err){const c=err&&err.status;ghFail=c===401?'GitHub says the token is wrong or expired.':c===404?'GitHub cannot find the repository.':c===403?'the token is missing write permission.':'';appWarn();ghMsg(c===401?'GitHub says the token is wrong or expired. Make a new token and paste it here.':c===404?'GitHub could not find that repository, or the token was not given access to it.':c===403?'The token does not have permission to write to this repository. Give it Contents: Read and write.':'Could not reach GitHub. It will try again on your next change.')}
   ghBusy=false;if(ghAgain){ghAgain=false;ghPublish()}}
 function initGH(){if(location.protocol!=='file:'||OBS){document.body.classList.add('gh-off');$('ghOff').hidden=false;return}
   $('ghRepo').value=gh.repo;$('ghToken').value=gh.token;$('ghAuto').checked=gh.auto!==false;
   const upd=()=>{gh.repo=$('ghRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,'');gh.token=$('ghToken').value.trim();gh.auto=$('ghAuto').checked;saveGh();ghSha=null};
+  if(!gh.exp&&/^weaselpog\/infernocup$/i.test(gh.repo)&&gh.token){gh.exp='2027-01-07';saveGh()}
+  $('ghExp').value=gh.exp||'';$('ghExp').onchange=()=>{gh.exp=$('ghExp').value;saveGh();appWarn()};
   $('ghRepo').onchange=upd;$('ghToken').onchange=upd;$('ghAuto').onchange=upd;
+  let rsT=0;$('ghRestore').onclick=async()=>{upd();if(!ghReady()){ghMsg('Type the repository and paste your token first.');return}
+    const b=$('ghRestore');if(Date.now()-rsT>5000){rsT=Date.now();b.textContent='Click again to replace this app with GitHub\u2019s copy';setTimeout(()=>b.textContent='Restore from GitHub',5000);return}
+    b.textContent='Restore from GitHub';ghMsg('Downloading from GitHub\u2026');
+    try{const r=await ghApi('/contents/data.json?ref='+GBR,{headers:{'Accept':'application/vnd.github.raw+json'}});if(r.status===404){ghMsg('Nothing has been published to GitHub yet, so there is nothing to restore.');return}if(!r.ok)throw r;
+      const d=JSON.parse(await r.text());if(!d||!d.stages)throw 0;
+      let added=0;try{const e=await ghApi('/contents/events.json?ref='+GBR,{headers:{'Accept':'application/vnd.github.raw+json'}});if(e.ok){const list=JSON.parse(await e.text());
+        for(const ev of (Array.isArray(list)?list:[])){if(ARCHIVE.some(a=>a.id===ev.id))continue;const f=await ghApi('/contents/events/'+encodeURIComponent(ev.id)+'.json?ref='+GBR,{headers:{'Accept':'application/vnd.github.raw+json'}});
+          if(f.ok){ARCHIVE.push(Object.assign({},ev,{state:JSON.parse(await f.text())}));added++}}if(added)saveArchive()}}catch(e){}
+      if(ARCHVIEW)exitEvent();
+      S=normalize(d);ghLast=JSON.stringify(S);syncControls();refreshAll();renderRoad();
+      ghMsg('Restored from GitHub'+(added?` (plus ${added} past event${added===1?'':'s'})`:'')+'. Undo brings back what you had before.')}
+    catch(err){const c=err&&err.status;ghMsg(c===401?'GitHub says the token is wrong or expired.':c===404?'GitHub could not find that repository.':'Could not restore from GitHub. Check your internet and try again.')}};
   $('ghGo').onclick=()=>{upd();if(!ghReady()){ghMsg('Type the repository as username/repo and paste your token first.');return}ghPublish(true)};
+  appWarn();setInterval(appWarn,3600000);setTimeout(shotPoll,3000);
   if(ghReady())ghMsg(gh.auto?'Ready. The viewer site updates automatically.':'Ready. Press Publish now to update the viewer site.')}
 let pubLast='',pubEtag=null;
 let pubSrc;
@@ -1005,7 +1083,7 @@ let evNewT=0;
 $('evArchive').onclick=()=>{if(archiveCurrent()){$('evMsg').textContent='Saved a copy to Past events. Your current event is unchanged.';renderEvents()}};
 $('evNew').onclick=()=>{const b=$('evNew');if(Date.now()-evNewT>4000){evNewT=Date.now();b.textContent='Click again to finish the event';setTimeout(()=>b.textContent='Finish event and start a new one',4000);return}
   evNewT=0;b.textContent='Finish event and start a new one';if(!archiveCurrent())return;
-  S.title='New event';S.subtitle='';S.stages.forEach(st=>{st.results={};st.scores={};st.stats={};st.times={}});S.now.si=-1;S.now.id='';S.obsStage=0;
+  S.title='New event';S.subtitle='';S.stages.forEach(st=>{st.results={};st.scores={};st.stats={};st.times={};st.ff={}});S.now.si=-1;S.now.id='';S.obsStage=0;
   syncControls();refreshAll();renderRoad();renderEvents();$('evMsg').textContent='Event saved to Past events. Results are cleared; rename the new event under Setup.'};
 
 /* ---------- undo / redo ---------- */
@@ -1082,7 +1160,19 @@ function renderOverlayMode(){const st=$('stage');
   if(OVMODE==='nowbox'){const h=S.now.show!==false?nowBoxHTML():'';st.innerHTML=h?`<div class="npbw">${h}</div>`:'';const w=st.firstChild;
     if(w){const sc=Math.min(innerWidth/530,innerHeight/150);w.style.transform=`scale(${sc})`;w.style.left=Math.round((innerWidth-530*sc)/2)+'px';w.style.top=Math.round((innerHeight-150*sc)/2)+'px'}return true}
   if(OVMODE==='board'){st.innerHTML=boardSceneHTML();fit();return true}return false}
-function renderBoard(){if(document.body.classList.contains('notyours'))return;computeAll();if(liveMode()&&OVMODE!=='bracket'&&renderOverlayMode()){renderPreview();return}$('stage').innerHTML=liveMode()?stageHTML(viewIndex(),true):(ARCHVIEW?'':VIEWER?viewerBar():nextNotice())+stageHTML(viewIndex(),false);fit();renderPreview()}
+function streamEmbed(v){v=(v||'').trim();if(!v)return null;let m;const host=location.hostname||'localhost';
+  if((m=/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|live\/|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/i.exec(v)))return {src:`https://www.youtube.com/embed/${m[1]}?autoplay=1&mute=1`,link:`https://www.youtube.com/watch?v=${m[1]}`,name:'YouTube'};
+  if((m=/(?:youtube\.com\/channel\/)?\b(UC[\w-]{22})\b/.exec(v)))return {src:`https://www.youtube.com/embed/live_stream?channel=${m[1]}&autoplay=1&mute=1`,link:`https://www.youtube.com/channel/${m[1]}/live`,name:'YouTube'};
+  if(/youtube\.com|youtu\.be/i.test(v))return {err:'That YouTube link can\u2019t be shown on a website. Use the video\u2019s link (watch?v=\u2026) or your channel ID (starts with UC).'};
+  m=/^(?:https?:\/\/)?(?:www\.|m\.)?(?:twitch\.tv\/)?([a-z0-9_]{3,25})\/?$/i.exec(v);
+  if(m)return {src:`https://player.twitch.tv/?channel=${m[1].toLowerCase()}&parent=${encodeURIComponent(host)}&muted=true`,link:`https://www.twitch.tv/${m[1].toLowerCase()}`,name:'Twitch'};
+  return {err:'Could not read that. Paste a Twitch channel name or link, or a YouTube link.'}}
+let watchSrc='';
+function renderWatch(){const el=$('watch');if(!el)return;const e=PUBLIC&&!ARCHVIEW&&!liveMode()?streamEmbed(S.stream):null;
+  if(!e||!e.src){if(watchSrc){el.innerHTML='';watchSrc=''}el.hidden=true;return}
+  el.hidden=false;if(watchSrc===e.src)return;watchSrc=e.src;
+  el.innerHTML=`<div class="watch"><div class="wh"><h3>Watch live</h3><a href="${esc(e.link)}" target="_blank" rel="noopener">Open on ${e.name}</a></div><div class="wv"><iframe src="${esc(e.src)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen title="Live stream"></iframe></div></div>`}
+function renderBoard(){if(document.body.classList.contains('notyours'))return;computeAll();if(liveMode()&&OVMODE!=='bracket'&&renderOverlayMode()){renderPreview();return}$('stage').innerHTML=liveMode()?stageHTML(viewIndex(),true):(ARCHVIEW?'':VIEWER?viewerBar():nextNotice())+stageHTML(viewIndex(),false);fit();renderPreview();renderWatch()}
 let pend=false;
 function schedule(){if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;applyTheme();renderBoard();save(true)})}
 function refreshAll(){applyTheme();renderBoard();save();renderStreamCtl();renderLeaders()}
@@ -1111,14 +1201,14 @@ function renderTeams(){
       <label class="lgb" title="Upload logo">${t.logo?`<img alt="" src="${esc(t.logo)}">`:'+ Logo'}<input type="file" accept="image/*" data-logo="${i}" hidden></label>
       <input class="inp" type="text" data-name="${i}" value="${esc(t.name)}" placeholder="Team ${i+1}" aria-label="Team ${i+1} name" maxlength="40">
       <div class="tbtn"><button data-up="${i}" aria-label="Move up" ${i?'':'disabled'}>↑</button><button data-dn="${i}" aria-label="Move down" ${i<S.count-1?'':'disabled'}>↓</button>${t.logo?`<button data-rm="${i}">Remove logo</button>`:''}</div></div>`}).join('')}
-function syncControls(){
+function syncControls(){if($('streamUrl')){$('streamUrl').value=S.stream||'';streamMsg()}
   $('title').value=S.title;$('subtitle').value=S.subtitle;$('count').value=S.count;$('showSc').checked=S.showScores;
   computeAll();renderRoad();
   document.querySelectorAll('[data-th]').forEach(el=>{const v=S.theme[el.dataset.th];if(el.type==='checkbox')el.checked=!!v;else el.value=v;
     const o=document.querySelector(`[data-o="${el.dataset.th}"]`);if(o)o.textContent=v+el.dataset.u});
   document.querySelectorAll('[data-lb]').forEach(el=>el.value=S.labels[el.dataset.lb]);
   renderTeams()}
-function clearFrom(i){for(let j=Math.max(0,i);j<S.stages.length;j++){S.stages[j].results={};S.stages[j].scores={};S.stages[j].stats={}}}
+function clearFrom(i){for(let j=Math.max(0,i);j<S.stages.length;j++){S.stages[j].results={};S.stages[j].scores={};S.stages[j].stats={};S.stages[j].ff={}}}
 function restructure(){clearFrom(0);refreshAll()}
 function renderRoad(){const n=S.stages.length;
   const numF=(i,k,lab,mi,ma)=>`<label class="f" style="width:170px">${lab}<input type="number" min="${mi}" max="${ma}" data-sopt="${i}" data-key="${k}" value="${S.stages[i][k]}"></label>`;
@@ -1154,9 +1244,10 @@ document.addEventListener('click',e=>{
   const lbb=e.target.closest('[data-lb-by]');if(lbb){lbBy=lbb.dataset.lbBy;renderLeaders();return}
   const cu=e.target.closest('[data-copyurl]');if(cu){navigator.clipboard.writeText(obsUrl(cu.dataset.copyurl)).then(()=>cu.textContent='Copied',()=>{});return}
   const sv=e.target.closest('[data-sview]');if(sv){openStatsView(+sv.dataset.sview,sv.dataset.mid);return}
+  const su=e.target.closest('[data-shotup]');if(su){shotTarget={si:+su.dataset.shotup,id:su.dataset.mid};$('shotIn').click();return}
   const se=e.target.closest('[data-sedit]');if(se){openEditor(+se.dataset.sedit,se.dataset.mid);return}
   const s=e.target.closest('#stage .n');
-  if(s&&!s.disabled&&s.dataset.t!==''){const R=S.stages[+s.dataset.st].results,id=s.dataset.m,t=+s.dataset.t;if(R[id]===t)delete R[id];else R[id]=t;renderBoard();renderRoad();save();return}
+  if(s&&!s.disabled&&s.dataset.t!==''){const stg=S.stages[+s.dataset.st],R=stg.results,id=s.dataset.m,t=+s.dataset.t;if(stg.ff&&stg.ff[id])delete stg.ff[id];if(R[id]===t)delete R[id];else{R[id]=t;const e=stg.scores[id];if(e&&e.v&&e.v[0]!==''&&e.v[1]!==''&&+e.v[0]!==+e.v[1]&&e.t[+e.v[0]>+e.v[1]?0:1]!==t)delete stg.scores[id]}renderBoard();renderRoad();save();return}
   const tc=e.target.closest('[data-tclr]');if(tc){delete S.stages[+tc.dataset.tclr].times[tc.dataset.mid];refreshAll();renderSchedule();return}
   const v=e.target.closest('[data-view]');if(v){S.obsStage=+v.dataset.view;renderBoard();renderRoad();save();return}
   const sm=e.target.closest('[data-sup],[data-sdn]');if(sm){const i=+(sm.dataset.sup??sm.dataset.sdn),j=sm.dataset.sup!=null?i-1:i+1,a=S.stages;
@@ -1177,6 +1268,10 @@ document.addEventListener('input',e=>{const el=e.target;
   if(el.dataset.sn!=null){S.stages[+el.dataset.sn].name=el.value;schedule();return}
   if(el.dataset.name!=null){S.teams[+el.dataset.name].name=el.value;schedule()}});
 document.addEventListener('change',e=>{const el=e.target;
+  if(el.dataset.ffst!=null){const si=+el.dataset.ffst,id=el.dataset.mid,stg=S.stages[si];computeAll();const ts=teamsOf(MODELS[si],id);stg.ff=stg.ff||{};
+    if(el.value===''){if(stg.ff[id]){delete stg.ff[id];delete stg.results[id]}}
+    else{const k=+el.value;stg.ff[id]={t:ts,k};stg.results[id]=ts[1-k];delete stg.scores[id];delete stg.stats[id];if(S.now.si===si&&S.now.id===id){S.now.id='';S.now.si=-1}}
+    refreshAll();renderStatsPage();renderRoad();return}
   if(el.dataset.logo!=null&&el.files&&el.files[0])setLogo(+el.dataset.logo,el.files[0]);
   if(el.matches('select[data-th],input[type=checkbox][data-th]'))schedule();
   if(el.dataset.stype!=null){const i=+el.dataset.stype;S.stages[i].type=el.value;roadChanged(i);return}
@@ -1191,6 +1286,7 @@ document.addEventListener('change',e=>{const el=e.target;
   if(el.id==='npBoxBg'){S.now.boxBg=el.value;refreshAll();renderStreamCtl();return}
   if(el.id==='npShow'){S.now.show=el.checked;refreshAll();renderStreamCtl();return}
   if(el.id==='lbBy'||el.id==='lbN'||el.id==='lbMin'){S.board[{lbBy:'by',lbN:'n',lbMin:'min'}[el.id]]=el.id==='lbBy'?el.value:+el.value;refreshAll();return}
+  if(el.id==='shotIn'&&el.files&&el.files.length){sendShots(el.files);el.value='';return}
   if(el.id==='bkLoad'&&el.files&&el.files[0]){loadBackup(el.files[0]);el.value='';return}
   if(el.id==='obsStage'){S.obsStage=+el.value;refreshAll();return}
   const i=el.closest('#stage .sc');if(!i)return;
@@ -1250,6 +1346,8 @@ $('gear').onclick=()=>{document.body.classList.toggle('set');applyMode()};
 const enc=()=>btoa(unescape(encodeURIComponent(JSON.stringify(S))));
 $('copyCode').onclick=()=>{const c=enc();$('code').value=c;
   navigator.clipboard.writeText(c).then(()=>$('codeMsg').textContent='Copied.',()=>{$('code').select();$('codeMsg').textContent='Copy the code above (Ctrl+C).'})};
+function streamMsg(){const e=streamEmbed(S.stream),m=$('streamMsg');if(m)m.textContent=!S.stream?'':e&&e.err?e.err:`Viewers will see ${e.name} under the bracket.`}
+$('streamUrl').addEventListener('input',e=>{S.stream=e.target.value.trim().slice(0,200);streamMsg();schedule()});
 $('loadCode').onclick=()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob($('code').value.trim()))));if(!d||!(d.fmt||d.stages))throw 0;
   S=normalize(d);syncControls();refreshAll();$('codeMsg').textContent='Loaded.'}catch(err){$('codeMsg').textContent='That code did not work. Copy it again.'}};
 

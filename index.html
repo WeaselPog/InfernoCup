@@ -287,7 +287,7 @@ body.viewer .aonly,body:not(.viewer) .vonly{display:none}
 .tvm small{color:var(--mute);display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 .tvm b.sc2{font-variant-numeric:tabular-nums}
 .tvx h3{font-family:var(--bf);font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--ac);margin:4px 0 8px;text-transform:uppercase}
-.rost{grid-column:3/-1;display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:2px}.rost span{font-size:12px;font-weight:600;color:var(--mute);background:var(--box);border:1px solid var(--line);border-radius:4px;padding:2px 7px}
+.trr{grid-column:3/4}.rost{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:2px}.rost span{font-size:12px;font-weight:600;color:var(--mute);background:var(--box);border:1px solid var(--line);border-radius:4px;padding:2px 7px}
 .watch{margin-top:18px;background:var(--panel);border:var(--bw) solid var(--ac);border-radius:var(--rp);padding:14px 16px 16px;max-width:1100px}.wh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}.wh h3{font-family:var(--bf);font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--ac)}.wh a{color:var(--mute);font-size:13px;font-weight:600}.wv{position:relative;aspect-ratio:16/9;border-radius:calc(var(--rb) + 2px);overflow:hidden;background:#000}.wv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #watch[hidden]{display:none}body.obslive #watch{display:none}
 .m.ffm .sc{font-weight:800;letter-spacing:.02em}.m.ffm .s.lose .sc{color:var(--mute)}
@@ -913,13 +913,13 @@ function fillMap(v){const teams=v&&Array.isArray(v.teams)?v.teams:null;if(!teams
 async function readShot(file){const msg=$('eMsg');msg.textContent='Reading the screenshot…';
   try{const lim=await SAMPLE.limits();if(lim&&lim.images===false)throw {message:'Image reading is not available here.'};
     const t0=nameOf(ED.ts[0]),t1=nameOf(ED.ts[1]);
-    const v=await SAMPLE.json(`Read this Valorant end-of-game scoreboard image. Return ONLY JSON: {"map":string,"score":[first team's rounds won, second team's rounds won],"teams":[[player,...],[player,...]]} where each player is {"n":name,"ag":agent name or "","ps":performance score or ACS,"k":kills,"d":deaths,"a":assists,"fb":first bloods,"tr":trades,"pl":plants,"df":defuses}. Numbers as integers, "" if a column is missing. Group players into the two teams by row color or team section. This match is "${t0}" (first list) vs "${t1}" (second list); if you cannot tell which team is which, put the team of the top row first.`,{images:[file],modelTier:'default'});
+    const v=await SAMPLE.json(`Read this Valorant end-of-game scoreboard image. Return ONLY JSON: {"map":string,"score":[first team's rounds won, second team's rounds won],"teams":[[player,...],[player,...]]} where each player is {"n":name,"ag":agent name or "","ps":performance score or ACS,"k":kills,"d":deaths,"a":assists,"fb":first bloods,"tr":trades,"pl":plants,"df":defuses}. Numbers as integers, "" if a column is missing. Group players into the two teams by row color or team section. This match is "${t0}" (first list) vs "${t1}" (second list).${[0,1].map(k=>{const r=rosterOf(ED.ts[k]);return r.length?` ${k?t1:t0} players (Riot IDs / stream names): ${r.map(p=>[p.riot,p.name].filter(Boolean).join(' / ')).join(', ')}.`:''}).join('')} Use player names to decide which team is which; if you cannot tell, put the team of the top row first.`,{images:[file],modelTier:'default'});
     if(!fillMap(v))throw {message:'Could not find two teams in that image.'};
     renderEditor();$('eMsg').textContent='Filled in. Check the numbers and which team is which (use Swap teams if needed), then Save.'}
   catch(err){if(err&&err.code==='not_granted'){SAMPLE=null}$('eMsg').textContent='Could not read that screenshot'+(err&&err.message?': '+err.message:'.')+' You can type the numbers instead.'}}
 /* ---------- screenshot inbox (GitHub) ---------- */
 const shotPend=(si,id)=>{const p=(gh.inbox||[]).filter(x=>x.si===si&&x.id===id);return p.length?`<div class="hint" style="margin:6px 0 0;width:100%">Waiting for the auto-reader: map ${p.map(x=>x.map+1).join(', ')}</div>`:''};
-let shotTarget=null,shotT=null;
+let shotTarget=null,shotT=null,shotLastPend='';
 const shotMsg=t=>{const el=$('shotMsg');if(el)el.textContent=t};
 function shrinkImage(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,2560/img.width),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.92).split(',')[1])};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('not an image'))};img.src=u})}
 async function ghPutRaw(path,b64,msg){const r=await ghApi('/contents/'+path,{method:'PUT',body:JSON.stringify({message:msg,content:b64,branch:GBR})});if(!r.ok)throw r}
@@ -969,7 +969,7 @@ async function shotPoll(){clearTimeout(shotT);if(!ghReady())return;let changed=f
         for(const ext of ['.jpg','.json','.result.json'])try{await ghDel('inbox/'+x.key+ext)}catch(e){}}
       else{gh.inbox=gh.inbox.filter(y=>y!==x);changed=true}
       saveGh()}catch(e){}}
-  if(msgs.length)shotMsg(msgs.join(' '));if(changed)refreshAll();renderStatsPage();
+  if(msgs.length)shotMsg(msgs.join(' '));const pend=JSON.stringify((gh.inbox||[]).map(x=>x.key));if(changed||pend!==shotLastPend){shotLastPend=pend;if(changed)refreshAll();if(!document.querySelector('#statsList select:focus'))renderStatsPage()}
   shotT=setTimeout(shotPoll,document.hidden?120000:30000)}
 document.addEventListener('paste',e=>{if(VIEWER||OBS)return;const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(x=>x.kind==='file'&&/^image\//.test(x.type));if(!it)return;
   const f=it.getAsFile();if(!f)return;e.preventDefault();
@@ -1298,8 +1298,8 @@ function renderTeams(){
   $('teamList').innerHTML=Array.from({length:S.count},(_,i)=>{const t=S.teams[i];
     return `<div class="tr" data-row="${i}"><span class="sd">${i+1}</span>
       <label class="lgb" title="Upload logo">${t.logo?`<img alt="" src="${esc(t.logo)}">`:'+ Logo'}<input type="file" accept="image/*" data-logo="${i}" hidden></label>
-      <input class="inp" type="text" data-name="${i}" value="${esc(t.name)}" placeholder="Team ${i+1}" aria-label="Team ${i+1} name" maxlength="40">${(()=>{const r=rosterOf(i);return r.length?`<div class="rost">${r.map(p=>`<span title="${esc(p.riot)}">${esc(p.name||p.riot)}</span>`).join('')}</div>`:''})()}
-      <div class="tbtn"><button data-up="${i}" aria-label="Move up" ${i?'':'disabled'}>↑</button><button data-dn="${i}" aria-label="Move down" ${i<S.count-1?'':'disabled'}>↓</button>${t.logo?`<button data-rm="${i}">Remove logo</button>`:''}</div></div>`}).join('')}
+      <input class="inp" type="text" data-name="${i}" value="${esc(t.name)}" placeholder="Team ${i+1}" aria-label="Team ${i+1} name" maxlength="40">
+      <div class="tbtn"><button data-up="${i}" aria-label="Move up" ${i?'':'disabled'}>↑</button><button data-dn="${i}" aria-label="Move down" ${i<S.count-1?'':'disabled'}>↓</button>${t.logo?`<button data-rm="${i}">Remove logo</button>`:''}</div>${(()=>{const r=rosterOf(i);return r.length?`<div class="rost trr">${r.map(p=>`<span title="${esc(p.riot)}">${esc(p.name||p.riot)}</span>`).join('')}</div>`:''})()}</div>`}).join('')}
 function syncControls(){if($('streamUrl')){$('streamUrl').value=S.stream||'';streamMsg()}
   $('title').value=S.title;$('subtitle').value=S.subtitle;$('count').value=S.count;$('showSc').checked=S.showScores;
   computeAll();renderRoad();

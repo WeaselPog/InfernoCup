@@ -382,7 +382,7 @@ body.obslive{overflow:hidden}
 
 <section id="p-stats" class="page chrome"><div class="pg">
   <h2>Stats</h2><p class="hint" id="statsHint">Add player stats to any finished or live match. The rating is worked out from K / D / A and performance score, so an average player in the lobby is about 1.00. Matches with stats get an outline in the bracket: hover one and click Stats to open them. On the viewer site, people tap the outlined match.</p>
-  <div class="card" id="shotCard" hidden><h3>Auto-read screenshots</h3><p class="hint" style="margin:0">Click <b>Send screenshots</b> on a match and pick the end-of-game scoreboard screenshots, one per map, in map order (they are sorted by file name). They go to your GitHub repo, get read about once an hour, and the stats fill in here by themselves. Check them afterwards with Edit.</p><p class="hint" id="shotMsg" style="margin:8px 0 0"></p></div>
+  <div class="card" id="shotCard" hidden><h3>Auto-read screenshots</h3><p class="hint" style="margin:0">Click <b>Send screenshots</b> on a match and pick the end-of-game scoreboard screenshots, one per map, in map order (they are sorted by file name). Or copy a screenshot (Win+Shift+S) and press <b>Ctrl+V</b>: inside Add stats it goes to the map you have open, on this page it goes to the match that is On stream. They go to your GitHub repo, get read about once an hour, and the stats fill in here by themselves. Check them afterwards with Edit.</p><p class="hint" id="shotMsg" style="margin:8px 0 0"></p></div>
   <input type="file" id="shotIn" accept="image/*" multiple hidden>
   <div id="statsList"></div>
 </div></section>
@@ -856,7 +856,7 @@ function renderEditor(){const {ts,bo,maps}=ED,mi=ED.mi,mp=maps[mi];
   openModal(`<h2 style="font-size:24px;padding-right:80px">Stats: ${esc(nameOf(ts[0]))} vs ${esc(nameOf(ts[1]))}</h2>${tabs}
     <div class="row" style="margin-top:12px"><label class="f" style="width:200px">${bo>1?'Map '+(mi+1)+' name':'Map'}<input type="text" id="eMap" maxlength="30" value="${esc(mp.map)}"></label>
     ${[0,1].map(k=>`<label class="f" style="width:140px">${esc(nameOf(ts[k]))} rounds<input type="text" inputmode="numeric" maxlength="3" id="eS${k}" value="${esc(mp.s[k]??'')}"></label>`).join('')}
-    ${SAMPLE?'<label class="btn" style="display:inline-flex;align-items:center;align-self:end">Fill from screenshot<input type="file" accept="image/*" id="eShot" hidden></label>':''}
+    ${SAMPLE?'<label class="btn" style="display:inline-flex;align-items:center;align-self:end">Fill from screenshot<input type="file" accept="image/*" id="eShot" hidden></label>':''}${SAMPLE||ghReady()?`<span class="hint" style="align-self:end;margin:0 0 8px">or press Ctrl+V to paste a screenshot for Map ${mi+1}</span>`:''}
     <button class="btn" id="eSwap" style="align-self:end">Swap teams</button></div>
     <div class="row" style="margin-top:10px"><label class="f" style="flex:1 1 280px">Stats code from Claude${bo>1?' (goes into Map '+(mi+1)+')':''}<input type="text" id="eCode" placeholder="Paste the code here" autocomplete="off" spellcheck="false"></label><button class="btn" id="eLoad" style="align-self:end">Load code</button></div><p class="hint" id="eMsg">${SAMPLE?'Upload an end-of-game scoreboard and Claude fills in this map. Check the numbers, then Save.':'Type each player’s numbers. Empty rows are ignored.'}</p>
     ${team(0)}${team(1)}
@@ -884,14 +884,15 @@ let shotTarget=null,shotT=null;
 const shotMsg=t=>{const el=$('shotMsg');if(el)el.textContent=t};
 function shrinkImage(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,2560/img.width),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.92).split(',')[1])};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('not an image'))};img.src=u})}
 async function ghPutRaw(path,b64,msg){const r=await ghApi('/contents/'+path,{method:'PUT',body:JSON.stringify({message:msg,content:b64,branch:GBR})});if(!r.ok)throw r}
-async function sendShots(files){const {si,id}=shotTarget||{};shotTarget=null;if(si==null)return;computeAll();const md=MODELS[si],ts=teamsOf(md,id);if(!ok(ts[0])||!ok(ts[1]))return;
+async function sendShots(files,force){const {si,id}=shotTarget||{};shotTarget=null;if(si==null)return;computeAll();const md=MODELS[si],ts=teamsOf(md,id);if(!ok(ts[0])||!ok(ts[1]))return;
   files=[...files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));const e=hasStats(md.st,id,ts)?md.st.stats[id]:null;let base=e?e.maps.filter(mapHasData).length:0;
-  gh.inbox=gh.inbox||[];base=Math.max(base,...gh.inbox.filter(x=>x.si===si&&x.id===id).map(x=>x.map+1));
+  gh.inbox=gh.inbox||[];base=force!=null?force:Math.max(base,...gh.inbox.filter(x=>x.si===si&&x.id===id).map(x=>x.map+1));if(force!=null)gh.inbox=gh.inbox.filter(x=>!(x.si===si&&x.id===id&&x.map===force));
   try{await ghEnsureBranch();let n=0;
     for(const f of files){const mi=base+n,key=`${Date.now().toString(36)}-${si}-${id}-map${mi+1}`;shotMsg(`Uploading screenshot ${n+1} of ${files.length}\u2026`);
       await ghPutRaw(`inbox/${key}.jpg`,await shrinkImage(f),'Screenshot for '+key);
       await ghPutRaw(`inbox/${key}.json`,btoa(unescape(encodeURIComponent(JSON.stringify({si,id,map:mi,stage:md.st.name,teams:[nameOf(ts[0]),nameOf(ts[1])],image:key+'.jpg'})))),'Screenshot info for '+key);
       gh.inbox.push({key,si,id,map:mi,t:ts});saveGh();n++}
+    if(ED&&$('eMsg'))$('eMsg').textContent=`Screenshot sent. Map ${base+1} fills in by itself within about an hour, after you close this.`;
     shotMsg(`Sent ${n} screenshot${n===1?'':'s'}. The stats fill in within about an hour. Keep this app open, or they get added next time you open it.`)}
   catch(err){shotMsg(err&&err.status===401?'GitHub says the token is wrong or expired.':'Could not upload: '+(err&&err.message||'check your internet')+'.')}
   renderStatsPage();shotPoll()}
@@ -913,6 +914,15 @@ async function shotPoll(){clearTimeout(shotT);if(!ghReady()||!(gh.inbox||[]).len
       saveGh()}catch(e){}}
   if(msgs.length)shotMsg(msgs.join(' '));if(changed)refreshAll();renderStatsPage();
   if(gh.inbox.length)shotT=setTimeout(shotPoll,120000)}
+document.addEventListener('paste',e=>{if(VIEWER||OBS)return;const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(x=>x.kind==='file'&&/^image\//.test(x.type));if(!it)return;
+  const f=it.getAsFile();if(!f)return;e.preventDefault();
+  if(ED&&!$('sv').hidden){if(SAMPLE){readShot(f);return}if(ghReady()){shotTarget={si:ED.si,id:ED.id};sendShots([f],ED.mi);return}
+    $('eMsg').textContent='Pasting screenshots needs the GitHub connection (Share tab) in this app.';return}
+  if(!$('p-stats').classList.contains('on'))return;
+  if(!ghReady()){shotMsg('Pasting screenshots needs the GitHub connection on the Share tab.');return}
+  computeAll();const md=MODELS[S.now.si],ts=md&&S.now.id?teamsOf(md,S.now.id):[null,null];
+  if(!ok(ts[0])||!ok(ts[1])){shotMsg('Pasted, but no match is picked. Click Add stats (or Edit) on the match first and paste again, or set the match to On stream.');return}
+  shotTarget={si:S.now.si,id:S.now.id};sendShots([f])});
 const BTNS=(md,m,live,has)=>`<button class="btn${live?' pri':''}" data-snow="${md.i}" data-mid="${m.id}">${live?'On stream now':'Show on stream'}</button>`+(has?`<button class="btn" data-sview="${md.i}" data-mid="${m.id}">View</button><button class="btn" data-sedit="${md.i}" data-mid="${m.id}">Edit</button>`:`<button class="btn pri" data-sedit="${md.i}" data-mid="${m.id}">Add stats</button>`);
 function renderStatsPage(){if(!$('p-stats').classList.contains('on'))return;computeAll();$('shotCard').hidden=!ghReady();
   $('statsList').innerHTML=MODELS.filter(md=>md.type!=='msg'&&md.known).map(md=>{const ms=matchesOf(md).filter(m=>ok(m.ts[0])&&ok(m.ts[1]));

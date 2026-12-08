@@ -259,7 +259,36 @@ body.obslive #p-bracket{display:block}
 body.obslive .wrap{padding:0}
 body.obslive{overflow:hidden}
 @media(max-width:900px){#stage:not(.ov) .board{flex-direction:column}#stage:not(.ov) .board>.fins{flex:1 1 auto}#stage:not(.ov) .fins{flex-direction:row;flex-wrap:wrap}#stage:not(.ov) .fb{flex:1 1 240px}}
-
+.vb-t,.swp{display:none}
+@media(hover:none){.vb-d{display:none}.vb-t{display:inline}.m.done:hover{transform:none;box-shadow:none}}
+@media(max-width:600px){
+.wrap{padding:12px 10px 32px}
+.vbar{font-size:13px}
+#stage:not(.ov) .tl{padding:10px 12px}
+#stage:not(.ov) .tb{padding:12px 10px 14px;-webkit-overflow-scrolling:touch}
+#stage:not(.ov) .cols{flex-direction:column;gap:18px}
+#stage:not(.ov) .col{width:100%}
+#stage:not(.ov) .col .m{width:100%}
+#stage:not(.ov) .swp{display:block;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;padding:8px 12px 0}
+.svbg{padding:0;place-items:end stretch}
+.svp{width:100%;max-height:88vh;border-radius:14px 14px 0 0;padding:14px 12px 18px}
+.svh{padding:4px 64px 2px 0;justify-content:flex-start;gap:6px 10px}
+.svt{font-size:16px}
+.svr{min-width:0;grid-template-columns:2fr 2fr 4fr 2fr 2fr 2fr 2fr 2fr;gap:4px;padding:6px 0;border-bottom:1px solid var(--line)}
+.svr>.pn{grid-column:1/-1}
+.svr.svhd>b:first-child{display:none}
+.svr.svhd{border-bottom:0;padding:0}
+.svr i,.svr b{font-size:12px}
+.svr i{padding:5px 1px}
+.lb{min-width:0}
+.lb .lbr{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;padding:6px 0;border-bottom:1px solid var(--line)}
+.lb .lbr>.rk{grid-column:1;font-size:16px}
+.lb .lbr>.lbp{grid-column:2/-1}
+.lb .lbh>b:nth-child(-n+2){display:none}
+.lb .lbh{border-bottom:0;padding:0}
+.lb .lbr i,.lb .lbr b{font-size:12px}
+.lb .lbr i{padding:5px 1px}
+}
 </style>
 <main>
 <section id="p-bracket" class="page"><div class="wrap"><div id="stage"></div></div></section>
@@ -654,7 +683,7 @@ function tierHTML(ti){
   const n=tr.rounds.reduce((a,r)=>a+r.length,0);
   const bc=['var(--ac)','var(--t2)','var(--t3)'][ti];
   const losses=CK===1?l.single:ti+' '+(ti===1?l.loss:l.losses);
-  return `<section class="tier" style="--bc:${bc}"><div class="tl"><h2>${esc(tr.name)} ${esc(l.bracket)}</h2>${th.showLosses?`<b>${esc(losses)}</b>`:''}${th.showCounts?`<small>${n} ${esc(l.matches)}</small>`:''}</div><div class="tb"><div class="cv" style="width:${W}px;height:${H+HD}px"><svg width="${W}" height="${H+HD}" fill="none" stroke-width="${th.lineW}">${paths}</svg>${heads}${boxes}</div></div></section>`}
+  return `<section class="tier" style="--bc:${bc}"><div class="tl"><h2>${esc(tr.name)} ${esc(l.bracket)}</h2>${th.showLosses?`<b>${esc(losses)}</b>`:''}${th.showCounts?`<small>${n} ${esc(l.matches)}</small>`:''}</div>${tr.rounds.length>2?'<div class="swp">Swipe sideways for later rounds \u2192</div>':''}<div class="tb"><div class="cv" style="width:${W}px;height:${H+HD}px"><svg width="${W}" height="${H+HD}" fill="none" stroke-width="${th.lineW}">${paths}</svg>${heads}${boxes}</div></div></section>`}
 function place(n,t,fb){return `<div><b>${esc(n)}</b>${ok(t)?`<span>${logoImg(t)}${esc(nameOf(t))}</span>`:`<span class="tbd">${esc(fb)}</span>`}</div>`}
 function finalsHTML(){
   const k=CK,l=L(),pl=S.theme.showPlaces;let h='';
@@ -836,7 +865,7 @@ $('svc').addEventListener('click',e=>{const t=e.target;
   if(t.id==='eCancel')closeModal()});
 
 /* ---------- viewer page (claude.ai only) ---------- */
-function viewerBar(){return (PUBLIC&&Date.now()<pubRawUntil?'<div class="vbar" style="color:var(--ac)">Live updates are paused for a few minutes (GitHub download limit). This page will catch up by itself.</div>':'')+`<div class="vbar">Hover a finished match and click Stats, or tap an outlined match, to see player stats.</div>`}
+function viewerBar(){return (PUBLIC&&Date.now()<pubRawUntil?'<div class="vbar" style="color:var(--ac)">Live updates are paused for a few minutes (GitHub download limit). This page will catch up by itself.</div>':'')+`<div class="vbar"><span class="vb-d">Hover a finished match and click Stats, or tap an outlined match, to see player stats.</span><span class="vb-t">Tap an outlined match to see player stats.</span></div>`}
 /* ---------- GitHub Pages viewer site ---------- */
 const GK='bracket-gh',GBR='bracket-data';let gh={repo:'',token:'',auto:true};try{Object.assign(gh,JSON.parse(localStorage.getItem(GK)||'{}'))}catch(e){}
 const saveGh=()=>{try{localStorage.setItem(GK,JSON.stringify(gh))}catch(e){}};

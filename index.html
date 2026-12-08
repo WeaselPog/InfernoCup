@@ -120,7 +120,16 @@ nav .sp{flex:1 0 12px}
 .pl span{font-weight:700;text-transform:uppercase;font-size:14px;line-height:1.25;display:flex;align-items:center;gap:8px}
 .pl span .lg{width:26px;height:26px}
 .pl span.tbd{color:var(--mute)}
-.pl .pc1 span:not(.tbd){color:var(--p1)}.pl .pc2 span:not(.tbd){color:var(--p2)}.pl .pc3 span:not(.tbd){color:var(--p3)}
+.pl span em,.vs em{font-style:normal}
+.pm1{--pc:var(--p1)}.pm2{--pc:var(--p2)}.pm3{--pc:var(--p3)}
+.metal{color:var(--pc);text-decoration-color:var(--mute)}
+@supports (color:color-mix(in srgb,red,blue)){
+.metal{background-image:linear-gradient(105deg,color-mix(in srgb,var(--pc) 60%,#000) 0%,var(--pc) 20%,color-mix(in srgb,var(--pc) 70%,#000) 36%,color-mix(in srgb,var(--pc) 45%,#fff) 45%,#fff 50%,color-mix(in srgb,var(--pc) 45%,#fff) 55%,color-mix(in srgb,var(--pc) 70%,#000) 64%,var(--pc) 80%,color-mix(in srgb,var(--pc) 60%,#000) 100%);background-size:250% 100%;background-position:50% 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;transition:background-position .25s ease-out}
+@keyframes metalsweep{from{background-position:100% 0}to{background-position:0% 0}}
+body.obsmode .metal{animation:metalsweep 7s ease-in-out infinite alternate}
+@media(hover:none){.metal{animation:metalsweep 7s ease-in-out infinite alternate}}
+.s.lose .metal{opacity:.8}
+}
 .mst{position:relative}
 @keyframes livepulse{from{background-color:var(--live1)}to{background-color:var(--live2)}}
 .m.m.live{background-color:var(--live2);border-color:var(--ac);box-shadow:0 0 0 1px var(--ac);animation:livepulse 2s ease-in-out infinite alternate}
@@ -466,7 +475,7 @@ const PRESETS={
   Gold:{accent:'#f5b301',bg:'#111111',panel:'#1a1712',box:'#15120d',line:'#3a3326',text:'#f7f1e3',muted:'#9a8f78',t2:'#9a7a1a',t3:'#6b6252',radiusPanel:6,radiusBox:3,headFont:'Anton',bodyFont:'Oswald'},
   Light:{accent:'#e11d48',bg:'#f4f4f5',panel:'#ffffff',box:'#ffffff',line:'#d4d4d8',text:'#18181b',muted:'#71717a',t2:'#fb7185',t3:'#a1a1aa',radiusPanel:14,radiusBox:6,headFont:'Bebas Neue',bodyFont:'Barlow'},
   Square:{accent:'#ff4655',bg:'#121216',panel:'#1a1a1f',box:'#141418',line:'#3a3a42',text:'#f2f2f4',muted:'#8d8d97',t2:'#9c3a4c',t3:'#6e6e78',radiusPanel:0,radiusBox:0,headFont:'Archivo Black',bodyFont:'Inter'}};
-const THEMEBASE={borderW:1.5,lineW:1.5,matchW:190,rowH:24,nameSize:13,gapX:44,gapY:14,winMix:22,nameCase:'none',logos:true,logoShape:'rounded',seeds:true,showTitle:true,showSub:true,showLosses:true,showCounts:true,showPlaces:true,showRoad:true,showTimes:true,autoW:true,obsBg:'clear',obsBgColor:'#00ff00',obsMax:150,obsPad:24,obsAlign:'center',p1c:'#f5c542',p2c:'#c3cad5',p3c:'#d08b4f'};
+const THEMEBASE={borderW:1.5,lineW:1.5,matchW:190,rowH:24,nameSize:13,gapX:44,gapY:14,winMix:22,nameCase:'none',logos:true,logoShape:'rounded',seeds:true,showTitle:true,showSub:true,showLosses:false,showCounts:false,showPlaces:true,showRoad:true,showTimes:true,autoW:true,obsBg:'clear',obsBgColor:'#00ff00',obsMax:150,obsPad:24,obsAlign:'center',p1c:'#f5c542',p2c:'#b8c2cf',p3c:'#d08b4f'};
 const LABELS0={main:'Main',upper:'Upper',middle:'Middle',lower:'Lower',bracket:'Bracket',round:'Round',final:'Final',loss:'Loss',losses:'Losses',matches:'Matches',single:'Single elimination',winner:'Winner',semiLoser:'Semifinal loser',gf:'Grand final',reset:'Bracket reset',gfLoser:'Loser of the grand final',thirdMatch:'3rd place match',thirdBox:'3rd place',champion:'Champion',vs:'vs',p1:'1st',p2:'2nd',p3:'3rd',p4:'4th',standings:'Standings',qualified:'Qualified',eliminated:'Out',toQualify:'wins to qualify',lossesOut:'losses and out',advance:'advance',complete:'Complete',live:'Live',upnext:'Up next',seed:'Seed'};
 const LSPEC=[['main','Single-elim bracket name'],['upper','Upper bracket name'],['middle','Middle bracket name'],['lower','Lower bracket name'],['bracket','Word under bracket names'],['round','Round'],['final','Final'],['loss','Loss (1)'],['losses','Losses (2+)'],['matches','Matches'],['single','Single-elim panel subtitle'],['winner','Winner'],['semiLoser','Semifinal loser'],['gf','Grand final'],['reset','Bracket reset'],['gfLoser','Grand final loser'],['thirdMatch','3rd place match'],['thirdBox','3rd place box'],['champion','Champion'],['vs','vs'],['p1','1st place'],['p2','2nd place'],['p3','3rd place'],['p4','4th place'],['standings','Standings'],['qualified','Qualified tag'],['eliminated','Eliminated tag'],['toQualify','“wins to qualify”'],['lossesOut','“losses and out”'],['advance','“advance”'],['complete','Stage complete'],['live','Stage live'],['upnext','Stage up next'],['seed','Seed (empty slot)']];
 const TYPES=[['swiss','Swiss'],['rr','Round robin'],['single','Single elimination'],['double','Double elimination'],['triple','Triple elimination']];
@@ -493,7 +502,7 @@ function normalize(d){
   const s=fresh();d=d&&typeof d==='object'?d:{};
   for(const k of ['title','subtitle','count','showScores','obsStage'])if(d[k]!=null)s[k]=d[k];
   for(const k of ['now','board'])if(d[k]&&typeof d[k]==='object')Object.assign(s[k],d[k]);
-  Object.assign(s.theme,d.theme||{});Object.assign(s.labels,d.labels||{});
+  Object.assign(s.theme,d.theme||{});if(!s.theme.hc1){s.theme.showLosses=false;s.theme.showCounts=false;s.theme.hc1=1}Object.assign(s.labels,d.labels||{});
   if(!d.theme&&d.accent)s.theme.accent=d.accent;
   if(!d.theme&&d.solid)s.theme.obsBg='theme';
   if(Array.isArray(d.stages)&&d.stages.length)s.stages=d.stages.map(cleanStage);
@@ -522,7 +531,7 @@ function applyTheme(){
   const t=S.theme,r=document.documentElement.style;
   const hf=HEAD.find(f=>f[0]===t.headFont)||HEAD[0],bf=BODY.find(f=>f[0]===t.bodyFont)||BODY[0];
   loadFont(hf[1]);loadFont(bf[1]);
-  const v={'--ac':t.accent,'--bg':t.bg,'--panel':t.panel,'--box':t.box,'--line':t.line,'--ink':t.text,'--mute':t.muted,'--t2':t.t2,'--t3':t.t3,'--p1':t.p1c||'#f5c542','--p2':t.p2c||'#c3cad5','--p3':t.p3c||'#d08b4f',
+  const v={'--ac':t.accent,'--bg':t.bg,'--panel':t.panel,'--box':t.box,'--line':t.line,'--ink':t.text,'--mute':t.muted,'--t2':t.t2,'--t3':t.t3,'--p1':t.p1c||'#f5c542','--p2':t.p2c||'#b8c2cf','--p3':t.p3c||'#d08b4f',
     '--rp':t.radiusPanel+'px','--rb':t.radiusBox+'px','--bw':t.borderW+'px','--ns':t.nameSize+'px','--rh':t.rowH+'px','--mw':t.matchW+'px','--gx':t.gapX+'px','--gy':t.gapY+'px','--case':t.nameCase,
     '--lgr':{circle:'50%',rounded:'22%',square:'0'}[t.logoShape]||'22%','--win':rgba(t.accent,t.winMix/100),'--win2':rgba(t.accent,Math.min(.9,t.winMix/50)),'--live1':rgba(t.accent,.10),'--live2':rgba(t.accent,.42),'--hov':rgba(t.text,.07),
     '--hf':`"${hf[0]}",Impact,sans-serif`,'--hw':hf[2],'--bf':`"${bf[0]}",system-ui,sans-serif`};
@@ -578,6 +587,12 @@ function team(ref){if(!ref)return null;if(ref.t==='team')return ref.id;
   const m=M[ref.m],w=winner(m);if(w==null)return null;if(ref.t==='w')return w;const ts=m.s.map(team);return w===ts[0]?ts[1]:ts[0]}
 function winner(m){if(cache.has(m.id))return cache.get(m.id);
   const v=CUR.results[m.id],ts=m.s.map(team);const w=(v!=null&&ok(ts[0])&&ok(ts[1])&&ts.includes(v))?v:null;cache.set(m.id,w);return w}
+function elimPlaces(){const P={};if(!FIN||!M)return P;let c=null,r=null,t3=null;
+  if(CK===1){c=team(FIN.win[0]);r=loserOf(FIN.lastM(0));t3=FIN.third?winner(M[FIN.third]):null}
+  else{const g=FIN.gf&&M[FIN.gf],gw=g?winner(g):null,up=team(FIN.win[0]);
+    if(gw!=null){if(gw===up||!FIN.gf2){c=gw;r=loserOf(FIN.gf)}else{const w2=winner(M[FIN.gf2]);if(w2!=null){c=w2;r=loserOf(FIN.gf2)}}}
+    t3=CK===2?loserOf(FIN.lastM(1)):team(FIN.win[2])}
+  [[c,1],[r,2],[t3,3]].forEach(([t,k])=>{if(ok(t)&&!(t in P))P[t]=k});return P}
 const loserOf=id=>{if(!id)return null;const m=M[id],w=winner(m);if(w==null)return null;const ts=m.s.map(team);return w===ts[0]?ts[1]:ts[0]};
 function gf2Live(){if(!FIN.gf2)return false;const w=winner(M[FIN.gf]);return w!=null&&w===team(FIN.win[1])}
 function champOf(){if(CK===1)return team(FIN.win[0]);const gw=winner(M[FIN.gf]);if(gw==null)return null;
@@ -642,6 +657,10 @@ function computeAll(){MODELS=[];let ent=Array.from({length:S.count},(_,i)=>i),kn
     else md=k?elimModel(st,ent):st.type==='swiss'?swissModel(st,ent):rrModel(st,ent,i===S.stages.length-1);
     md.i=i;md.known=known;md.hasTimes=!!S.theme.showTimes&&Object.values(st.times||{}).some(Boolean);MODELS.push(md);
     if(known&&md.complete&&md.advancers)ent=md.advancers;else{known=false;ent=Array.from({length:md.expectedOut||0},(_,j)=>-(j+1))}});
+  MODELS.forEach(md=>{if(md.type==='msg'||!md.st.stats)return;for(const id in md.st.stats){const e=md.st.stats[id],mp=e&&e.maps&&e.maps[0];
+    if(!mp||!mp.s||mp.s[0]===''||mp.s[1]===''||mp.s[0]==null||mp.s[1]==null||boOf(md,id)!==1)continue;
+    const ts=teamsOf(md,id);if(!hasStats(md.st,id,ts))continue;const v=[String(mp.s[0]),String(mp.s[1])],cur=md.st.scores[id];const mw=+v[0]>+v[1]?ts[0]:+v[1]>+v[0]?ts[1]:null,rw=md.st.results[id];if(rw!=null&&rw!==mw)continue;
+    if(!cur||cur.t[0]!==ts[0]||cur.t[1]!==ts[1]||cur.v[0]!==v[0]||cur.v[1]!==v[1])md.st.scores[id]={t:ts,v}}});
   CURI=MODELS.findIndex(m=>m.known&&!m.complete);if(CURI<0)CURI=MODELS.length-1;
   if(!(Number.isInteger(+S.obsStage)&&+S.obsStage>=0&&+S.obsStage<MODELS.length)||S.obsStage==='auto')S.obsStage=CURI;else S.obsStage=+S.obsStage}
 function viewIndex(){return Math.min(MODELS.length-1,Math.max(0,+S.obsStage||0))}
@@ -658,7 +677,7 @@ function renderMatch(md,id,ts,w,phs,byes,style){
   const stb=hs&&!VIEWER?`<button class="stb" data-sview="${md.i}" data-mid="${id}">Stats</button>`:'';
   return `<div class="m${style?'':' mst'}${hs?' hasst':''}${live?' live':''}${w!=null&&ready?' done':''}" data-st="${md.i}" data-m="${id}"${style?` style="${style}"`:''}>`+(md.hasTimes?`<div class="mt">${tm?esc(fmtTime(tm)):''}</div>`:'')+[0,1].map(k=>{const t=ts[k],real=ok(t);
     let c=!real?'ph':(w==null?'':(w===t?'win':'lose'));if(byes&&byes[k]&&real&&w==null)c+=' bye';
-    const label=t!=null?`${S.theme.seeds&&real?`<i>${md.ent.indexOf(t)+1}</i>`:''}${logoImg(t)}<span>${esc(nameOf(t))}</span>`:`<span>${esc(phs[k]||'')}</span>`;
+    const pk=real&&md.places?md.places[t]:0,label=t!=null?`${S.theme.seeds&&real?`<i>${md.ent.indexOf(t)+1}</i>`:''}${logoImg(t)}<span${pk?` class="metal pm${pk}"`:''}>${esc(nameOf(t))}</span>`:`<span>${esc(phs[k]||'')}</span>`;
     const box=S.showScores?`<input class="sc" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Score" data-st="${md.i}" data-m="${id}" data-k="${k}" value="${sc?esc(sc[k]):''}" ${ready?'':'disabled'} ${VIEWER?'readonly tabindex="-1"':''}>`:'';
     return `<div class="s ${c}"><button class="n" data-st="${md.i}" data-m="${id}" data-t="${real?t:''}" ${S.showScores?'tabindex="-1"':''} ${ready?'':'disabled'} title="${real?esc(nameOf(t)):''}">${label}</button>${box}</div>`}).join('')+stb+`</div>`}
 function hasStats(st,id,ts){const e=st.stats&&st.stats[id];return !!(e&&ok(ts[0])&&ok(ts[1])&&e.t[0]===ts[0]&&e.t[1]===ts[1])}
@@ -688,15 +707,15 @@ function tierHTML(ti){
   const bc=['var(--ac)','var(--t2)','var(--t3)'][ti];
   const losses=CK===1?l.single:ti+' '+(ti===1?l.loss:l.losses);
   return `<section class="tier" style="--bc:${bc}"><div class="tl"><h2>${esc(tr.name)} ${esc(l.bracket)}</h2>${th.showLosses?`<b>${esc(losses)}</b>`:''}${th.showCounts?`<small>${n} ${esc(l.matches)}</small>`:''}</div>${tr.rounds.length>2?'<div class="swp">Swipe sideways for later rounds \u2192</div>':''}<div class="tb"><div class="cv" style="width:${W}px;height:${H+HD}px"><svg width="${W}" height="${H+HD}" fill="none" stroke-width="${th.lineW}">${paths}</svg>${heads}${boxes}</div></div></section>`}
-function place(n,t,fb){const k=n===L().p1?1:n===L().p2?2:n===L().p3?3:0;return `<div${k?` class="pc${k}"`:''}><b>${esc(n)}</b>${ok(t)?`<span>${logoImg(t)}${esc(nameOf(t))}</span>`:`<span class="tbd">${esc(fb)}</span>`}</div>`}
+function place(n,t,fb){const k=n===L().p1?1:n===L().p2?2:n===L().p3?3:0;return `<div${k?` class="pc${k}"`:''}><b>${esc(n)}</b>${ok(t)?`<span>${logoImg(t)}<em class="${k?'metal pm'+k:''}">${esc(nameOf(t))}</em></span>`:`<span class="tbd">${esc(fb)}</span>`}</div>`}
 function finalsHTML(){
   const k=CK,l=L(),pl=S.theme.showPlaces;let h='';
   if(k===1){const fm=FIN.lastM(0),champ=team(FIN.win[0]),ru=loserOf(fm),fw=`${l.final} ${l.winner}`;
-    h+=`<div class="fb grow"><h3>${esc(l.champion)}</h3><div class="vs">${ok(champ)?logoImg(champ)+esc(nameOf(champ)):esc(fw)}</div>${pl?`<div class="pl">${place(l.p1,champ,fw)}${place(l.p2,ru,l.final+' loser')}${FIN.third?place(l.p3,winner(M[FIN.third]),l.thirdMatch+' '+l.winner):''}</div>`:''}</div>`;
+    h+=`<div class="fb grow"><h3>${esc(l.champion)}</h3><div class="vs">${ok(champ)?logoImg(champ)+`<em class="metal pm1">${esc(nameOf(champ))}</em>`:esc(fw)}</div>${pl?`<div class="pl">${place(l.p1,champ,fw)}${place(l.p2,ru,l.final+' loser')}${FIN.third?place(l.p3,winner(M[FIN.third]),l.thirdMatch+' '+l.winner):''}</div>`:''}</div>`;
     if(FIN.third)h+=`<div class="fb"><h3>${esc(l.thirdMatch)}</h3>${matchHTML(M[FIN.third])}</div>`;
   }else{const g=M[FIN.gf],gw=winner(g),up=team(FIN.win[0]);let champ=null,ru=null;
     if(gw!=null){if(gw===up||!FIN.gf2){champ=gw;ru=loserOf(FIN.gf)}else{const w2=winner(M[FIN.gf2]);if(w2!=null){champ=w2;ru=loserOf(FIN.gf2)}}}
-    h+=`<div class="fb grow"><h3>${esc(l.champion)}</h3><div class="vs">${ok(champ)?logoImg(champ)+esc(nameOf(champ)):esc(l.gf+' '+l.winner)}</div>`;
+    h+=`<div class="fb grow"><h3>${esc(l.champion)}</h3><div class="vs">${ok(champ)?logoImg(champ)+`<em class="metal pm1">${esc(nameOf(champ))}</em>`:esc(l.gf+' '+l.winner)}</div>`;
     if(FIN.gf2&&!gf2Live()&&winner(g)==null)h+=`<div class="ifn">${esc(l.reset)}: only if the ${esc(T[1].name.toLowerCase())} winner takes game one</div>`;
     if(pl)h+=`<div class="pl">${place(l.p1,champ,(S.title||'')+' '+l.champion)}${place(l.p2,ru,l.gfLoser)}${k===2?place(l.p3,loserOf(FIN.lastM(1)),T[1].name+' '+l.final+' loser'):''}</div>`;
     h+=`</div>`;
@@ -738,7 +757,7 @@ function roadHTML(vi){const l=L();
     return `<button class="rs${i===vi?' on':''}${live?' live':''}${done?' done':''}" data-view="${i}"><b>${esc(m.st.name)}</b><small>${esc(done?l.complete:live?l.live:l.upnext)}</small></button>${i<MODELS.length-1?'<span class="ra" aria-hidden="true">→</span>':''}`}).join('')}</div>`}
 function subText(md){if(S.subtitle.trim())return S.subtitle;
   let s=`${md.st.name} · ${typeName(md.st.type)} · ${md.n} teams`;
-  if(md.type==='elim'){useModel(md);s+=` · ${order.length-(FIN.gf2&&!gf2Live()?1:0)} matches`}return s}
+  return s}
 let CMW=190;
 function measureW(md){const t=S.theme;if(t.autoW===false||!md.ent)return t.matchW;
   const c=measureW.c||(measureW.c=document.createElement('canvas').getContext('2d')),bf=(BODY.find(f=>f[0]===t.bodyFont)||BODY[0])[0],up=t.nameCase==='uppercase';let mx=0;
@@ -747,7 +766,7 @@ function measureW(md){const t=S.theme;if(t.autoW===false||!md.ent)return t.match
   c.font=`600 ${t.nameSize-1}px "${bf}", system-ui, sans-serif`;ph.forEach(n=>{mx=Math.max(mx,c.measureText(n).width)});
   const extra=3+18+(t.seeds?20:0)+(t.logos&&S.teams.some(x=>x.logo)?t.rowH:0)+(S.showScores?Math.ceil(t.rowH*1.35):0)+6;
   return Math.round(Math.min(420,Math.max(100,mx+extra)))}
-function stageHTML(vi,ov){const t=S.theme,md=MODELS[vi];if(!md)return '';if(md.type==='elim')useModel(md);CMW=measureW(md);
+function stageHTML(vi,ov){const t=S.theme,md=MODELS[vi];if(!md)return '';if(md.type==='elim'){useModel(md);md.places=elimPlaces()}CMW=measureW(md);
   const head=(!ov&&(t.showTitle||t.showSub)?`<header class="sh">${t.showTitle?`<h1>${esc(S.title||'Tournament')}</h1>`:''}${t.showSub?`<p>${esc(subText(md))}</p>`:''}</header>`:'')+(t.showRoad&&MODELS.length>1?roadHTML(vi):'');
   let body;
   if(md.type==='elim'){useModel(md);body=`<div class="board${ov?' nofin':''}"><div class="tiers"><div class="tierset">${T.map((_,i)=>tierHTML(i)).join('')}</div></div>${ov?'':`<aside class="fins">${finalsHTML()}</aside>`}</div>`}
@@ -1277,6 +1296,11 @@ function applyMode(){const live=liveMode();document.body.classList.toggle('ovnow
 try{document.fonts.ready.then(()=>{if(MODELS.length)renderBoard();else{fit();renderPreview()}})}catch(e){}
 syncControls();applyTheme();applyMode();renderBoard();renderRoad();save();
 initGH();initCloud();
+if(!OBS&&window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches){let mx=null,mraf=0;
+  const shine=()=>{mraf=0;if(mx==null)return;document.querySelectorAll('.metal').forEach(el=>{const r=el.getBoundingClientRect();if(!r.width)return;
+    const f=Math.max(-.25,Math.min(1.25,(mx-r.left)/r.width));el.style.backgroundPosition=((1.25-f)/1.5*100).toFixed(1)+'% 0'})};
+  document.addEventListener('mousemove',e=>{mx=e.clientX;if(!mraf)mraf=requestAnimationFrame(shine)},{passive:true});
+  new MutationObserver(()=>{if(mx!=null&&!mraf)mraf=requestAnimationFrame(shine)}).observe(document.body,{childList:true,subtree:true})}
 }
 </script>
 </body>

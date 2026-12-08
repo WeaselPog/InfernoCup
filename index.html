@@ -124,6 +124,7 @@ nav .sp{flex:1 0 12px}
 .pl span em,.vs em{font-style:normal}
 .pm1{--pc:var(--p1)}.pm2{--pc:var(--p2)}.pm3{--pc:var(--p3)}
 .metal{color:var(--pc);text-decoration-color:var(--mute)}
+.solid{color:var(--pc)}.vs .lg{margin-right:8px;vertical-align:-4px}
 @supports (color:color-mix(in srgb,red,blue)){
 .metal{background-image:linear-gradient(105deg,color-mix(in srgb,var(--pc) 60%,#000) 0%,var(--pc) 20%,color-mix(in srgb,var(--pc) 70%,#000) 36%,color-mix(in srgb,var(--pc) 45%,#fff) 45%,#fff 50%,color-mix(in srgb,var(--pc) 45%,#fff) 55%,color-mix(in srgb,var(--pc) 70%,#000) 64%,var(--pc) 80%,color-mix(in srgb,var(--pc) 60%,#000) 100%);background-size:250% 100%;background-position:50% 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .s.lose .metal{opacity:.8}
@@ -722,15 +723,15 @@ function tierHTML(ti){
   const bc=['var(--ac)','var(--t2)','var(--t3)'][ti];
   const losses=CK===1?l.single:ti+' '+(ti===1?l.loss:l.losses);
   return `<section class="tier" style="--bc:${bc}"><div class="tl"><h2>${esc(tr.name)} ${esc(l.bracket)}</h2>${th.showLosses?`<b>${esc(losses)}</b>`:''}${th.showCounts?`<small>${n} ${esc(l.matches)}</small>`:''}</div>${tr.rounds.length>2?'<div class="swp">Swipe sideways for later rounds \u2192</div>':''}<div class="tb"><div class="cv" style="width:${W}px;height:${H+HD}px"><svg width="${W}" height="${H+HD}" fill="none" stroke-width="${th.lineW}">${paths}</svg>${heads}${boxes}</div></div></section>`}
-function place(n,t,fb){const k=n===L().p1?1:n===L().p2?2:n===L().p3?3:0;return `<div${k?` class="pc${k}"`:''}><b>${esc(n)}</b>${ok(t)?`<span>${logoImg(t)}<em class="${k&&CMD&&CMD.places&&CMD.places[t]===k?'metal pm'+k:''}">${esc(nameOf(t))}</em></span>`:`<span class="tbd">${esc(fb)}</span>`}</div>`}
+function place(n,t,fb){const k=n===L().p1?1:n===L().p2?2:n===L().p3?3:0;return `<div${k?` class="pc${k}"`:''}><b>${esc(n)}</b>${ok(t)?`<span>${logoImg(t)}<em class="${k&&CMD&&CMD.places&&CMD.places[t]===k?'solid pm'+k:''}">${esc(nameOf(t))}</em></span>`:`<span class="tbd">${esc(fb)}</span>`}</div>`}
 function finalsHTML(){
   const k=CK,l=L(),pl=S.theme.showPlaces;let h='';
   if(k===1){const fm=FIN.lastM(0),champ=team(FIN.win[0]),ru=loserOf(fm),fw=`${l.final} ${l.winner}`;
-    h+=`<div class="fb grow"><h3>${esc(l.champion)}</h3><div class="vs">${ok(champ)?logoImg(champ)+`<em class="metal pm1">${esc(nameOf(champ))}</em>`:esc(fw)}</div>${pl?`<div class="pl">${place(l.p1,champ,fw)}${place(l.p2,ru,l.final+' loser')}${FIN.third?place(l.p3,winner(M[FIN.third]),l.thirdMatch+' '+l.winner):''}</div>`:''}</div>`;
+    h+=`<div class="fb grow"><h3>${esc(l.champion)}</h3><div class="vs">${ok(champ)?logoImg(champ)+`<em class="solid pm1">${esc(nameOf(champ))}</em>`:esc(fw)}</div>${pl?`<div class="pl">${place(l.p1,champ,fw)}${place(l.p2,ru,l.final+' loser')}${FIN.third?place(l.p3,winner(M[FIN.third]),l.thirdMatch+' '+l.winner):''}</div>`:''}</div>`;
     if(FIN.third)h+=`<div class="fb"><h3>${esc(l.thirdMatch)}</h3>${matchHTML(M[FIN.third])}</div>`;
   }else{const g=M[FIN.gf],gw=winner(g),up=team(FIN.win[0]);let champ=null,ru=null;
     if(gw!=null){if(gw===up||!FIN.gf2){champ=gw;ru=loserOf(FIN.gf)}else{const w2=winner(M[FIN.gf2]);if(w2!=null){champ=w2;ru=loserOf(FIN.gf2)}}}
-    h+=`<div class="fb grow"><h3>${esc(l.champion)}</h3><div class="vs">${ok(champ)?logoImg(champ)+`<em class="metal pm1">${esc(nameOf(champ))}</em>`:esc(l.gf+' '+l.winner)}</div>`;
+    h+=`<div class="fb grow"><h3>${esc(l.champion)}</h3><div class="vs">${ok(champ)?logoImg(champ)+`<em class="solid pm1">${esc(nameOf(champ))}</em>`:esc(l.gf+' '+l.winner)}</div>`;
     if(FIN.gf2&&!gf2Live()&&winner(g)==null)h+=`<div class="ifn">${esc(l.reset)}: only if the ${esc(T[1].name.toLowerCase())} winner takes game one</div>`;
     if(pl)h+=`<div class="pl">${place(l.p1,champ,(S.title||'')+' '+l.champion)}${place(l.p2,ru,l.gfLoser)}${k===2?place(l.p3,loserOf(FIN.lastM(1)),T[1].name+' '+l.final+' loser'):''}</div>`;
     h+=`</div>`;

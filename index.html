@@ -605,7 +605,7 @@ function elimPlaces(){const P={};if(!FIN||!M)return P;let c=null,r=null,t3=null;
   else{const g=FIN.gf&&M[FIN.gf],gw=g?winner(g):null,up=team(FIN.win[0]);
     if(gw!=null){if(gw===up||!FIN.gf2){c=gw;r=loserOf(FIN.gf)}else{const w2=winner(M[FIN.gf2]);if(w2!=null){c=w2;r=loserOf(FIN.gf2)}}}
     t3=CK===2?loserOf(FIN.lastM(1)):team(FIN.win[2])}
-  if(!ok(c))t3=null;P._ms=new Set((CK===1?[FIN.lastM(0),FIN.third]:[FIN.gf,FIN.gf2,FIN.lastM(CK-1)]).filter(Boolean));[[c,1],[r,2],[t3,3]].forEach(([t,k])=>{if(ok(t)&&!(t in P))P[t]=k});return P}
+  if(!ok(c))t3=null;P._lf=CK===2?FIN.lastM(1):null;P._ms=new Set((CK===1?[FIN.lastM(0),FIN.third]:[FIN.gf,FIN.gf2,FIN.lastM(CK-1)]).filter(Boolean));[[c,1],[r,2],[t3,3]].forEach(([t,k])=>{if(ok(t)&&!(t in P))P[t]=k});return P}
 const loserOf=id=>{if(!id)return null;const m=M[id],w=winner(m);if(w==null)return null;const ts=m.s.map(team);return w===ts[0]?ts[1]:ts[0]};
 function gf2Live(){if(!FIN.gf2)return false;const w=winner(M[FIN.gf]);return w!=null&&w===team(FIN.win[1])}
 function champOf(){if(CK===1)return team(FIN.win[0]);const gw=winner(M[FIN.gf]);if(gw==null)return null;
@@ -691,7 +691,7 @@ function renderMatch(md,id,ts,w,phs,byes,style){
   const stb=hs&&!VIEWER?`<button class="stb" data-sview="${md.i}" data-mid="${id}">Stats</button>`:'';
   return `<div class="m${style?'':' mst'}${hs?' hasst':''}${live?' live':''}${w!=null&&ready?' done':''}${ff?' ffm':''}${bad?' bad':''}" data-st="${md.i}" data-m="${id}"${bad?' title="The score says the other team won. Fix the score or click the right winner."':''}${style?` style="${style}"`:''}>`+(md.hasTimes?`<div class="mt">${tm?esc(fmtTime(tm)):''}</div>`:'')+[0,1].map(k=>{const t=ts[k],real=ok(t);
     let c=!real?'ph':(w==null?'':(w===t?'win':'lose'));if(byes&&byes[k]&&real&&w==null)c+=' bye';
-    const pk=real&&md.places&&md.places._ms&&md.places._ms.has(id)?md.places[t]:0,label=t!=null?`${S.theme.seeds&&real?`<i>${md.ent.indexOf(t)+1}</i>`:''}${logoImg(t)}<span${pk?` class="metal pm${pk}"`:''}>${esc(nameOf(t))}</span>`:`<span>${esc(phs[k]||'')}</span>`;
+    const pk=real&&md.places&&md.places._ms&&md.places._ms.has(id)&&!(md.places._lf===id&&w===t)?md.places[t]:0,label=t!=null?`${S.theme.seeds&&real?`<i>${md.ent.indexOf(t)+1}</i>`:''}${logoImg(t)}<span${pk?` class="metal pm${pk}"`:''}>${esc(nameOf(t))}</span>`:`<span>${esc(phs[k]||'')}</span>`;
     const box=S.showScores?`<input class="sc" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Score" data-st="${md.i}" data-m="${id}" data-k="${k}" value="${ff?(ff.k===k?'FF':'W'):sc?esc(sc[k]):''}" ${ready?'':'disabled'} ${VIEWER||ff?'readonly tabindex="-1"':''}>`:'';
     return `<div class="s ${c}"><button class="n" data-st="${md.i}" data-m="${id}" data-t="${real?t:''}" ${S.showScores?'tabindex="-1"':''} ${ready?'':'disabled'} title="${real?esc(nameOf(t)):''}">${label}</button>${box}</div>`}).join('')+stb+`</div>`}
 function ffOf(st,id,ts){const f=st.ff&&st.ff[id];return f&&ok(ts[0])&&ok(ts[1])&&f.t[0]===ts[0]&&f.t[1]===ts[1]?f:null}

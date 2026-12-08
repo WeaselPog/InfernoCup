@@ -931,7 +931,7 @@ async function shotPoll(){clearTimeout(shotT);if(!ghReady())return;let changed=f
       else{gh.inbox=gh.inbox.filter(y=>y!==x);changed=true}
       saveGh()}catch(e){}}
   if(msgs.length)shotMsg(msgs.join(' '));if(changed)refreshAll();renderStatsPage();
-  shotT=setTimeout(shotPoll,120000)}
+  shotT=setTimeout(shotPoll,document.hidden?120000:30000)}
 document.addEventListener('paste',e=>{if(VIEWER||OBS)return;const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(x=>x.kind==='file'&&/^image\//.test(x.type));if(!it)return;
   const f=it.getAsFile();if(!f)return;e.preventDefault();
   if(ED&&!$('sv').hidden){if(SAMPLE){readShot(f);return}if(ghReady()){shotTarget={si:ED.si,id:ED.id};sendShots([f],ED.mi);return}

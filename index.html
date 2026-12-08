@@ -269,6 +269,7 @@ body.obslive .wrap{padding:0}
 body.obslive{overflow:hidden}
 @media(max-width:900px){#stage:not(.ov) .board{flex-direction:column}#stage:not(.ov) .board>.fins{flex:1 1 auto}#stage:not(.ov) .fins{flex-direction:row;flex-wrap:wrap}#stage:not(.ov) .fb{flex:1 1 240px}}
 .vb-t,.swp{display:none}
+.rost{grid-column:3/-1;display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:2px}.rost span{font-size:12px;font-weight:600;color:var(--mute);background:var(--box);border:1px solid var(--line);border-radius:4px;padding:2px 7px}
 .watch{margin-top:18px;background:var(--panel);border:var(--bw) solid var(--ac);border-radius:var(--rp);padding:14px 16px 16px;max-width:1100px}.wh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}.wh h3{font-family:var(--bf);font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--ac)}.wh a{color:var(--mute);font-size:13px;font-weight:600}.wv{position:relative;aspect-ratio:16/9;border-radius:calc(var(--rb) + 2px);overflow:hidden;background:#000}.wv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #watch[hidden]{display:none}body.obslive #watch{display:none}
 .m.ffm .sc{font-weight:800;letter-spacing:.02em}.m.ffm .s.lose .sc{color:var(--mute)}
@@ -346,6 +347,11 @@ body.obslive{overflow:hidden}
   <h2>Teams</h2><p class="hint">Seed 1 is the top seed. Click a logo box (or drop an image on a row) to add a logo; images are shrunk to a small square so they load instantly in OBS. Reordering seeds clears results.</p>
   <div class="row" style="margin-top:12px"><button class="btn" id="shuffle">Shuffle seeds</button><button class="btn" id="noLogos">Remove all logos</button></div>
   <div class="card" id="teamList"></div>
+  <div class="card" id="sheetCard"><h3>Player sheet (Google Sheets)</h3>
+    <p class="hint" style="margin-top:0">Link a published Google Sheets tab with the columns <b>Riot ID</b>, <b>Stream name</b> and <b>Team</b>. Stats, the leaderboard and the viewer website then show each player's stream name, and every team lists its players. The app checks the sheet every minute, so edits show up by themselves.</p>
+    <label class="f">Published CSV link<input type="text" id="sheetUrl" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?gid=...&single=true&output=csv" autocomplete="off" spellcheck="false"></label>
+    <div class="row" style="margin-top:8px"><button class="btn" id="sheetSync">Sync now</button></div>
+    <p class="hint" id="sheetMsg" style="margin-bottom:0"></p></div>
 </div></section>
 
 <section id="p-style" class="page chrome"><div class="pg">
@@ -515,6 +521,7 @@ function normalize(d){
   const s=fresh();d=d&&typeof d==='object'?d:{};
   for(const k of ['title','subtitle','count','showScores','obsStage'])if(d[k]!=null)s[k]=d[k];
   s.stream=typeof d.stream==='string'?d.stream.slice(0,200):'';
+  s.roster=Array.isArray(d.roster)?d.roster.slice(0,400).filter(r=>r&&typeof r==='object').map(r=>({team:String(r.team||'').slice(0,40),riot:String(r.riot||'').slice(0,40),name:String(r.name||'').slice(0,40)})).filter(r=>r.riot||r.name):[];
   for(const k of ['now','board'])if(d[k]&&typeof d[k]==='object')Object.assign(s[k],d[k]);
   Object.assign(s.theme,d.theme||{});if(!s.theme.hc1){s.theme.showLosses=false;s.theme.showCounts=false;s.theme.hc1=1}Object.assign(s.labels,d.labels||{});
   if(!d.theme&&d.accent)s.theme.accent=d.accent;
@@ -835,7 +842,7 @@ function statsViewHTML(si,id,mi){const md=MODELS[si],ts=teamsOf(md,id),e=md.st.s
   const head=`<div class="svh"><div class="svt">${logoImg(ts[0])}${esc(nameOf(ts[0]))}</div><b>${esc(sc[0]||'')} : ${esc(sc[1]||'')}</b><div class="svt">${esc(nameOf(ts[1]))}${logoImg(ts[1])}</div></div><div class="svm">${esc(sub)}</div>`+tabs;
   const tab=k=>{const rows=(mi==='all'?allRows(e.maps,k):mapRows(mp,k)).sort((a,b)=>b.r-a.r);
     return `<div class="svtab"><div class="svr svhd"><b></b><b>R</b><b>PS</b><b>K / D / A</b><b>+/–</b><b>FB</b><b>TR</b><b>PL</b><b>DF</b></div>`+rows.map(x=>{const pm=(+x.k||0)-(+x.d||0);
-      return `<div class="svr"><span class="pn"><b>${esc(x.n||'Player')}</b><small>${esc(nameOf(ts[k]))}${x.ag?' · '+esc(x.ag):''}</small></span><i>${x.r.toFixed(2)}</i><i>${esc(x.ps||0)}</i><i class="kda">${esc(x.k||0)} / ${esc(x.d||0)} / ${esc(x.a||0)}</i><i class="${pm>0?'pos':pm<0?'neg':''}">${pm>0?'+':''}${pm}</i><i>${esc(x.fb||0)}</i><i>${esc(x.tr||0)}</i><i>${esc(x.pl||0)}</i><i>${esc(x.df||0)}</i></div>`}).join('')+`</div>`};
+      return `<div class="svr"><span class="pn"><b>${esc(dispName(x.n)||'Player')}</b><small>${esc(nameOf(ts[k]))}${x.ag?' · '+esc(x.ag):''}</small></span><i>${x.r.toFixed(2)}</i><i>${esc(x.ps||0)}</i><i class="kda">${esc(x.k||0)} / ${esc(x.d||0)} / ${esc(x.a||0)}</i><i class="${pm>0?'pos':pm<0?'neg':''}">${pm>0?'+':''}${pm}</i><i>${esc(x.fb||0)}</i><i>${esc(x.tr||0)}</i><i>${esc(x.pl||0)}</i><i>${esc(x.df||0)}</i></div>`}).join('')+`</div>`};
   return head+tab(0)+tab(1)+`<p class="hint" style="margin-top:12px">R = rating (1.00 is about average for the lobby${mi==='all'&&multi?'; averaged across maps':''}) · PS = performance score${mi==='all'&&multi?' per map':''} · FB = first bloods · TR = trades · PL = plants · DF = defuses</p>`}
 function openModal(html){$('svc').innerHTML=html;$('sv').hidden=false;$('svClose').focus()}
 function closeModal(){$('sv').hidden=true;$('svc').innerHTML='';ED=null;SV=null}
@@ -890,7 +897,7 @@ async function sendShots(files,force){const {si,id}=shotTarget||{};shotTarget=nu
   try{await ghEnsureBranch();let n=0;
     for(const f of files){const mi=base+n,key=`${Date.now().toString(36)}-${si}-${id}-map${mi+1}`;shotMsg(`Uploading screenshot ${n+1} of ${files.length}\u2026`);
       await ghPutRaw(`inbox/${key}.jpg`,await shrinkImage(f),'Screenshot for '+key);
-      await ghPutRaw(`inbox/${key}.json`,btoa(unescape(encodeURIComponent(JSON.stringify({si,id,map:mi,stage:md.st.name,teams:[nameOf(ts[0]),nameOf(ts[1])],image:key+'.jpg'})))),'Screenshot info for '+key);
+      await ghPutRaw(`inbox/${key}.json`,btoa(unescape(encodeURIComponent(JSON.stringify({si,id,map:mi,stage:md.st.name,teams:[nameOf(ts[0]),nameOf(ts[1])],rosters:[rosterOf(ts[0]).map(r=>r.riot||r.name),rosterOf(ts[1]).map(r=>r.riot||r.name)],image:key+'.jpg'})))),'Screenshot info for '+key);
       gh.inbox.push({key,si,id,map:mi,t:ts});saveGh();n++}
     if(ED&&$('eMsg'))$('eMsg').textContent=`Screenshot sent. Map ${base+1} fills in by itself within about an hour, after you close this.`;
     shotMsg(`Sent ${n} screenshot${n===1?'':'s'}. The stats fill in within about an hour. Keep this app open, or they get added next time you open it.`)}
@@ -1147,10 +1154,16 @@ function nowBoxHTML(){const x=nowInfo();if(!x)return '';const {md,ts,bo,sc,mi,mp
   const head=[md.st.name,bo>1?'Best of '+bo:'',bo>1?'Map '+(mi+1):'',mp&&mp.map?mp.map:''].filter(Boolean).join(' \u00b7 ');
   const ms=bo>1&&mp&&mp.s[0]!==''&&mp.s[1]!==''?`<div class="npbm">Map ${mi+1}: ${esc(mp.s[0])} \u2013 ${esc(mp.s[1])}</div>`:'';
   return `<div class="npb ${S.now.boxBg==='none'?'clear':''}"><div class="npbh"><span>Now playing</span>${esc(head)}</div><div class="npbr"><div class="npbt">${logoImg(ts[0])}<b>${esc(nameOf(ts[0]))}</b></div><div class="npbs"><span class="${a>b?'lead':''}">${esc(sc[0]||'0')}</span><em>\u2013</em><span class="${b>a?'lead':''}">${esc(sc[1]||'0')}</span></div><div class="npbt r"><b>${esc(nameOf(ts[1]))}</b>${logoImg(ts[1])}</div></div>${ms}</div>`}
+function normN(v){return String(v||'').toLowerCase().replace(/\s+/g,'')}
+var rosterIdx=null,rosterSig='';
+function rosterMap(){const sig=JSON.stringify(S.roster||[]);if(rosterIdx&&sig===rosterSig)return rosterIdx;rosterSig=sig;const m=new Map();
+  (S.roster||[]).forEach(r=>{const nm=r.name||r.riot.split('#')[0];if(!nm)return;[r.riot,r.riot.split('#')[0],r.name].forEach(k=>{const n=normN(k);if(n&&!m.has(n))m.set(n,r)})});return rosterIdx=m}
+function dispName(n){const r=rosterMap().get(normN(n));return r?(r.name||r.riot.split('#')[0]):String(n||'')}
+function rosterOf(t){const nm=normN(nameOf(t));return nm?(S.roster||[]).filter(r=>normN(r.team)===nm):[]}
 function leaders(){const P={};S.stages.forEach((st,si)=>{const md=MODELS[si];if(!md||!md.known||md.type==='msg')return;
   for(const id in st.stats){const e=st.stats[id],ts=teamsOf(md,id);if(!(ok(ts[0])&&ok(ts[1])&&e.t[0]===ts[0]&&e.t[1]===ts[1]))continue;
-    e.maps.forEach(mp=>[0,1].forEach(k=>mapRows(mp,k).forEach(x=>{const key=(x.n||'').trim().toLowerCase();if(!key)return;
-      const o=P[key]||(P[key]={n:x.n.trim(),team:ts[k],maps:0,r:0,ps:0,k:0,d:0,a:0,fb:0});o.team=ts[k];o.maps++;o.r+=x.r;['ps','k','d','a','fb'].forEach(f=>o[f]+=+x[f]||0)})))}});
+    e.maps.forEach(mp=>[0,1].forEach(k=>mapRows(mp,k).forEach(x=>{const dn=dispName(x.n).trim(),key=dn.toLowerCase();if(!key)return;
+      const o=P[key]||(P[key]={n:dn,team:ts[k],maps:0,r:0,ps:0,k:0,d:0,a:0,fb:0});o.team=ts[k];o.maps++;o.r+=x.r;['ps','k','d','a','fb'].forEach(f=>o[f]+=+x[f]||0)})))}});
   return Object.values(P).map(o=>Object.assign(o,{r:o.r/o.maps,ps:Math.round(o.ps/o.maps),pm:o.k-o.d}))}
 const LBCOLS=[['r','R'],['ps','PS'],['k','K'],['d','D'],['a','A'],['pm','+/\u2013'],['fb','FB']];
 function leaderRows(by,limit,min){const rows=leaders().filter(o=>o.maps>=min).sort((a,b)=>(by==='d'?a[by]-b[by]:b[by]-a[by])||b.r-a.r);return limit?rows.slice(0,limit):rows}
@@ -1228,7 +1241,7 @@ function renderTeams(){
   $('teamList').innerHTML=Array.from({length:S.count},(_,i)=>{const t=S.teams[i];
     return `<div class="tr" data-row="${i}"><span class="sd">${i+1}</span>
       <label class="lgb" title="Upload logo">${t.logo?`<img alt="" src="${esc(t.logo)}">`:'+ Logo'}<input type="file" accept="image/*" data-logo="${i}" hidden></label>
-      <input class="inp" type="text" data-name="${i}" value="${esc(t.name)}" placeholder="Team ${i+1}" aria-label="Team ${i+1} name" maxlength="40">
+      <input class="inp" type="text" data-name="${i}" value="${esc(t.name)}" placeholder="Team ${i+1}" aria-label="Team ${i+1} name" maxlength="40">${(()=>{const r=rosterOf(i);return r.length?`<div class="rost">${r.map(p=>`<span title="${esc(p.riot)}">${esc(p.name||p.riot)}</span>`).join('')}</div>`:''})()}
       <div class="tbtn"><button data-up="${i}" aria-label="Move up" ${i?'':'disabled'}>↑</button><button data-dn="${i}" aria-label="Move down" ${i<S.count-1?'':'disabled'}>↓</button>${t.logo?`<button data-rm="${i}">Remove logo</button>`:''}</div></div>`}).join('')}
 function syncControls(){if($('streamUrl')){$('streamUrl').value=S.stream||'';streamMsg()}
   $('title').value=S.title;$('subtitle').value=S.subtitle;$('count').value=S.count;$('showSc').checked=S.showScores;
@@ -1377,6 +1390,32 @@ $('copyCode').onclick=()=>{const c=enc();$('code').value=c;
   navigator.clipboard.writeText(c).then(()=>$('codeMsg').textContent='Copied.',()=>{$('code').select();$('codeMsg').textContent='Copy the code above (Ctrl+C).'})};
 function streamMsg(){const e=streamEmbed(S.stream),m=$('streamMsg');if(m)m.textContent=!S.stream?'':e&&e.err?e.err:`Viewers will see ${e.name} under the bracket.`}
 $('streamUrl').addEventListener('input',e=>{S.stream=e.target.value.trim().slice(0,200);streamMsg();schedule()});
+/* ---------- player sheet (Google Sheets CSV) ---------- */
+const SHK='bracket-sheet';let sheetUrl='';try{sheetUrl=localStorage.getItem(SHK)||''}catch(e){}
+function csvParse(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===','){r.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);rows.push(r);r=[];f=''}else f+=c}
+  if(f!==''||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.some(v=>v.trim()!==''))}
+function sheetCsvUrl(u){u=(u||'').trim();if(!u)return '';if(/output=csv|format=csv|tqx=out:csv/.test(u))return u;
+  let m=/docs\.google\.com\/spreadsheets\/d\/e\/([\w-]+)/.exec(u);if(m){const g=/gid=(\d+)/.exec(u);return `https://docs.google.com/spreadsheets/d/e/${m[1]}/pub?${g?'gid='+g[1]+'&single=true&':''}output=csv`}
+  m=/docs\.google\.com\/spreadsheets\/d\/([\w-]+)/.exec(u);if(m){const g=/gid=(\d+)/.exec(u);return `https://docs.google.com/spreadsheets/d/${m[1]}/export?format=csv${g?'&gid='+g[1]:''}`}return u}
+const sheetMsg=t=>{const el=$('sheetMsg');if(el)el.textContent=t};
+let sheetT=null;
+async function sheetSync(manual){clearTimeout(sheetT);if(VIEWER||OBS||!sheetUrl)return;
+  try{const r=await fetch(sheetCsvUrl(sheetUrl)+(sheetUrl.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status===404?'sheet not found':'status '+r.status);
+    const txt=await r.text();if(/^\s*<(!doctype|html)/i.test(txt))throw new Error('that link is not a published CSV');
+    const rows=csvParse(txt);if(!rows.length)throw new Error('the sheet is empty');
+    const h=rows[0].map(x=>x.trim().toLowerCase());let ti=h.findIndex(x=>/team/.test(x)),ri=h.findIndex(x=>/riot|valorant|tag|ign/.test(x)),ni=h.findIndex((x,i)=>i!==ti&&i!==ri&&/stream|go as|display|prefer|call|name|alias/.test(x));
+    let body=rows.slice(1);if(ri<0&&ni<0){ri=0;ni=1;ti=rows[0].length>2?2:-1;body=rows}
+    const list=body.map(x=>({team:ti>=0?(x[ti]||'').trim():'',riot:ri>=0?(x[ri]||'').trim().replace(/\s*#\s*/,'#'):'',name:ni>=0?(x[ni]||'').trim():''})).filter(x=>x.riot||x.name).slice(0,400);
+    const same=JSON.stringify(list)===JSON.stringify(S.roster||[]);if(!same){S.roster=list;refreshAll();renderTeams()}
+    const teamsSeen=[...new Set(list.map(x=>x.team).filter(Boolean))],miss=teamsSeen.filter(t=>!Array.from({length:S.count},(_,i)=>normN(nameOf(i))).includes(normN(t)));
+    sheetMsg(`${list.length} players loaded at ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}.`+(miss.length?` These teams in the sheet don't match a team name here: ${miss.join(', ')}.`:'')+(manual&&same?' No changes.':''))}
+  catch(e){sheetMsg('Could not read the sheet: '+(e&&e.message||'check the link')+'. Use File \u2192 Share \u2192 Publish to web \u2192 the tab \u2192 CSV, and paste that link.')}
+  sheetT=setTimeout(sheetSync,60000)}
+$('sheetUrl').value=sheetUrl;$('sheetUrl').addEventListener('change',e=>{sheetUrl=e.target.value.trim();try{localStorage.setItem(SHK,sheetUrl)}catch(err){}if(!sheetUrl){sheetMsg('');clearTimeout(sheetT)}else sheetSync(true)});
+$('sheetSync').onclick=()=>{sheetUrl=$('sheetUrl').value.trim();try{localStorage.setItem(SHK,sheetUrl)}catch(err){}sheetSync(true)};
+setTimeout(()=>sheetSync(false),1500);
 $('loadCode').onclick=()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob($('code').value.trim()))));if(!d||!(d.fmt||d.stages))throw 0;
   S=normalize(d);syncControls();refreshAll();$('codeMsg').textContent='Loaded.'}catch(err){$('codeMsg').textContent='That code did not work. Copy it again.'}};
 

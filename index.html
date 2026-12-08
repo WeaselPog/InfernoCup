@@ -66,9 +66,10 @@ nav .sp{flex:1 0 12px}
 </style>
 <button class="btn gear" id="gear">Settings</button>
 <nav class="chrome" aria-label="Pages">
-  <a href="#bracket" data-p="bracket">Bracket</a><a href="#setup" data-p="setup">Setup</a><a href="#teams" data-p="teams">Teams</a><a href="#style" data-p="style">Style</a><a href="#schedule" data-p="schedule">Schedule</a><a href="#stats" data-p="stats">Stats</a><a href="#leaders" data-p="leaders">Leaderboard</a><a href="#labels" data-p="labels">Labels</a><a href="#stream" data-p="stream">OBS</a><a href="#share" data-p="share">Share</a>
+  <a href="#bracket" data-p="bracket">Bracket</a><a href="#setup" data-p="setup">Setup</a><a href="#teams" data-p="teams">Teams</a><a href="#style" data-p="style">Style</a><a href="#schedule" data-p="schedule">Schedule</a><a href="#stats" data-p="stats">Stats</a><a href="#leaders" data-p="leaders">Leaderboard</a><a href="#events" data-p="events">Events</a><a href="#labels" data-p="labels">Labels</a><a href="#stream" data-p="stream">OBS</a><a href="#share" data-p="share">Share</a>
   <span class="sp"></span><button class="btn" id="undo" title="Undo (Ctrl+Z)" disabled>Undo</button><button class="btn" id="redo" title="Redo (Ctrl+Y)" disabled>Redo</button><button class="btn" id="clear" title="Clears results and stats for the stage on screen and every stage after it">Clear results</button>
 </nav>
+<div class="archbar" id="archBar" hidden><span id="archTxt"></span><button class="btn pri" data-exitev>Back to the current event</button></div>
 
 <style>
 .wrap{padding:18px max(3vw,14px) 40px}
@@ -209,8 +210,13 @@ nav .sp{flex:1 0 12px}
 #lbSort .btn.on{background:var(--ac);border-color:var(--ac);color:#fff}
 .stb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;display:none;border:0;border-radius:999px;background:var(--ac);color:#fff;font-size:11px;font-weight:700;padding:3px 12px;cursor:pointer;text-transform:uppercase;letter-spacing:.06em;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .m:hover .stb,.stb:focus-visible{display:block}.ov .stb{display:none!important}
+.archbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:10px max(3vw,14px);background:var(--win);border-bottom:1px solid var(--ac)}
+.archbar[hidden]{display:none}
+.evr{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.evr:first-child{border-top:0}.evr .inp{max-width:280px;font-weight:700}.evr b{font-size:16px}
+.evr small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
 .m.hasst{box-shadow:0 0 0 1.5px var(--ac);cursor:pointer}.ov .m.hasst{box-shadow:none;cursor:default}
-body.viewer nav a:not([data-p=bracket]):not([data-p=leaders]),body.viewer #clear,body.viewer #undo,body.viewer #redo{display:none}
+body.viewer nav a:not([data-p=bracket]):not([data-p=leaders]):not([data-p=events]),body.viewer .ownonly,body.viewer #clear,body.viewer #undo,body.viewer #redo{display:none}
 body.viewer .n{cursor:default}body.viewer .n:hover{background:none}
 .svbg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:grid;place-items:center;padding:16px}
 .svbg[hidden]{display:none}
@@ -334,6 +340,15 @@ body.obslive{overflow:hidden}
 <section id="p-stats" class="page chrome"><div class="pg">
   <h2>Stats</h2><p class="hint" id="statsHint">Add player stats to any finished or live match. The rating is worked out from K / D / A and performance score, so an average player in the lobby is about 1.00. Matches with stats get an outline in the bracket: hover one and click Stats to open them. On the viewer site, people tap the outlined match.</p>
   <div id="statsList"></div>
+</div></section>
+
+<section id="p-events" class="page"><div class="pg">
+  <h2 id="evH">Events</h2>
+  <div class="card ownonly" id="evCur"><h3>Current event</h3>
+    <p class="hint" style="margin-top:0">When a tournament is over, finish it here. It's saved to Past events with its bracket, stats, leaderboard and champion, and the results are cleared so you can run the next one with the same teams, style and format.</p>
+    <div class="row" style="margin-top:10px"><button class="btn pri" id="evNew">Finish event and start a new one</button><button class="btn" id="evArchive">Save a copy without clearing</button></div>
+    <p class="hint" id="evMsg"></p></div>
+  <div class="card"><h3>Past events</h3><div id="evList"></div></div>
 </div></section>
 
 <section id="p-leaders" class="page"><div class="pg">
@@ -840,11 +855,19 @@ async function ghEnsureSite(){if(gh.site===gh.repo)return;let r=await ghApi('');
   if(!r.ok&&r.status!==422)throw r;gh.site=gh.repo;saveGh()}
 async function ghPut(body){if(ghSha==null){const g=await ghApi('/contents/data.json?ref='+GBR);ghSha=g.ok?(await g.json()).sha:''}
   return ghApi('/contents/data.json',{method:'PUT',body:JSON.stringify(Object.assign({message:'Update bracket',content:btoa(unescape(encodeURIComponent(body))),branch:GBR},ghSha?{sha:ghSha}:{}))})}
+let archDirty=false;
+async function ghPutPath(path,body){const g=await ghApi('/contents/'+path+'?ref='+GBR),sha=g.ok?(await g.json()).sha:'';
+  let r=await ghApi('/contents/'+path,{method:'PUT',body:JSON.stringify(Object.assign({message:'Update '+path,content:btoa(unescape(encodeURIComponent(body))),branch:GBR},sha?{sha}:{}))});
+  if(r.status===409||r.status===422){const g2=await ghApi('/contents/'+path+'?ref='+GBR),sha2=g2.ok?(await g2.json()).sha:'';r=await ghApi('/contents/'+path,{method:'PUT',body:JSON.stringify(Object.assign({message:'Update '+path,content:btoa(unescape(encodeURIComponent(body))),branch:GBR},sha2?{sha:sha2}:{}))})}
+  if(!r.ok)throw r}
+async function ghPublishArchive(){gh.pubEv=gh.pubEv||{};
+  for(const ev of ARCHIVE){const h=ev.id+':'+ev.title+':'+(ev.v||0);if(gh.pubEv[ev.id]===h)continue;await ghPutPath('events/'+ev.id+'.json',JSON.stringify(ev.state));gh.pubEv[ev.id]=h;saveGh()}
+  await ghPutPath('events.json',JSON.stringify(ARCHIVE.map(e=>({id:e.id,title:e.title,date:e.date,champ:e.champ,teams:e.teams}))));archDirty=false}
 async function ghPublish(force){if(!ghReady())return;if(ghBusy){ghAgain=true;return}ghBusy=true;
-  try{const body=JSON.stringify(S);if(body===ghLast&&!force){ghBusy=false;return}
+  try{const body=JSON.stringify(ARCHVIEW?LIVE_S:S);if(body===ghLast&&!force&&!archDirty){ghBusy=false;return}
     ghMsg('Publishing to GitHub\u2026');await ghEnsureBranch();await ghEnsureSite();
     let r=await ghPut(body);if(r.status===409||r.status===422){ghSha=null;r=await ghPut(body)}
-    if(!r.ok)throw r;ghSha=(await r.json()).content.sha;ghLast=body;
+    if(!r.ok)throw r;ghSha=(await r.json()).content.sha;ghLast=body;if(archDirty||force)await ghPublishArchive();
     ghMsg('Viewer site updated at '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'. Viewers see it within about 20 seconds.')}
   catch(err){const c=err&&err.status;ghMsg(c===401?'GitHub says the token is wrong or expired. Make a new token and paste it here.':c===404?'GitHub could not find that repository, or the token was not given access to it.':c===403?'The token does not have permission to write to this repository. Give it Contents: Read and write.':'Could not reach GitHub. It will try again on your next change.')}
   ghBusy=false;if(ghAgain){ghAgain=false;ghPublish()}}
@@ -867,18 +890,66 @@ async function publicPoll(){const src=await publicSource();let txt=null,note='';
       else if(r.status!==304){const f=await fetch(`https://raw.githubusercontent.com/${src.o}/${src.r}/${GBR}/data.json?t=${Date.now()}`,{cache:'no-store'});if(f.ok)txt=await f.text()}}
     else{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(r.ok)txt=await r.text();else note='No bracket data found next to this page.'}}
   catch(e){if(!pubLast)note='Could not load the bracket. Check your connection.'}
-  if(txt&&txt!==pubLast){try{const d=JSON.parse(txt),keep=pubLast?S.obsStage:null;S=normalize(d);if(keep!=null)S.obsStage=keep;pubLast=txt;
+  if(txt&&txt!==pubLast&&ARCHVIEW){pubLast=txt;try{LIVE_S=normalize(JSON.parse(txt))}catch(e){}}
+  else if(txt&&txt!==pubLast){try{const d=JSON.parse(txt),keep=pubLast?S.obsStage:null;S=normalize(d);if(keep!=null)S.obsStage=keep;pubLast=txt;
     document.title=(S.title||'Tournament')+' \u00b7 Bracket';applyTheme();renderBoard();renderLeaders()}catch(e){}}
   else if(note&&!pubLast)$('stage').innerHTML=`<div class="fb" style="max-width:520px"><div class="vs" style="font-size:15px">${esc(note)}</div></div>`;
   setTimeout(publicPoll,20000)}
 
-async function initCloud(){if(PUBLIC){VIEWER=true;document.body.classList.add('viewer','public');route();
+async function initCloud(){if(PUBLIC){VIEWER=true;document.body.classList.add('viewer','public');const ea=document.querySelector('nav a[data-p=events]');if(ea)ea.textContent='Past events';route();
     $('stage').innerHTML='<div class="fb" style="max-width:520px"><div class="vs" style="font-size:15px">Loading the bracket\u2026</div></div>';publicPoll();return}
   if(OBS||location.protocol==='file:'||!window.claude||typeof window.claude.use!=='function')return;
   let u=null;try{u=await claude.use('user')}catch(e){}
   let own=true;try{if(u)own=!!(await u.isOwner())}catch(e){}
   if(!own){VIEWER=true;document.body.classList.add('viewer','notyours');$('stage').innerHTML='<div class="fb" style="max-width:560px"><h3>Organizer app</h3><div class="vs" style="font-size:15px;text-transform:none">This is the tournament organizer\u2019s control app. Ask them for the viewer site link to follow the bracket and stats.</div></div>';return}
   try{SAMPLE=await claude.use('sample')}catch(e){SAMPLE=null}}
+
+/* ---------- past events ---------- */
+const AK='bracket-archive-v1';let ARCHIVE=[];try{ARCHIVE=JSON.parse(localStorage.getItem(AK)||'[]');if(!Array.isArray(ARCHIVE))ARCHIVE=[]}catch(e){ARCHIVE=[]}
+const saveArchive=()=>{try{localStorage.setItem(AK,JSON.stringify(ARCHIVE));return true}catch(e){return false}};
+let ARCHVIEW=null,LIVE_S=null,VIEWER_PREV=false,PUB_EVENTS=null,evDelT={};
+const todayStr=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
+const fmtDate=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString([], {month:'short',day:'numeric',year:'numeric'}):''};
+function summarize(state){const keep=S;S=normalize(state);computeAll();const last=MODELS[MODELS.length-1];let ch=null;
+  if(last&&last.type==='elim'){useModel(last);ch=champOf()}else if(last&&last.table&&last.complete)ch=last.table[0].t;
+  const out={champ:ok(ch)?nameOf(ch):'',teams:S.count};S=keep;computeAll();return out}
+function archiveCurrent(){const st=JSON.parse(JSON.stringify(S)),sm=summarize(st);
+  ARCHIVE.unshift({id:'e'+Date.now().toString(36),title:S.title||'Tournament',date:todayStr(),champ:sm.champ,teams:sm.teams,state:st});
+  if(!saveArchive()){ARCHIVE.shift();$('evMsg').textContent='Not enough storage space in this browser. Delete an old event or remove some logos, then try again.';return false}
+  archDirty=true;scheduleGH();return true}
+function setArchBar(){const b=$('archBar');b.hidden=!ARCHVIEW;if(ARCHVIEW)$('archTxt').innerHTML=`Viewing past event: <b>${esc(ARCHVIEW)}</b> (read-only)`}
+function viewEvent(state,title){if(!ARCHVIEW){LIVE_S=S;VIEWER_PREV=VIEWER}ARCHVIEW=title;VIEWER=true;document.body.classList.add('viewer','arch');
+  S=normalize(state);S.obsStage=Math.max(0,S.stages.length-1);setArchBar();applyTheme();location.hash='#bracket';route();renderBoard();window.scrollTo(0,0)}
+function exitEvent(){if(!ARCHVIEW)return;S=LIVE_S;LIVE_S=null;ARCHVIEW=null;VIEWER=VIEWER_PREV;document.body.classList.remove('arch');if(!VIEWER)document.body.classList.remove('viewer');
+  setArchBar();applyTheme();location.hash='#events';route();renderBoard();renderLeaders()}
+async function pubFetch(path){const src=await publicSource();
+  if(!src){const r=await fetch(path+'?t='+Date.now(),{cache:'no-store'});return r.ok?r.text():null}
+  let r=await fetch(`https://api.github.com/repos/${src.o}/${src.r}/contents/${path}?ref=${GBR}`,{cache:'no-store',headers:{'Accept':'application/vnd.github.raw+json'}});
+  if(r.ok)return r.text();if(r.status===404)return null;
+  r=await fetch(`https://raw.githubusercontent.com/${src.o}/${src.r}/${GBR}/${path}?t=${Date.now()}`,{cache:'no-store'});return r.ok?r.text():null}
+async function loadPubEvents(){try{const t=await pubFetch('events.json');PUB_EVENTS=t?JSON.parse(t):[]}catch(e){PUB_EVENTS=[]}renderEvents()}
+function renderEvents(){if(!$('p-events').classList.contains('on'))return;
+  const pub=PUBLIC,own=!pub&&!VIEWER_PREV&&!(VIEWER&&!ARCHVIEW);$('evH').textContent=pub?'Past events':'Events';
+  if(pub&&PUB_EVENTS===null){$('evList').innerHTML='<p class="hint" style="margin:0">Loading past events\u2026</p>';loadPubEvents();return}
+  const list=pub?PUB_EVENTS:ARCHIVE;
+  $('evList').innerHTML=list.length?list.map(e=>`<div class="evr"><div>${own?`<input class="inp" data-evtitle="${esc(e.id)}" value="${esc(e.title)}" aria-label="Event name" maxlength="50">`:`<b>${esc(e.title)}</b>`}<small>${esc(fmtDate(e.date))} \u00b7 ${esc(e.teams)} teams${e.champ?' \u00b7 Champion: '+esc(e.champ):''}</small></div>
+    <div class="row"><button class="btn${ARCHVIEW===e.title?' pri':''}" data-evview="${esc(e.id)}">${ARCHVIEW===e.title?'Viewing':'View'}</button>${own?`<button class="btn" data-evdel="${esc(e.id)}">Delete</button>`:''}</div></div>`).join('')
+    :`<p class="hint" style="margin:0">${pub?'No past events yet.':'No past events yet. Finish an event above and it shows up here and on your viewer site.'}</p>`}
+document.addEventListener('click',async e=>{
+  if(e.target.closest('[data-exitev]')){exitEvent();return}
+  const v=e.target.closest('[data-evview]');if(v){const id=v.dataset.evview;
+    if(PUBLIC){const ev=(PUB_EVENTS||[]).find(x=>x.id===id);v.textContent='Loading\u2026';try{const t=await pubFetch('events/'+id+'.json');if(!t)throw 0;viewEvent(JSON.parse(t),ev?ev.title:'Past event')}catch(err){v.textContent='Could not load'}return}
+    const ev=ARCHIVE.find(x=>x.id===id);if(ev)viewEvent(ev.state,ev.title);return}
+  const d=e.target.closest('[data-evdel]');if(d){const id=d.dataset.evdel;if(Date.now()-(evDelT[id]||0)>4000){evDelT[id]=Date.now();d.textContent='Click again to delete';d.classList.add('pri');setTimeout(()=>{d.textContent='Delete';d.classList.remove('pri')},4000);return}
+    ARCHIVE=ARCHIVE.filter(x=>x.id!==id);saveArchive();archDirty=true;scheduleGH();renderEvents();return}});
+document.addEventListener('change',e=>{const t=e.target.closest('[data-evtitle]');if(!t)return;const ev=ARCHIVE.find(x=>x.id===t.dataset.evtitle);if(!ev)return;
+  ev.title=t.value.trim()||ev.title;ev.v=(ev.v||0)+1;saveArchive();archDirty=true;scheduleGH()});
+let evNewT=0;
+$('evArchive').onclick=()=>{if(archiveCurrent()){$('evMsg').textContent='Saved a copy to Past events. Your current event is unchanged.';renderEvents()}};
+$('evNew').onclick=()=>{const b=$('evNew');if(Date.now()-evNewT>4000){evNewT=Date.now();b.textContent='Click again to finish the event';setTimeout(()=>b.textContent='Finish event and start a new one',4000);return}
+  evNewT=0;b.textContent='Finish event and start a new one';if(!archiveCurrent())return;
+  S.title='New event';S.subtitle='';S.stages.forEach(st=>{st.results={};st.scores={};st.stats={};st.times={}});S.now.si=-1;S.now.id='';S.obsStage=0;
+  syncControls();refreshAll();renderRoad();renderEvents();$('evMsg').textContent='Event saved to Past events. Results are cleared; rename the new event under Setup.'};
 
 /* ---------- undo / redo ---------- */
 let UNDO=[],REDO=[],lastSnap=null,lastPushT=0,restoring=false;
@@ -891,13 +962,14 @@ function redo(){if(!REDO.length||VIEWER)return;UNDO.push(JSON.stringify(S));rest
 
 /* ---------- backup ---------- */
 function backupName(){const d=new Date(),p=n=>String(n).padStart(2,'0');return ((S.title||'tournament').replace(/[^A-Za-z0-9 _-]/g,'').trim().replace(/\s+/g,'-')||'tournament')+`-backup-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`}
-function saveBackup(){const body=JSON.stringify({app:'bracket-builder',version:1,savedAt:new Date().toISOString(),state:S});
+function saveBackup(){const body=JSON.stringify({app:'bracket-builder',version:1,savedAt:new Date().toISOString(),state:ARCHVIEW?LIVE_S:S,archive:ARCHIVE});
   if(location.protocol!=='file:'){navigator.clipboard.writeText(body).then(()=>$('bkMsg').textContent='This page can\u2019t download files, so the backup was copied. Paste it into a text file and save it as .json, or use the app on your PC.',()=>$('bkMsg').textContent='Use the app on your PC to save backup files.');return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'application/json'}));a.download=backupName();document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);try{localStorage.setItem('bracket-lastbackup',String(Date.now()))}catch(e){}bkNote('Backup saved to your Downloads folder as '+a.download+'.')}
 function bkNote(extra){let t='';try{const v=+localStorage.getItem('bracket-lastbackup');t=v?'Last backup: '+new Date(v).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'.':'No backup saved yet.'}catch(e){}$('bkMsg').textContent=(extra?extra+' ':'')+t}
 function loadBackup(file){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result),st=d&&d.state?d.state:d;if(!st||!(st.stages||st.fmt))throw 0;
-  S=normalize(st);viewIdx=null;syncControls();refreshAll();renderRoad();bkNote('Backup loaded (Undo puts things back if that was a mistake).')}catch(e){$('bkMsg').textContent='That file is not a bracket backup.'}};r.readAsText(file)}
+  if(Array.isArray(d.archive)){ARCHIVE=d.archive.filter(e=>e&&e.id&&e.state);saveArchive();archDirty=true}
+  S=normalize(st);viewIdx=null;syncControls();refreshAll();renderRoad();renderEvents();bkNote('Backup loaded (Undo puts things back if that was a mistake).')}catch(e){$('bkMsg').textContent='That file is not a bracket backup.'}};r.readAsText(file)}
 
 /* ---------- now playing + leaderboard ---------- */
 function nowInfo(){const n=S.now,md=MODELS[n.si];if(!md||md.type==='msg'||!n.id)return null;const ts=teamsOf(md,n.id);if(!ok(ts[0])||!ok(ts[1]))return null;
@@ -953,7 +1025,7 @@ function renderOverlayMode(){const st=$('stage');
   if(OVMODE==='nowbox'){const h=S.now.show!==false?nowBoxHTML():'';st.innerHTML=h?`<div class="npbw">${h}</div>`:'';const w=st.firstChild;
     if(w){const sc=Math.min(innerWidth/530,innerHeight/150);w.style.transform=`scale(${sc})`;w.style.left=Math.round((innerWidth-530*sc)/2)+'px';w.style.top=Math.round((innerHeight-150*sc)/2)+'px'}return true}
   if(OVMODE==='board'){st.innerHTML=boardSceneHTML();fit();return true}return false}
-function renderBoard(){if(document.body.classList.contains('notyours'))return;computeAll();if(liveMode()&&OVMODE!=='bracket'&&renderOverlayMode()){renderPreview();return}$('stage').innerHTML=liveMode()?stageHTML(viewIndex(),true):(VIEWER?viewerBar():nextNotice())+stageHTML(viewIndex(),false);fit();renderPreview()}
+function renderBoard(){if(document.body.classList.contains('notyours'))return;computeAll();if(liveMode()&&OVMODE!=='bracket'&&renderOverlayMode()){renderPreview();return}$('stage').innerHTML=liveMode()?stageHTML(viewIndex(),true):(ARCHVIEW?'':VIEWER?viewerBar():nextNotice())+stageHTML(viewIndex(),false);fit();renderPreview()}
 let pend=false;
 function schedule(){if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;applyTheme();renderBoard();save(true)})}
 function refreshAll(){applyTheme();renderBoard();save();renderStreamCtl();renderLeaders()}
@@ -1009,10 +1081,10 @@ function setCount(n){viewIdx=null;n=Math.max(2,Math.min(64,Math.round(+n)||2));
   while(S.teams.length<n)S.teams.push({name:DEMO[S.teams.length]||'Team '+(S.teams.length+1),logo:''});S.count=n;syncControls();restructure()}
 
 /* ---------- routing ---------- */
-const PAGES=['bracket','setup','teams','schedule','stats','leaders','style','labels','stream','share'];
-function route(){const h=location.hash.slice(1),p=VIEWER?(h==='leaders'?'leaders':'bracket'):(PAGES.includes(h)?h:'bracket');
+const PAGES=['bracket','setup','teams','schedule','stats','leaders','events','style','labels','stream','share'];
+function route(){const h=location.hash.slice(1),p=VIEWER?(['leaders','events'].includes(h)?h:'bracket'):(PAGES.includes(h)?h:'bracket');
   PAGES.forEach(x=>$('p-'+x).classList.toggle('on',x===p));
-  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));renderPreview();if(p==='schedule')renderSchedule();if(p==='stats')renderStatsPage();if(p==='leaders')renderLeaders();if(p==='stream')renderStreamCtl()}
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));renderPreview();if(p==='schedule')renderSchedule();if(p==='stats')renderStatsPage();if(p==='leaders')renderLeaders();if(p==='events')renderEvents();if(p==='stream')renderStreamCtl()}
 addEventListener('hashchange',route);
 addEventListener('resize',()=>{fit();renderPreview()});
 
@@ -1147,7 +1219,7 @@ function connect(){
     st(was?'Lost connection to OBS. Retrying…':'Can\'t reach OBS. Is it open with the WebSocket server enabled? Retrying…');
     setTimeout(()=>{if(!wsOk&&conn.auto)connect()},3000)}}
 function push(){if(!wsOk)return;clearTimeout(sendT);sendT=setTimeout(()=>{try{ws.send(JSON.stringify({op:6,d:{requestType:'CallVendorRequest',requestId:'b'+(++reqN),
-  requestData:{vendorName:'obs-browser',requestType:'emit_event',requestData:{event_name:'bracket-state',event_data:{state:JSON.stringify(S)}}}}}))}catch(e){}},150)}
+  requestData:{vendorName:'obs-browser',requestType:'emit_event',requestData:{event_name:'bracket-state',event_data:{state:JSON.stringify(ARCHVIEW?LIVE_S:S)}}}}}))}catch(e){}},150)}
 setInterval(push,15000);
 $('obsPort').value=conn.port;$('obsPass').value=conn.pass;
 $('obsGo').onclick=()=>{conn.port=+$('obsPort').value||4455;conn.pass=$('obsPass').value;conn.auto=true;saveConn();connect()};

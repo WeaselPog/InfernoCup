@@ -475,7 +475,13 @@ body.obslive{overflow:hidden}
 <div class="svbg" id="sv" hidden><div class="svp" role="dialog" aria-modal="true" aria-label="Match stats"><button class="btn svx" id="svClose">Close</button><div id="svc"></div></div></div>
 
 <script>
-{
+/* sheet relay: the PC app (file://) can't download Google Sheets directly, so it asks the website to fetch it */
+if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComponent(location.hash.slice(1)),send=m=>parent.postMessage(Object.assign({sheetProxy:1,u},m),'*');
+  if(!/^https:\/\/docs\.google\.com\/spreadsheets\//.test(u))send({err:'not a Google Sheets link'});
+  else fetch(u,{cache:'no-store'}).then(r=>r.ok?r.text().then(text=>send({text})):send({err:'status '+r.status})).catch(e=>send({err:e.message}))}
+</script>
+<script>
+if(!window.__SP){
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board)\b/.test(location.search);
 const OVMODE=/[?&]nowbox\b/.test(location.search)?'nowbox':/[?&]now\b/.test(location.search)?'now':/[?&]board\b/.test(location.search)?'board':'bracket';
@@ -1401,11 +1407,20 @@ function sheetCsvUrl(u){u=(u||'').trim();if(!u)return '';if(/output=csv|format=c
   m=/docs\.google\.com\/spreadsheets\/d\/([\w-]+)/.exec(u);if(m){const g=/gid=(\d+)/.exec(u);return `https://docs.google.com/spreadsheets/d/${m[1]}/export?format=csv${g?'&gid='+g[1]:''}`}return u}
 const sheetMsg=t=>{const el=$('sheetMsg');if(el)el.textContent=t};
 let sheetT=null;
+function siteBase(){const m=/^([\w.-]+)\/([\w.-]+)$/.exec(gh.repo||'');if(!m)return '';const o=m[1].toLowerCase();return /\.github\.io$/i.test(m[2])?`https://${o}.github.io/`:`https://${o}.github.io/${m[2]}/`}
+function sheetRelay(u){return new Promise((res,rej)=>{const base=siteBase();if(!base){rej(new Error('connect GitHub on the Share tab first (the app downloads the sheet through your website)'));return}
+  const f=document.createElement('iframe');f.style.display='none';let done=false;
+  const fin=(fn,v)=>{if(done)return;done=true;removeEventListener('message',on);f.remove();fn(v)};
+  const on=e=>{const d=e.data;if(!d||!d.sheetProxy||d.u!==u)return;d.err?fin(rej,new Error(d.err)):fin(res,d.text)};
+  addEventListener('message',on);setTimeout(()=>fin(rej,new Error('your website did not answer (is it updated and online?)')),20000);
+  f.src=base+'?sheetproxy=1&t='+Date.now()+'#'+encodeURIComponent(u);document.body.appendChild(f)})}
+async function sheetFetch(u){try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status===404?'sheet not found':'status '+r.status);return await r.text()}
+  catch(e){if(location.protocol!=='file:'||/^status|not found/.test(e.message))throw e;return sheetRelay(u)}}
 async function sheetSync(manual){clearTimeout(sheetT);if(VIEWER||OBS||!sheetUrl)return;
-  try{const r=await fetch(sheetCsvUrl(sheetUrl)+(sheetUrl.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status===404?'sheet not found':'status '+r.status);
-    const txt=await r.text();if(/^\s*<(!doctype|html)/i.test(txt))throw new Error('that link is not a published CSV');
+  try{const txt=await sheetFetch(sheetCsvUrl(sheetUrl));if(/^\s*<(!doctype|html)/i.test(txt))throw new Error('that link is not a published CSV');
     const rows=csvParse(txt);if(!rows.length)throw new Error('the sheet is empty');
     const h=rows[0].map(x=>x.trim().toLowerCase());let ti=h.findIndex(x=>/team/.test(x)),ri=h.findIndex(x=>/riot|valorant|tag|ign/.test(x)),ni=h.findIndex((x,i)=>i!==ti&&i!==ri&&/stream|go as|display|prefer|call|name|alias/.test(x));
+    if(ti<0&&rows[0].length>=3&&ri!==2&&ni!==2&&!h[2])ti=2;
     let body=rows.slice(1);if(ri<0&&ni<0){ri=0;ni=1;ti=rows[0].length>2?2:-1;body=rows}
     const list=body.map(x=>({team:ti>=0?(x[ti]||'').trim():'',riot:ri>=0?(x[ri]||'').trim().replace(/\s*#\s*/,'#'):'',name:ni>=0?(x[ni]||'').trim():''})).filter(x=>x.riot||x.name).slice(0,400);
     const same=JSON.stringify(list)===JSON.stringify(S.roster||[]);if(!same){S.roster=list;refreshAll();renderTeams()}

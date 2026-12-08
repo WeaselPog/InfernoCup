@@ -565,7 +565,7 @@ function swissModel(st,ent){
   md.advancers=md.table.filter(x=>x.s==='q').map(x=>x.t);
   md.expectedOut=md.complete?md.advancers.length:swissExpected(ent.length,W,Lz);
   return md}
-function rrModel(st,ent){
+function rrModel(st,ent,isLast){
   const seedOf=new Map(ent.map((t,i)=>[t,i])),R={},md={type:'rr',st,ent,rounds:[],matches:[],byId:{},n:ent.length};
   ent.forEach(t=>R[t]={w:0,l:0,opp:[],md:0});
   let arr=ent.slice();if(arr.length%2)arr.push(null);const n=arr.length;
@@ -573,16 +573,16 @@ function rrModel(st,ent){
     for(let i=0;i<n/2;i++){const a=arr[i],b=arr[n-1-i];if(a==null||b==null)continue;
       const id=`r${r}m${ms.length}`,v=st.results[id],ts=[a,b],w=(ok(a)&&ok(b)&&(v===a||v===b))?v:null,m={id,ts,w};ms.push(m);md.byId[id]=m;md.matches.push(m);if(w!=null)applyResult(st,R,m)}
     md.rounds.push({ms});arr=[arr[0],arr[n-1],...arr.slice(1,n-1)]}
-  const adv=Math.min(st.advance,ent.length);
+  const adv=isLast?ent.length:Math.min(st.advance,ent.length);md.seeding=adv>=ent.length;md.isLast=!!isLast;
   md.complete=md.matches.every(m=>m.w!=null);
-  md.table=standings(md,R,seedOf,(x,i)=>md.complete&&i<adv?'q':md.complete?'e':'');
+  md.table=standings(md,R,seedOf,(x,i)=>md.seeding||!md.complete?'':i<adv?'q':'e');
   md.advancers=md.table.slice(0,adv).map(x=>x.t);md.expectedOut=adv;
   return md}
 function computeAll(){MODELS=[];let ent=Array.from({length:S.count},(_,i)=>i),known=true;
   S.stages.forEach((st,i)=>{let md;const k=ELIM[st.type],need=k?MINT[k]:2;
     if(ent.length<need)md={type:'msg',st,ent,complete:false,n:ent.length,expectedOut:0,
       msg:known?`${typeName(st.type)} needs at least ${need} teams. Only ${ent.length} get here.`:`Waiting for ${S.stages[i-1]?S.stages[i-1].name:'the previous stage'}.`};
-    else md=k?elimModel(st,ent):st.type==='swiss'?swissModel(st,ent):rrModel(st,ent);
+    else md=k?elimModel(st,ent):st.type==='swiss'?swissModel(st,ent):rrModel(st,ent,i===S.stages.length-1);
     md.i=i;md.known=known;md.hasTimes=!!S.theme.showTimes&&Object.values(st.times||{}).some(Boolean);MODELS.push(md);
     if(known&&md.complete&&md.advancers)ent=md.advancers;else{known=false;ent=Array.from({length:md.expectedOut||0},(_,j)=>-(j+1))}});
   CURI=MODELS.findIndex(m=>m.known&&!m.complete);if(CURI<0)CURI=MODELS.length-1;
@@ -642,7 +642,7 @@ function finalsHTML(){
     if(k===3&&pl)h+=`<div class="fb"><h3>${esc(l.thirdBox)}</h3><div class="pl" style="border:0;padding:0">${place(l.p3,team(FIN.win[2]),T[2].name+' '+l.final+' '+l.winner)}${place(l.p4,loserOf(FIN.lastM(2)),T[2].name+' '+l.final+' loser')}</div></div>`}
   return h}
 function standingsHTML(md){const l=L(),st=md.st;
-  return `<div class="fb grow"><h3>${esc(l.standings)}</h3><div class="stn">${md.table.map((r,i)=>`<div class="sr ${r.s}"><i>${i+1}</i><span>${logoImg(r.t)}<span>${esc(nameOf(r.t))}</span></span><b>${r.w}–${r.l}${md.type==='rr'?` <small>${r.md>0?'+':''}${r.md}</small>`:''}</b>${r.s==='q'?`<em>${esc(l.qualified)}</em>`:r.s==='e'?`<em>${esc(l.eliminated)}</em>`:'<em></em>'}</div>`).join('')}</div>${md.type==='rr'?`<div class="ifn">Top ${Math.min(st.advance,md.n)} ${esc(l.advance)}</div>`:''}</div>`}
+  return `<div class="fb grow"><h3>${esc(l.standings)}</h3><div class="stn">${md.table.map((r,i)=>`<div class="sr ${r.s}"><i>${i+1}</i><span>${logoImg(r.t)}<span>${esc(nameOf(r.t))}</span></span><b>${r.w}–${r.l}${md.type==='rr'&&r.w+r.l>0?` <small>${r.md>0?'+':''}${r.md}</small>`:''}</b>${r.s==='q'?`<em>${esc(l.qualified)}</em>`:r.s==='e'?`<em>${esc(l.eliminated)}</em>`:'<em></em>'}</div>`).join('')}</div>${md.type==='rr'&&!md.seeding?`<div class="ifn">Top ${Math.min(st.advance,md.n)} ${esc(l.advance)}</div>`:''}</div>`}
 function swissSim(recs,W,Lz){const rounds=[];
   for(let r=0;r<20;r++){const act=recs.filter(x=>x.w<W&&x.l<Lz);if(act.length<2)break;
     act.sort((a,b)=>(b.w-b.l)-(a.w-a.l)||b.w-a.w||a.s-b.s);
@@ -670,7 +670,7 @@ function colsHTML(md){const l=L(),st=md.st,sw=md.type==='swiss';
     cols.push(h+'</div>')}
   return `<div class="cols">${cols.join('')}</div>`}
 function groupHTML(md){const st=md.st,l=L(),th=S.theme,sw=md.type==='swiss';
-  const info=sw?`<b>${st.wins} ${esc(l.toQualify)}</b><small>${st.losses} ${esc(l.lossesOut)}</small>`:`<b>${md.n} teams</b><small>Top ${Math.min(st.advance,md.n)} ${esc(l.advance)}</small>`;
+  const info=sw?`<b>${st.wins} ${esc(l.toQualify)}</b><small>${st.losses} ${esc(l.lossesOut)}</small>`:`<b>${md.n} teams</b>${md.seeding?'':`<small>Top ${Math.min(st.advance,md.n)} ${esc(l.advance)}</small>`}`;
   return `<div class="board"><div class="tiers"><section class="tier" style="--bc:var(--ac)"><div class="tb">${colsHTML(md)}</div><div class="tl"><h2>${esc(st.name)}</h2>${th.showLosses?info:''}</div></section></div><aside class="fins">${standingsHTML(md)}</aside></div>`}
 function roadHTML(vi){const l=L();
   return `<div class="road">${MODELS.map((m,i)=>{const done=m.known&&m.complete,live=i===CURI&&!done;
@@ -977,7 +977,7 @@ function renderRoad(){const n=S.stages.length;
     const types=TYPES.filter(([v])=>last||!ELIM[v]);
     const boF=(k,lab)=>`<label class="f" style="width:150px">${lab}<select data-sopt="${i}" data-key="${k}">${[1,3,5].map(v=>`<option value="${v}" ${+st[k]===v?'selected':''}>Best of ${v}</option>`).join('')}</select></label>`;
     const opts=boF('bo','Matches')+(ELIM[st.type]?boF('boFinal','Finals'):'')+(st.type==='swiss'?numF(i,'wins','Wins to qualify',1,5)+numF(i,'losses','Losses to be knocked out',1,5):st.type==='rr'?numF(i,'advance','Teams that advance',1,64):st.type==='single'?chkF(i,'third','3rd place match'):st.type==='double'?chkF(i,'reset','Grand final reset'):'');
-    const out=last?(ELIM[st.type]?' → champion':''):` → ${md.expectedOut??'?'} advance`;
+    const out=last?(ELIM[st.type]?' → champion':''):(st.type==='rr'&&md.n!=null&&+st.advance>=md.n)?' → everyone moves on (seeding)':` → ${md.expectedOut??'?'} advance`;
     return `<div class="stg"><div class="hd"><b class="sn">${i+1}</b><input class="inp" data-sn="${i}" value="${esc(st.name)}" maxlength="30" aria-label="Stage ${i+1} name">
       <select class="inp" data-stype="${i}" aria-label="Stage ${i+1} format">${types.map(([v,t])=>`<option value="${v}" ${v===st.type?'selected':''}>${t}</option>`).join('')}</select>
       <div class="tbtn"><button data-sup="${i}" aria-label="Move stage up" ${i?'':'disabled'}>↑</button><button data-sdn="${i}" aria-label="Move stage down" ${last?'disabled':''}>↓</button><button data-srm="${i}" ${n<2?'disabled':''}>Remove</button></div></div>

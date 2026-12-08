@@ -836,14 +836,19 @@ $('svc').addEventListener('click',e=>{const t=e.target;
   if(t.id==='eCancel')closeModal()});
 
 /* ---------- viewer page (claude.ai only) ---------- */
-function viewerBar(){return `<div class="vbar">Hover a finished match and click Stats, or tap an outlined match, to see player stats.</div>`}
+function viewerBar(){return (PUBLIC&&Date.now()<pubRawUntil?'<div class="vbar" style="color:var(--ac)">Live updates are paused for a few minutes (GitHub download limit). This page will catch up by itself.</div>':'')+`<div class="vbar">Hover a finished match and click Stats, or tap an outlined match, to see player stats.</div>`}
 /* ---------- GitHub Pages viewer site ---------- */
 const GK='bracket-gh',GBR='bracket-data';let gh={repo:'',token:'',auto:true};try{Object.assign(gh,JSON.parse(localStorage.getItem(GK)||'{}'))}catch(e){}
 const saveGh=()=>{try{localStorage.setItem(GK,JSON.stringify(gh))}catch(e){}};
 let ghT=null,ghBusy=false,ghAgain=false,ghLast='',ghSha=null;
 const ghMsg=t=>{const el=$('ghMsg');if(el)el.textContent=t};
 const ghReady=()=>location.protocol==='file:'&&!OBS&&!VIEWER&&/^[\w.-]+\/[\w.-]+$/.test(gh.repo)&&!!gh.token;
-function scheduleGH(){if(!ghReady()||!gh.auto)return;clearTimeout(ghT);ghT=setTimeout(ghPublish,1200)}
+const GH_BUDGET=50,GH_GAP=5000;
+function ghWait(){const now=Date.now(),ts=(gh.pubTimes||[]).filter(t=>now-t<3600000);gh.pubTimes=ts;
+  const last=ts.length?ts[ts.length-1]:0,slot=ts.length>=GH_BUDGET?ts[ts.length-GH_BUDGET]+3600000-now:0;
+  return Math.max(1200,last+GH_GAP-now,slot)}
+function scheduleGH(){if(!ghReady()||!gh.auto)return;clearTimeout(ghT);const w=ghWait();ghT=setTimeout(ghPublish,w);
+  if(w>15000)ghMsg(`Waiting ${w>90000?Math.ceil(w/60000)+' min':Math.ceil(w/1000)+' s'} to update the viewer site: GitHub only lets each viewer download about 60 updates an hour, so changes are being batched. Publish now sends immediately.`)}
 function ghApi(path,opt){opt=opt||{};return fetch('https://api.github.com/repos/'+gh.repo+path,Object.assign({},opt,{cache:'no-store',headers:Object.assign({'Authorization':'Bearer '+gh.token,'Accept':'application/vnd.github+json'},opt.headers||{})}))}
 async function ghEnsureBranch(){let r=await ghApi('/git/ref/heads/'+GBR);if(r.ok)return;if(r.status!==404)throw r;
   r=await ghApi('');if(!r.ok)throw r;const repo=await r.json();
@@ -867,7 +872,7 @@ async function ghPublish(force){if(!ghReady())return;if(ghBusy){ghAgain=true;ret
   try{const body=JSON.stringify(ARCHVIEW?LIVE_S:S);if(body===ghLast&&!force&&!archDirty){ghBusy=false;return}
     ghMsg('Publishing to GitHub\u2026');await ghEnsureBranch();await ghEnsureSite();
     let r=await ghPut(body);if(r.status===409||r.status===422){ghSha=null;r=await ghPut(body)}
-    if(!r.ok)throw r;ghSha=(await r.json()).content.sha;ghLast=body;if(archDirty||force)await ghPublishArchive();
+    if(!r.ok)throw r;ghSha=(await r.json()).content.sha;ghLast=body;gh.pubTimes=(gh.pubTimes||[]).concat(Date.now()).slice(-GH_BUDGET*2);saveGh();if(archDirty||force)await ghPublishArchive();
     ghMsg('Viewer site updated at '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'. Viewers see it within a few seconds.')}
   catch(err){const c=err&&err.status;ghMsg(c===401?'GitHub says the token is wrong or expired. Make a new token and paste it here.':c===404?'GitHub could not find that repository, or the token was not given access to it.':c===403?'The token does not have permission to write to this repository. Give it Contents: Read and write.':'Could not reach GitHub. It will try again on your next change.')}
   ghBusy=false;if(ghAgain){ghAgain=false;ghPublish()}}

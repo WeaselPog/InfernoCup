@@ -399,7 +399,7 @@ body.obslive{overflow:hidden}
 <section id="p-share" class="page chrome"><div class="pg">
   <h2>Share</h2><p class="hint">Show the tournament to people who aren't watching the stream, or move it to another computer.</p>
   <div class="card" id="ghCard"><h3>Public viewer site (GitHub Pages)</h3>
-    <p class="hint" style="margin-top:0">Anyone with the link sees the bracket, standings, schedule, stats and leaderboard, read-only, no account needed. It updates about 20 seconds after you change something here.</p>
+    <p class="hint" style="margin-top:0">Anyone with the link sees the bracket, standings, schedule, stats and leaderboard, read-only, no account needed. It updates within a few seconds after you change something here.</p>
     <div class="grid" style="margin-top:10px"><label class="f">Repository (username/repo)<input type="text" id="ghRepo" placeholder="yourname/bracket" autocomplete="off" spellcheck="false"></label>
     <label class="f">GitHub token<input type="password" id="ghToken" autocomplete="off"></label></div>
     <label class="chk" style="margin-top:8px"><input type="checkbox" id="ghAuto"> Update the viewer site automatically when something changes</label>
@@ -843,7 +843,7 @@ const saveGh=()=>{try{localStorage.setItem(GK,JSON.stringify(gh))}catch(e){}};
 let ghT=null,ghBusy=false,ghAgain=false,ghLast='',ghSha=null;
 const ghMsg=t=>{const el=$('ghMsg');if(el)el.textContent=t};
 const ghReady=()=>location.protocol==='file:'&&!OBS&&!VIEWER&&/^[\w.-]+\/[\w.-]+$/.test(gh.repo)&&!!gh.token;
-function scheduleGH(){if(!ghReady()||!gh.auto)return;clearTimeout(ghT);ghT=setTimeout(ghPublish,4000)}
+function scheduleGH(){if(!ghReady()||!gh.auto)return;clearTimeout(ghT);ghT=setTimeout(ghPublish,1200)}
 function ghApi(path,opt){opt=opt||{};return fetch('https://api.github.com/repos/'+gh.repo+path,Object.assign({},opt,{cache:'no-store',headers:Object.assign({'Authorization':'Bearer '+gh.token,'Accept':'application/vnd.github+json'},opt.headers||{})}))}
 async function ghEnsureBranch(){let r=await ghApi('/git/ref/heads/'+GBR);if(r.ok)return;if(r.status!==404)throw r;
   r=await ghApi('');if(!r.ok)throw r;const repo=await r.json();
@@ -868,7 +868,7 @@ async function ghPublish(force){if(!ghReady())return;if(ghBusy){ghAgain=true;ret
     ghMsg('Publishing to GitHub\u2026');await ghEnsureBranch();await ghEnsureSite();
     let r=await ghPut(body);if(r.status===409||r.status===422){ghSha=null;r=await ghPut(body)}
     if(!r.ok)throw r;ghSha=(await r.json()).content.sha;ghLast=body;if(archDirty||force)await ghPublishArchive();
-    ghMsg('Viewer site updated at '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'. Viewers see it within about 20 seconds.')}
+    ghMsg('Viewer site updated at '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'. Viewers see it within a few seconds.')}
   catch(err){const c=err&&err.status;ghMsg(c===401?'GitHub says the token is wrong or expired. Make a new token and paste it here.':c===404?'GitHub could not find that repository, or the token was not given access to it.':c===403?'The token does not have permission to write to this repository. Give it Contents: Read and write.':'Could not reach GitHub. It will try again on your next change.')}
   ghBusy=false;if(ghAgain){ghAgain=false;ghPublish()}}
 function initGH(){if(location.protocol!=='file:'||OBS){document.body.classList.add('gh-off');$('ghOff').hidden=false;return}
@@ -883,18 +883,21 @@ async function publicSource(){if(pubSrc!==undefined)return pubSrc;const m=/^([^.
   if(m){const seg=location.pathname.split('/').filter(Boolean)[0];return pubSrc={o:m[1],r:seg&&!/\.html?$/i.test(seg)?seg:m[1]+'.github.io'}}
   try{const r=await fetch('bracket-site.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json(),mm=/^([\w.-]+)\/([\w.-]+)$/.exec(j&&j.repo||'');if(mm)return pubSrc={o:mm[1],r:mm[2]}}}catch(e){}
   return null}
-async function publicPoll(){const src=await publicSource();let txt=null,note='';
-  try{if(src){const r=await fetch(`https://api.github.com/repos/${src.o}/${src.r}/contents/data.json?ref=${GBR}`,{cache:'no-store',headers:Object.assign({'Accept':'application/vnd.github.raw+json'},pubEtag?{'If-None-Match':pubEtag}:{})});
+let pubTimer=null,pubRawUntil=0;
+async function publicPoll(){clearTimeout(pubTimer);if(document.hidden){pubTimer=setTimeout(publicPoll,4000);return}const src=await publicSource();let txt=null,note='';
+  try{if(src&&Date.now()<pubRawUntil){const f=await fetch(`https://raw.githubusercontent.com/${src.o}/${src.r}/${GBR}/data.json?t=${Date.now()}`,{cache:'no-store'});if(f.ok)txt=await f.text()}
+    else if(src){const r=await fetch(`https://api.github.com/repos/${src.o}/${src.r}/contents/data.json?ref=${GBR}`,{cache:'no-store',headers:Object.assign({'Accept':'application/vnd.github.raw+json'},pubEtag?{'If-None-Match':pubEtag}:{})});
       if(r.ok){pubEtag=r.headers.get('ETag');txt=await r.text()}
       else if(r.status===404)note='The organizer has not published the bracket yet.';
-      else if(r.status!==304){const f=await fetch(`https://raw.githubusercontent.com/${src.o}/${src.r}/${GBR}/data.json?t=${Date.now()}`,{cache:'no-store'});if(f.ok)txt=await f.text()}}
+      else if(r.status!==304){if(r.status===403||r.status===429){const rs=+r.headers.get('X-RateLimit-Reset');pubRawUntil=rs?rs*1000:Date.now()+600000}const f=await fetch(`https://raw.githubusercontent.com/${src.o}/${src.r}/${GBR}/data.json?t=${Date.now()}`,{cache:'no-store'});if(f.ok)txt=await f.text()}}
     else{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(r.ok)txt=await r.text();else note='No bracket data found next to this page.'}}
   catch(e){if(!pubLast)note='Could not load the bracket. Check your connection.'}
   if(txt&&txt!==pubLast&&ARCHVIEW){pubLast=txt;try{LIVE_S=normalize(JSON.parse(txt))}catch(e){}}
   else if(txt&&txt!==pubLast){try{const d=JSON.parse(txt),keep=pubLast?S.obsStage:null;S=normalize(d);if(keep!=null)S.obsStage=keep;pubLast=txt;
     document.title=(S.title||'Tournament')+' \u00b7 Bracket';applyTheme();renderBoard();renderLeaders()}catch(e){}}
   else if(note&&!pubLast)$('stage').innerHTML=`<div class="fb" style="max-width:520px"><div class="vs" style="font-size:15px">${esc(note)}</div></div>`;
-  setTimeout(publicPoll,20000)}
+  pubTimer=setTimeout(publicPoll,Date.now()<pubRawUntil?30000:4000)}
+document.addEventListener('visibilitychange',()=>{if(PUBLIC&&!document.hidden)publicPoll()});
 
 async function initCloud(){if(PUBLIC){VIEWER=true;document.body.classList.add('viewer','public');const ea=document.querySelector('nav a[data-p=events]');if(ea)ea.textContent='Past events';route();
     $('stage').innerHTML='<div class="fb" style="max-width:520px"><div class="vs" style="font-size:15px">Loading the bracket\u2026</div></div>';publicPoll();return}

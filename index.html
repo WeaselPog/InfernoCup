@@ -905,7 +905,8 @@ function applyShot(stg,md,id,ts,mi,v){let e=stg.stats[id];if(!e||e.t[0]!==ts[0]|
   const bo=boOf(md,id),sv=seriesOf(e.maps,bo);if(sv)setSeries(stg,id,ts,sv,bo);return mi}
 const nmEq=(a,b)=>String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase();
 async function shotDirect(msgs){let r;try{r=await ghApi('/contents/inbox?ref='+GBR)}catch(e){return false}if(!r.ok)return false;let list=[];try{list=await r.json()}catch(e){}
-  const known=new Set((gh.inbox||[]).map(x=>x.key));let changed=false;
+  const names=new Set((Array.isArray(list)?list:[]).map(f=>f.name));const before=(gh.inbox||[]).length;gh.inbox=(gh.inbox||[]).filter(x=>names.has(x.key+'.json')||names.has(x.key+'.result.json'));if(gh.inbox.length!==before)saveGh();
+  const known=new Set(gh.inbox.map(x=>x.key));let changed=false;
   for(const f of (Array.isArray(list)?list:[])){const m=/^(.+)\.result\.json$/.exec(f.name||'');if(!m||known.has(m[1]))continue;
     try{const g=await ghApi('/contents/inbox/'+encodeURIComponent(f.name)+'?ref='+GBR,{headers:{'Accept':'application/vnd.github.raw+json'}});if(!g.ok)continue;const v=JSON.parse(await g.text());
       if(!v||!Array.isArray(v.match)||!Array.isArray(v.teams)||v.teams.length<2)continue;computeAll();let hit=null;

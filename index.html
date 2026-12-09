@@ -280,7 +280,10 @@ body.obslive{overflow:hidden}
 @media(max-width:900px){#stage:not(.ov) .board{flex-direction:column}#stage:not(.ov) .board>.fins{flex:1 1 auto}#stage:not(.ov) .fins{flex-direction:row;flex-wrap:wrap}#stage:not(.ov) .fb{flex:1 1 240px}}
 .vb-t,.swp{display:none}
 .vt{margin:12px 0 16px}.vt h3,.tvx .vt h3{font-family:var(--bf);font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--hd);text-transform:uppercase;margin:0 0 8px}
-.vtl{display:flex;flex-direction:column;gap:8px}
+.vtl{display:flex;flex-direction:column;gap:8px;overflow:hidden}
+@keyframes vtin{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
+.vtr{animation:vtin .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--vi,0) * 140ms)}
+@media (prefers-reduced-motion:reduce){.vtr{animation:none}}
 .vtr{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:84px;padding:12px 20px;border-radius:calc(var(--rb) + 4px);overflow:hidden;background:#15161b;isolation:isolate}
 .vtr::before{content:'';position:absolute;inset:0;background:var(--vimg) center/cover no-repeat;z-index:-2;filter:grayscale(.85) brightness(.32)}
 .vtr::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,10,14,.85) 0%,rgba(10,10,14,.35) 60%,rgba(10,10,14,.15) 100%)}
@@ -574,7 +577,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796795975;/*APP_V*/
+const APP_V=1796796100;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 const OVMODE=/[?&]games\b/.test(location.search)?'games':/[?&]nowbox\b/.test(location.search)?'nowbox':/[?&]now\b/.test(location.search)?'now':/[?&]board\b/.test(location.search)?'board':'bracket';
@@ -813,9 +816,9 @@ const VIMG={Abyss:'224b0a95-48b9-f703-1bd8-67aca101a61f',Bind:'2c9d57ec-4431-9c5
 const SVG_DEF='<svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const SVG_ATK='<svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 4l11 11M15 15l2.5-1 2.5 2.5-3 3-2.5-2.5zM20 4L9 15M9 15l-2.5-1L4 16.5l3 3 2.5-2.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 function vetoHTML(v,ts){const A={ban:'Ban',pick:'Pick',decider:'Decider'};
-  return `<div class="vt"><h3>Map veto</h3><div class="vtl">${v.steps.filter(z=>z.map).map(z=>{const img=VIMG[z.map]?`https://media.valorant-api.com/maps/${VIMG[z.map]}/listviewicon.png`:'';
+  return `<div class="vt"><h3>Map veto</h3><div class="vtl">${v.steps.filter(z=>z.map).map((z,vi)=>{const img=VIMG[z.map]?`https://media.valorant-api.com/maps/${VIMG[z.map]}/listviewicon.png`:'';
     let side='';if(z.side){const sd=k=>(k===z.side.by?z.side.s:(z.side.s==='atk'?'def':'atk'));side=`<div class="vts">${[0,1].map(k=>{const x=sd(k);return `<span class="${x}"><b>${esc(nameOf(ts[k]))}<i>${x==='atk'?'Attack':'Defense'}</i></b>${x==='atk'?SVG_ATK:SVG_DEF}</span>`}).join('')}</div>`}
-    return `<div class="vtr ${z.a}"${img?` style="--vimg:url('${img}')"`:''}><div class="vtx"><div class="vtn"><b>${esc(z.map)}</b><em>${A[z.a]}</em></div><small>${z.a==='decider'?'Decider':(z.a==='ban'?'Banned by ':'Picked by ')+esc(nameOf(ts[z.by]))}</small></div>${side}</div>`}).join('')}</div></div>`}
+    return `<div class="vtr ${z.a}" style="--vi:${vi}${img?`;--vimg:url('${img}')`:''}"><div class="vtx"><div class="vtn"><b>${esc(z.map)}</b><em>${A[z.a]}</em></div><small>${z.a==='decider'?'Decider':(z.a==='ban'?'Banned by ':'Picked by ')+esc(nameOf(ts[z.by]))}</small></div>${side}</div>`}).join('')}</div></div>`}
 function hasStats(st,id,ts){if(ffOf(st,id,ts))return false;const e=st.stats&&st.stats[id];return !!(e&&ok(ts[0])&&ok(ts[1])&&e.t[0]===ts[0]&&e.t[1]===ts[1])}
 function fmtTime(v){const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(v||'');if(!m)return '';
   const d=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]);

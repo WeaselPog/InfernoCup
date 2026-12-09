@@ -584,11 +584,11 @@ nav a{padding-left:10px;padding-right:10px}
     <div class="grid" style="margin-top:8px"><label class="f">Days to keep the bracket up<input type="number" id="endDays" min="0" max="60" step="1"></label></div>
     <label class="f" style="margin-top:8px">Message<textarea id="endMsg" rows="3" maxlength="600"></textarea></label>
     <p class="hint" id="endStat"></p></div>
-  <div class="card"><h3>Coming soon (password lock)</h3><p class="hint" style="margin-top:0">When this is on, the website shows a "Coming soon" screen. Only people with the password can open the bracket, teams and stats. Your bracket data is encrypted with the password before it's published, so nobody can read it without the password.</p>
-    <label class="chk" style="margin-top:6px"><input type="checkbox" id="soonOn"> Lock the website and show "Coming soon"</label>
-    <div class="grid" style="margin-top:8px"><label class="f">Password<input type="text" id="soonPass" autocomplete="off" spellcheck="false" placeholder="Pick a password to share"></label></div>
+  <div class="card"><h3>Close the website (Coming soon)</h3><p class="hint" style="margin-top:0">The website stays open to everyone until you close it here. When it's closed, visitors see the "Coming soon" screen below, and only people with the password can open the bracket, teams and stats. The bracket data is encrypted with the password, so nobody can read it without it.</p>
+    <div class="grid" style="margin-top:8px"><label class="f">Password<input type="text" id="soonPass" autocomplete="off" spellcheck="false" placeholder="Type the new password here"></label></div>
     <label class="f" style="margin-top:8px">Message<textarea id="soonMsg" rows="2" maxlength="600"></textarea></label>
-    <p class="hint" id="soonStat"></p></div>
+    <div class="row" style="margin-top:12px;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn pri" id="soonBtn" type="button">Close the website</button><span class="hint" id="soonStat" style="margin:0"></span></div>
+    <p class="hint" style="margin:14px 0 6px">Preview of what visitors will see:</p><div class="lkprev" id="soonPrev" aria-hidden="true"><div class="lkprev-in"><section class="lockbox"></section></div></div></div>
   <div class="card" id="ghOff" hidden><h3>Public viewer site</h3><p class="hint" style="margin:0">Publishing to GitHub works from the app on your PC (bracket-live.html), not from this page.</p></div>
   <div class="card"><h3>Setup code</h3>
     <p class="hint" style="margin-top:0">Copies the whole tournament as text so you can load it on another computer or give it to a co-organizer. Their copy won't stay in sync with yours. For safekeeping, use Setup → Backup instead.</p>
@@ -608,7 +608,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796848279;/*APP_V*/
+const APP_V=1796848692;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 if(!OBS)document.body.classList.add('site');
@@ -1163,13 +1163,14 @@ function showLock(env){if(!PUBLIC)return;try{localStorage.removeItem('pub-cache'
   if(env.theme){try{S.theme=Object.assign({},S.theme,env.theme);applyTheme()}catch(_){}}
   if(env.site&&typeof env.site==='object')S.site=Object.assign({},S.site,env.site);if(env.stream)S.stream=env.stream;if(env.title)S.title=env.title;
   const L3=pubLinks(),t=esc(env.title||'Tournament');document.title=(env.title||'Tournament')+' \u00b7 Coming soon';if($('brandName'))$('brandName').textContent=env.title||'Tournament';
-  b.innerHTML=`<img src="${SITE_LOGO}" alt=""><span class="hchip up"><i class="ldot"></i>Coming soon</span><h1>${t}</h1><p>${esc(env.msg||'').replace(/\n/g,'<br>')}</p>
-    <form id="lockForm" class="lockf" autocomplete="off"><input type="password" id="lockPw" class="inp" placeholder="Password" aria-label="Password" required><button class="hb pri" type="submit">Enter</button></form><p class="lkerr" id="lockErr" role="alert"></p>
-    <div class="hbtns">${L3.tw?`<a class="hb" href="${esc(L3.tw)}" target="_blank" rel="noopener">${ICO.tw}Twitch</a>`:''}${L3.dc?`<a class="hb" href="${esc(L3.dc)}" target="_blank" rel="noopener">${ICO.dc}Discord</a>`:''}</div>`;
+  b.innerHTML=lockInner(env.title,env.msg,L3,false);
   const tw=$('pTw'),dc=$('pDc');if(tw){tw.hidden=!L3.tw;tw.href=L3.tw||'#'}if(dc){dc.hidden=!L3.dc;dc.href=L3.dc||'#'}
   $('lockForm').onsubmit=async ev=>{ev.preventDefault();const pw=$('lockPw').value,er=$('lockErr');er.textContent='Checking\u2026';const o=pubEnv&&await lkOpen(pubEnv,pw);
     if(!o){er.textContent=pubEnv&&pubEnv.ct?'That password isn\u2019t right.':'The website isn\u2019t open yet.';return}
     try{localStorage.setItem('pub-pass',pw)}catch(_){}er.textContent='';pubLast='';pubEtag=null;publicPoll()}}
+function lockInner(title,msg,L3,pv){return `<img src="${SITE_LOGO}" alt=""><span class="hchip up"><i class="ldot"></i>Coming soon</span><h1>${esc(title||'Tournament')}</h1><p>${esc(msg||'').replace(/\n/g,'<br>')}</p>
+    <form ${pv?'':'id="lockForm" '}class="lockf" autocomplete="off"><input type="password" ${pv?'tabindex="-1" ':'id="lockPw" '}class="inp" placeholder="Password" aria-label="Password" ${pv?'disabled':'required'}><button class="hb pri" type="${pv?'button':'submit'}" ${pv?'tabindex="-1"':''}>Enter</button></form><p class="lkerr" ${pv?'':'id="lockErr" '}role="alert"></p>
+    <div class="hbtns">${L3.tw?`<a class="hb" href="${pv?'#':esc(L3.tw)}" target="_blank" rel="noopener" ${pv?'tabindex="-1"':''}>${ICO.tw}Twitch</a>`:''}${L3.dc?`<a class="hb" href="${pv?'#':esc(L3.dc)}" target="_blank" rel="noopener" ${pv?'tabindex="-1"':''}>${ICO.dc}Discord</a>`:''}</div>`}
 function hideLock(){document.body.classList.remove('locked');const b=$('lockBox');if(b)b.remove()}
 function pubLinks(){const e=S.stream?streamEmbed(S.stream):null;return {tw:e&&e.link||'',dc:/^https?:\/\//.test(S.site.discord)?S.site.discord:''}}
 const ICO={tw:'<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M4.3 2 3 5.4V19h4.6v2.5h2.6L12.7 19h3.8l5-5V2H4.3Zm15.4 11.1-2.9 2.9h-4.6l-2.5 2.5V16H5.8V3.8h13.9v9.3ZM16.8 7h-1.7v5h1.7V7Zm-4.6 0h-1.7v5h1.7V7Z"/></svg>',
@@ -1530,7 +1531,7 @@ function renderTeams(){
       <label class="lgb" title="Upload logo">${t.logo?`<img alt="" src="${esc(t.logo)}">`:'+ Logo'}<input type="file" accept="image/*" data-logo="${i}" hidden></label>
       <input class="inp" type="text" data-name="${i}" value="${esc(t.name)}" placeholder="Team ${i+1}" aria-label="Team ${i+1} name" maxlength="40"><input class="inp tagin" type="text" data-tag="${i}" value="${esc(t.tag||'')}" placeholder="${esc(autoTag(t.name||'Team '+(i+1)))}" maxlength="5" aria-label="Team ${i+1} tag" title="Short tag shown on the games panel, like TRK">
       <div class="tbtn"><button data-up="${i}" aria-label="Move up" ${i?'':'disabled'}>↑</button><button data-dn="${i}" aria-label="Move down" ${i<S.count-1?'':'disabled'}>↓</button>${t.logo?`<button data-rm="${i}">Remove logo</button>`:''}</div>${(()=>{const r=rosterOf(i);return r.length?`<div class="rost trr">${r.map(p=>`<span title="${esc(p.riot)}">${esc(p.name||p.riot)}</span>`).join('')}</div>`:''})()}</div>`}).join('')}
-function syncControls(){if($('soonOn')){$('soonOn').checked=S.soon.on;$('soonMsg').value=S.soon.msg;$('soonPass').value=lockPass();soonStat()}if($('endMsg')){$('endMsg').value=S.endMsg;$('endDays').value=String(S.endDays);endStat()}if($('siteDc')){$('siteDc').value=S.site.discord;$('siteHost').value=S.site.host}if($('offMsg')){const o=S.offline||{};$('offMsg').value=o.msg||'';$('offNext').checked=o.next!==false}if($('streamUrl')){$('streamUrl').value=S.stream||'';streamMsg()}
+function syncControls(){if($('soonBtn')){$('soonMsg').value=S.soon.msg;$('soonPass').value=lockPass();soonStat()}if($('endMsg')){$('endMsg').value=S.endMsg;$('endDays').value=String(S.endDays);endStat()}if($('siteDc')){$('siteDc').value=S.site.discord;$('siteHost').value=S.site.host}if($('offMsg')){const o=S.offline||{};$('offMsg').value=o.msg||'';$('offNext').checked=o.next!==false}if($('streamUrl')){$('streamUrl').value=S.stream||'';streamMsg()}
   $('title').value=S.title;$('subtitle').value=S.subtitle;$('count').value=S.count;$('showSc').checked=S.showScores;
   computeAll();renderRoad();
   document.querySelectorAll('[data-th]').forEach(el=>{const v=S.theme[el.dataset.th];if(el.type==='checkbox')el.checked=!!v;else el.value=v;
@@ -1699,9 +1700,12 @@ function streamMsg(){const e=streamEmbed(S.stream),m=$('streamMsg');if(m)m.textC
 function endStat(){const e=$('endStat');if(!e)return;if(!S.doneAt){e.textContent='The event isn\u2019t finished yet, so the website shows the bracket.';return}
   const t=new Date(S.doneAt+S.endDays*864e5),f=t.toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});e.textContent=endedNow()?'The website is showing your message now (since '+f+').':'The event is finished. The website shows the bracket until '+f+', then your message.'}
 function lockPass(){try{return localStorage.getItem('bracket-lockpass')||''}catch(_){return ''}}
-function soonStat(){const e=$('soonStat');if(!e)return;e.textContent=!S.soon.on?'The website is open to everyone.':!lockPass()?'Add a password. Until you do, nobody can open the website.':'The website is locked. Viewers need the password above. Changing the password locks out everyone until they enter the new one.'}
-$('soonOn').addEventListener('change',e=>{S.soon.on=e.target.checked;soonStat();schedule()});
-$('soonMsg').addEventListener('input',e=>{S.soon.msg=e.target.value.slice(0,600);schedule()});
+function soonStat(){const e=$('soonStat'),b=$('soonBtn');if(!e)return;const pw=lockPass();
+  b.textContent=S.soon.on?'Open the website':'Close the website';b.classList.toggle('pri',!S.soon.on);b.disabled=!S.soon.on&&!pw;
+  e.textContent=S.soon.on?'Closed. Visitors need the password'+(pw?' \u201c'+pw+'\u201d.':'.'):pw?'Open to everyone right now.':'Open to everyone right now. Type a password to be able to close it.';
+  const pv=$('soonPrev');if(pv)pv.querySelector('.lockbox').innerHTML=lockInner(S.title,S.soon.msg,pubLinks(),true)}
+$('soonBtn').addEventListener('click',()=>{if(!S.soon.on&&!lockPass())return;S.soon.on=!S.soon.on;soonStat();schedule()});
+$('soonMsg').addEventListener('input',e=>{S.soon.msg=e.target.value.slice(0,600);soonStat();schedule()});
 $('soonPass').addEventListener('input',e=>{try{localStorage.setItem('bracket-lockpass',e.target.value.slice(0,100))}catch(_){}soonStat();clearTimeout(window.__lpT);window.__lpT=setTimeout(()=>{ghLast='';scheduleGH()},1200)});
 $('endMsg').addEventListener('input',e=>{S.endMsg=e.target.value.slice(0,600);schedule()});
 $('endDays').addEventListener('input',e=>{const v=Math.round(+e.target.value);if(!Number.isFinite(v))return;S.endDays=Math.max(0,Math.min(60,v));endStat();schedule()});
@@ -1815,6 +1819,9 @@ body.locked nav.chrome a[data-p]{display:none!important}
 .lockf{display:flex;gap:8px;width:min(380px,100%)}.lockf .inp{flex:1;padding:11px 14px;font-size:15px;border-radius:10px}
 .lkerr{min-height:20px;color:#f87171;font-size:14px;margin:8px 0 0!important}
 .lockbox .hbtns{justify-content:center}
+.lkprev{height:300px;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--bg);position:relative;pointer-events:none;user-select:none}
+.lkprev-in{width:1000px;transform:scale(.6);transform-origin:top left;position:absolute;left:50%;margin-left:-300px;top:0}
+.lkprev .lockbox{min-height:500px;padding:24px}
 .ended #hero,.ended #stage,.ended #watch,.ended .vbar{display:none!important}
 .endbox{min-height:58vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 16px}
 .endbox[hidden]{display:none}

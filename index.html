@@ -536,6 +536,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
+const APP_V=1796790887;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 const OVMODE=/[?&]games\b/.test(location.search)?'games':/[?&]nowbox\b/.test(location.search)?'nowbox':/[?&]now\b/.test(location.search)?'now':/[?&]board\b/.test(location.search)?'board':'bracket';
@@ -1562,7 +1563,7 @@ function connect(){
     st(was?'Lost connection to OBS. Retrying…':'Can\'t reach OBS. Is it open with the WebSocket server enabled? Retrying…');
     setTimeout(()=>{if(!wsOk&&conn.auto)connect()},3000)}}
 function push(){if(!wsOk)return;clearTimeout(sendT);sendT=setTimeout(()=>{try{ws.send(JSON.stringify({op:6,d:{requestType:'CallVendorRequest',requestId:'b'+(++reqN),
-  requestData:{vendorName:'obs-browser',requestType:'emit_event',requestData:{event_name:'bracket-state',event_data:{state:JSON.stringify(ARCHVIEW?LIVE_S:S)}}}}}))}catch(e){}},150)}
+  requestData:{vendorName:'obs-browser',requestType:'emit_event',requestData:{event_name:'bracket-state',event_data:{state:JSON.stringify(ARCHVIEW?LIVE_S:S),v:APP_V}}}}}))}catch(e){}},150)}
 setInterval(push,15000);
 $('obsPort').value=conn.port;$('obsPass').value=conn.pass;
 $('obsGo').onclick=()=>{conn.port=+$('obsPort').value||4455;conn.pass=$('obsPass').value;conn.auto=true;saveConn();connect()};
@@ -1570,7 +1571,8 @@ $('obsStop').onclick=()=>{conn.auto=false;saveConn();if(ws){ws.onclose=null;try{
 if(location.protocol!=='file:'){['obsGo','obsStop','obsPort','obsPass'].forEach(i=>$(i).disabled=true);
   st('The live link only works from the downloaded file (bracket-live.html) opened in Chrome. This web page is not allowed to reach OBS.')}
 else if(!OBS&&conn.auto)connect();
-addEventListener('bracket-state',e=>{try{const raw=e.detail&&e.detail.state;if(!raw||raw===JSON.stringify(S))return;
+addEventListener('bracket-state',e=>{try{const nv=+(e.detail&&e.detail.v)||0;if(OBS&&nv>APP_V){const u=new URL(location.href);if(u.searchParams.get('v')!==String(nv)){u.searchParams.set('v',String(nv));location.replace(u.toString());return}}
+  const raw=e.detail&&e.detail.state;if(!raw||raw===JSON.stringify(S))return;
   S=normalize(JSON.parse(raw));syncControls();applyTheme();renderBoard();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(err){}}catch(err){}});
 addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue||!OBS)return;try{S=normalize(JSON.parse(e.newValue));syncControls();applyTheme();renderBoard()}catch(err){}});
 

@@ -588,11 +588,11 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796798054;/*APP_V*/
+const APP_V=1796798329;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 const OVMODE=/[?&]games\b/.test(location.search)?'games':/[?&]nowbox\b/.test(location.search)?'nowbox':/[?&]now\b/.test(location.search)?'now':/[?&]board\b/.test(location.search)?'board':'bracket';
-const PUBLIC=!!window.BRACKET_PUBLIC&&!OBS;
+const PUBLIC=!!window.BRACKET_PUBLIC&&!OBS;var PUBREADY=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DEMO=['Sentinels','Fnatic','Paper Rex','Team Heretics','G2 Esports','Leviatán','Gen.G','DRX','LOUD','EDward Gaming','Team Liquid','100 Thieves','T1','Karmine Corp','NRG','Cloud9'];
@@ -873,7 +873,6 @@ function finalsHTML(){
     if(pl)h+=`<div class="pl">${place(l.p1,champ,(S.title||'')+' '+l.champion)}${place(l.p2,ru,l.gfLoser)}${k===2?place(l.p3,loserOf(FIN.lastM(1)),T[1].name+' '+l.final+' loser'):''}</div>`;
     h+=`</div>`;
     if(k===3&&pl)h+=`<div class="fb"><h3>${esc(l.thirdBox)}</h3><div class="pl" style="border:0;padding:0">${place(l.p3,team(FIN.win[2]),T[2].name+' '+l.final+' '+l.winner)}${place(l.p4,loserOf(FIN.lastM(2)),T[2].name+' '+l.final+' loser')}</div></div>`}
-  h+=topStatsHTML();
   return h}
 function standingsHTML(md){const l=L(),st=md.st;
   return `<div class="fb grow"><h3>${esc(l.standings)}</h3><div class="stn">${md.table.map((r,i)=>`<div class="sr ${r.s}"><i>${i+1}</i><span class="tlink" data-team="${r.t}">${logoImg(r.t)}<span>${esc(nameOf(r.t))}</span></span><b>${r.w}–${r.l}${md.type==='rr'&&r.w+r.l>0?` <small>${r.md>0?'+':''}${r.md}</small>`:''}</b>${r.s==='q'?`<em>${esc(l.qualified)}</em>`:r.s==='e'?`<em>${esc(l.eliminated)}</em>`:'<em></em>'}</div>`).join('')}</div>${md.type==='rr'&&!md.seeding?`<div class="ifn">Top ${Math.min(st.advance,md.n)} ${esc(l.advance)}</div>`:''}</div>`}
@@ -923,7 +922,7 @@ function measureW(md){const t=S.theme;if(t.autoW===false||!md.ent)return t.match
 function stageHTML(vi,ov){const t=S.theme,md=MODELS[vi];if(!md)return '';if(md.type==='elim'){useModel(md);md.places=elimPlaces()}CMW=measureW(md);
   const head=(!ov&&(t.showTitle||t.showSub)?`<header class="sh">${t.showTitle?`<h1>${esc(S.title||'Tournament')}</h1>`:''}${t.showSub?`<p>${esc(subText(md))}</p>`:''}</header>`:'')+(t.showRoad&&MODELS.length>1?roadHTML(vi):'');
   let body;
-  if(md.type==='elim'){useModel(md);body=`<div class="board${ov?' nofin':''}"><div class="tiers"><div class="tierset">${T.map((_,i)=>tierHTML(i)).join('')}</div></div>${ov?'':`<aside class="fins">${finalsHTML()}</aside>`}</div>`}
+  if(md.type==='elim'){useModel(md);const ts=ov?topStatsHTML():'';body=`<div class="board${ov&&!ts?' nofin':''}"><div class="tiers"><div class="tierset">${T.map((_,i)=>tierHTML(i)).join('')}</div></div>${ov?(ts?`<aside class="fins ovts">${ts}</aside>`:''):`<aside class="fins">${finalsHTML()}</aside>`}</div>`}
   else if(md.type==='msg')body=`<div class="fb" style="max-width:520px"><h3>${esc(md.st.name)}</h3><div class="vs" style="font-size:15px">${esc(md.msg)}</div></div>`;
   else body=groupHTML(md);
   return head+`<div class="sbody" style="--mw:${CMW}px">${body}</div>`}
@@ -1215,7 +1214,7 @@ async function publicPoll(){clearTimeout(pubTimer);if(document.hidden){pubTimer=
   catch(e){if(!pubLast)note='Could not load the bracket. Check your connection.'}
   if(txt&&txt!==pubLast&&ARCHVIEW){pubLast=txt;try{LIVE_S=normalize(JSON.parse(txt))}catch(e){}}
   else if(txt&&txt!==pubLast){try{const d=JSON.parse(txt),keep=pubLast?S.obsStage:null;S=normalize(d);if(keep!=null)S.obsStage=keep;pubLast=txt;
-    document.title=(S.title||'Tournament')+' \u00b7 Bracket';applyTheme();renderBoard();renderLeaders()}catch(e){}}
+    PUBREADY=true;document.title=(S.title||'Tournament')+' \u00b7 Bracket';applyTheme();renderBoard();renderLeaders();renderSquads();if(TV!=null&&!$('sv').hidden)openTeam(TV,true)}catch(e){}}
   else if(note&&!pubLast)$('stage').innerHTML=`<div class="fb" style="max-width:520px"><div class="vs" style="font-size:15px">${esc(note)}</div></div>`;
   pubTimer=setTimeout(publicPoll,Date.now()<pubRawUntil?30000:4000)}
 document.addEventListener('visibilitychange',()=>{if(PUBLIC&&!document.hidden)publicPoll()});
@@ -1360,11 +1359,11 @@ function openTeam(t,keep){t=+t;if(!ok(t))return;const d=teamData(t),l=L(),ros=ro
     <h3>Players</h3><div style="overflow-x:auto;margin-bottom:14px">${pl.length?leaderTable(pl,'r'):'<p class="hint" style="margin:0">No player stats for this team yet.</p>'}</div>
     <h3>Matches</h3><div class="tvr">${res||'<p class="hint" style="margin:0">No matches yet.</p>'}</div></div>`;
   if(keep){$('svc').innerHTML=html;return}openModal(html);TV=t}
-function renderSquads(){if(!$('p-squads').classList.contains('on'))return;
+function renderSquads(){if(!$('p-squads').classList.contains('on'))return;if(PUBLIC&&!PUBREADY){$('squadList').innerHTML='<p class="hint" style="margin:0">Loading\u2026</p>';return}
   $('squadList').innerHTML=Array.from({length:S.count},(_,t)=>{const d=teamData(t),r=rosterOf(t);
     return `<button class="tcard" data-team="${t}"><div class="tch">${logoImg(t)}<div><b>${esc(nameOf(t))}</b><small>${d.mw}\u2013${d.ml} matches \u00b7 ${d.pw}\u2013${d.pl} maps</small></div></div>${r.length?`<div class="rost">${r.map(p=>`<span>${esc(p.name||p.riot)}</span>`).join('')}</div>`:''}</button>`}).join('')}
 document.addEventListener('click',e=>{const tl=e.target.closest('[data-team]');if(!tl||document.body.classList.contains('obslive')||e.target.closest('#stage.ov'))return;e.preventDefault();e.stopPropagation();openTeam(tl.dataset.team)},true);
-function renderLeaders(){if(!$('p-leaders').classList.contains('on'))return;computeAll();
+function renderLeaders(){if(!$('p-leaders').classList.contains('on'))return;if(PUBLIC&&!PUBREADY){$('lbSort').innerHTML='';$('lbBody').innerHTML='<p class="hint" style="margin:0">Loading\u2026</p>';return}computeAll();
   $('lbSort').innerHTML='<span class="hint" style="margin:0">Sort by</span>'+LBCOLS.map(([k,lab])=>`<button class="btn${k===lbBy?' on':''}" data-lb-by="${k}">${lab==='R'?'Rating':lab==='PS'?'Perf. score':lab==='K'?'Kills':lab==='D'?'Fewest deaths':lab==='A'?'Assists':lab==='FB'?'First bloods':'+/\u2013'}</button>`).join('');
   $('lbBody').innerHTML=`<div style="overflow-x:auto">${leaderTable(leaderRows(lbBy,0,1),lbBy)}</div>`}
 function boardSceneHTML(){const b=S.board,lab={r:'Rating',k:'Kills',fb:'First bloods',ps:'Performance score',pm:'+/\u2013'}[b.by]||'Rating';

@@ -334,9 +334,9 @@ body.viewer .aonly,body:not(.viewer) .vonly{display:none}
 .tvs div{background:var(--box);border:1px solid var(--line);border-radius:var(--rb);padding:8px 10px;text-align:center}.tvs b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.tvs small{color:var(--mute);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .tvr{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
 .tvm{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--box);border:1px solid var(--line);border-radius:var(--rb);padding:7px 10px;font-size:14px}
-.tvm em{font-style:normal;font-weight:800;text-align:center;border-radius:4px;padding:2px 0;font-size:12px}.tvm em.w{background:var(--win);color:var(--ink)}.tvm em.l{background:var(--line);color:var(--mute)}.tvm em.u{color:var(--mute)}
+.tvm em{font-style:normal;font-weight:800;text-align:center;border-radius:4px;padding:2px 0;font-size:12px}.tvm em.w{background:rgba(34,197,94,.16);border:1px solid rgba(34,197,94,.55);color:#4ade80}.tvm em.l{background:rgba(239,68,68,.16);border:1px solid rgba(239,68,68,.55);color:#f87171}.tvm em.u{color:var(--mute)}
 .tvm small{color:var(--mute);display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
-.tvm b.sc2{font-variant-numeric:tabular-nums}
+.tvm b.sc2{font-variant-numeric:tabular-nums}.tvm b.sc2.w{color:#4ade80}.tvm b.sc2.l{color:#f87171}
 .tvx h3{font-family:var(--bf);font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--hd);margin:4px 0 8px;text-transform:uppercase}
 .trr{grid-column:3/5}.tagin{text-transform:uppercase;text-align:center;font-weight:700;letter-spacing:.04em}.rost{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:2px}.rost span{font-size:12px;font-weight:600;color:var(--mute);background:var(--box);border:1px solid var(--line);border-radius:4px;padding:2px 7px}
 .watch{margin-top:18px;background:var(--panel);border:var(--bw) solid var(--ac);border-radius:var(--rp);padding:14px 16px 16px;max-width:1100px}.wh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}.wh h3{font-family:var(--bf);font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--hd)}.wh a{color:var(--mute);font-size:13px;font-weight:600}.wv{position:relative;aspect-ratio:16/9;border-radius:calc(var(--rb) + 2px);overflow:hidden;background:#000}.wv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -577,7 +577,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796796688;/*APP_V*/
+const APP_V=1796797433;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 const OVMODE=/[?&]games\b/.test(location.search)?'games':/[?&]nowbox\b/.test(location.search)?'nowbox':/[?&]now\b/.test(location.search)?'now':/[?&]board\b/.test(location.search)?'board':'bracket';
@@ -1338,7 +1338,7 @@ function teamData(t){computeAll();const out={mw:0,ml:0,pw:0,pl:0,rd:0,list:[]};
   return out}
 function openTeam(t,keep){t=+t;if(!ok(t))return;const d=teamData(t),l=L(),ros=rosterOf(t),pl=leaders().filter(o=>o.team===t).sort((a,b)=>b.r-a.r);
   const res=d.list.map(x=>{const done=x.w!=null,win=x.w===t;
-    return `<div class="tvm"${x.hs?` data-sview="${x.md.i}" data-mid="${x.id}" style="cursor:pointer"`:''}><em class="${done?(win?'w':'l'):'u'}">${done?(win?'W':'L'):'\u2013'}</em><span>vs ${logoImg(x.opp)} <b>${esc(nameOf(x.opp))}</b><small>${esc(x.md.st.name)}${x.bo>1?' \u00b7 Bo'+x.bo:''}${x.maps.length?' \u00b7 '+esc(x.maps.join(', ')):''}${!done&&x.tm?' \u00b7 '+esc(fmtTime(x.tm)):''}${x.hs?' \u00b7 tap for stats':''}</small></span><b class="sc2">${x.my!==''?esc(x.my)+' \u2013 '+esc(x.their):done?'':'upcoming'}</b></div>`}).join('');
+    return `<div class="tvm"${x.hs?` data-sview="${x.md.i}" data-mid="${x.id}" style="cursor:pointer"`:''}><em class="${done?(win?'w':'l'):'u'}">${done?(win?'W':'L'):'\u2013'}</em><span>vs ${logoImg(x.opp)} <b>${esc(nameOf(x.opp))}</b><small>${esc(x.md.st.name)}${x.bo>1?' \u00b7 Bo'+x.bo:''}${x.maps.length?' \u00b7 '+esc(x.maps.join(', ')):''}${!done&&x.tm?' \u00b7 '+esc(fmtTime(x.tm)):''}${x.hs?' \u00b7 tap for stats':''}</small></span><b class="sc2${done?(win?' w':' l'):''}">${x.my!==''?esc(x.my)+' \u2013 '+esc(x.their):done?'':'upcoming'}</b></div>`}).join('');
   const html=`<div class="tvx"><div class="tvh">${logoImg(t)}<div><h2>${esc(nameOf(t))}</h2></div></div>
     ${ros.length?`<div class="rost" style="margin:0 0 12px">${ros.map(p=>`<span>${esc(p.name||p.riot)}</span>`).join('')}</div>`:''}
     <div class="tvs"><div><b>${d.mw}\u2013${d.ml}</b><small>Matches</small></div><div><b>${d.pw}\u2013${d.pl}</b><small>Maps</small></div><div><b>${d.rd>0?'+':''}${d.rd}</b><small>Round diff</small></div>${pl.length?`<div><b>${(pl.reduce((a,o)=>a+o.r*o.maps,0)/pl.reduce((a,o)=>a+o.maps,0)).toFixed(2)}</b><small>Avg rating</small></div>`:''}</div>

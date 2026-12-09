@@ -580,6 +580,10 @@ nav a{padding-left:10px;padding-right:10px}
   <div class="card"><h3>Website header and footer</h3><p class="hint" style="margin-top:0">Shown on the viewer website's header and footer. The Watch button uses the stream above.</p>
     <div class="grid" style="margin-top:8px"><label class="f">Discord invite link<input type="text" id="siteDc" placeholder="https://discord.gg/..." autocomplete="off" spellcheck="false"></label>
     <label class="f">Hosted by<input type="text" id="siteHost" placeholder="Your name" autocomplete="off"></label></div></div>
+  <div class="card"><h3>Instant updates (Cloudflare)</h3><p class="hint" style="margin-top:0">Sends every change straight to your website so visitors see it in about a second. GitHub keeps updating the site too, as a backup. The publish key is saved only in this app on this computer.</p>
+    <div class="grid" style="margin-top:8px"><label class="f">Website address<input type="text" id="relayUrl" placeholder="https://infernocup.stream" autocomplete="off" spellcheck="false"></label>
+    <label class="f">Publish key<input type="password" id="relayKey" placeholder="Paste the publish key" autocomplete="off" spellcheck="false"></label></div>
+    <div class="row" style="margin-top:10px;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="relayTest" type="button">Send now</button><span class="hint" id="relayStat" style="margin:0"></span></div></div>
   <div class="card"><h3>After the event ends</h3><p class="hint" style="margin-top:0">When every stage is finished, the website keeps showing the bracket for this many days. After that, its main page only shows your message. Teams, Leaderboard and Past events still work.</p>
     <div class="grid" style="margin-top:8px"><label class="f">Days to keep the bracket up<input type="number" id="endDays" min="0" max="60" step="1"></label></div>
     <label class="f" style="margin-top:8px">Message<textarea id="endMsg" rows="3" maxlength="600"></textarea></label>
@@ -608,7 +612,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796848692;/*APP_V*/
+const APP_V=1796849487;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 if(!OBS)document.body.classList.add('site');
@@ -658,7 +662,7 @@ function normalize(d){
   s.stream=typeof d.stream==='string'?d.stream.slice(0,200):'';
   s.doneAt=Number.isFinite(+d.doneAt)&&+d.doneAt>0?+d.doneAt:0;s.endDays=Number.isFinite(+d.endDays)?Math.max(0,Math.min(60,Math.round(+d.endDays))):5;s.endMsg=typeof d.endMsg==='string'?d.endMsg.slice(0,600):'Thanks for watching! This event is over. Follow us on Twitch and join the Discord to hear about the next one.';
   {const o=d.soon&&typeof d.soon==='object'?d.soon:{};s.soon={on:!!o.on,msg:typeof o.msg==='string'?o.msg.slice(0,600):'The next Inferno Cup is coming soon. Have the password? Enter it below.'}}
-  {const o=d.site&&typeof d.site==='object'?d.site:{};const st=(v,dv)=>typeof v==='string'?v.trim().slice(0,200):dv;s.site={discord:st(o.discord,'https://discord.gg/CraTPZDzb'),host:st(o.host,'WeaselPog')}}
+  {const o=d.site&&typeof d.site==='object'?d.site:{};const st=(v,dv)=>typeof v==='string'?v.trim().slice(0,200):dv;s.site={discord:st(o.discord,'https://discord.gg/CraTPZDzb'),host:st(o.host,'WeaselPog'),live:st(o.live,'https://infernocup.stream')}}
   {const o=d.offline&&typeof d.offline==='object'?d.offline:{};s.offline={msg:typeof o.msg==='string'?o.msg.slice(0,300):'',img:typeof o.img==='string'&&/^data:image\//.test(o.img)?o.img:'',next:o.next!==false}}
   s.roster=Array.isArray(d.roster)?d.roster.slice(0,400).filter(r=>r&&typeof r==='object').map(r=>({team:String(r.team||'').slice(0,40),riot:String(r.riot||'').slice(0,40),name:String(r.name||'').slice(0,40)})).filter(r=>r.riot||r.name):[];
   for(const k of ['now','board'])if(d[k]&&typeof d[k]==='object')Object.assign(s[k],d[k]);
@@ -677,7 +681,7 @@ function normalize(d){
 let S;try{S=normalize(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){S=normalize(null)}
 function markDone(){const ms=(typeof MODELS!=='undefined'?MODELS:[]).filter(m=>m.type!=='msg');const d=ms.length>0&&ms.every(m=>m.complete);if(d&&!S.doneAt){S.doneAt=Date.now();endStat()}else if(!d&&S.doneAt){S.doneAt=0;endStat()}}
 function endedNow(){return !!S.doneAt&&Date.now()>S.doneAt+(S.endDays??5)*864e5}
-const save=c=>{if(VIEWER)return;if(!OBS)markDone();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!OBS)track(c===true);if(!OBS){push();scheduleGH()}};
+const save=c=>{if(VIEWER)return;if(!OBS)markDone();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!OBS)track(c===true);if(!OBS){push();scheduleGH();relayPush()}};
 const autoTag=n=>{const w=String(n||'').trim().split(/[\s_-]+/).filter(Boolean);return (w.length>1?w.map(x=>x[0]).join('').slice(0,4):(w[0]||'').slice(0,3)).toUpperCase()};
 const tagOf=i=>!ok(i)?'TBD':((S.teams[i]&&S.teams[i].tag)||'').trim().toUpperCase()||autoTag(nameOf(i));
 const nameOf=i=>i<0?S.labels.seed+' '+(-i):((S.teams[i]&&S.teams[i].name)||'').trim()||'Team '+(i+1);
@@ -1250,9 +1254,24 @@ async function lkSeal(st){const pw=lockPass(),env={locked:1,title:st.title||'',m
   if(!pw)return JSON.stringify(env);const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await lkKey(pw,salt,LK_IT);
   const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(st)));return JSON.stringify(Object.assign(env,{it:LK_IT,salt:b64e(salt),iv:b64e(iv),ct:b64e(ct)}))}
 async function lkOpen(env,pw){if(!env.ct||!pw)return null;try{const k=await lkKey(pw,b64d(env.salt),env.it||LK_IT);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(env.iv)},k,b64d(env.ct));return JSON.parse(new TextDecoder().decode(pt))}catch(_){return null}}
+function pubSig(st){return JSON.stringify(st)+(st.soon&&st.soon.on?'|L|'+lockPass():'')}
+async function pubBody(st){const at=Date.now();if(st.soon&&st.soon.on){const e=JSON.parse(await lkSeal(st));e._at=at;return JSON.stringify(e)}return JSON.stringify(Object.assign({},st,{_at:at}))}
+/* live relay (Cloudflare) */
+const RK='bracket-relay';let relay={key:''};try{Object.assign(relay,JSON.parse(localStorage.getItem(RK)||'{}'))}catch(e){}
+let relayT=null,relayBusy=false,relayAgain=false,relayLast='',relayMsgTxt='';
+function relayUrl(){return (S.site&&S.site.live||'').replace(/\/+$/,'')}
+function relayMsg(t){relayMsgTxt=t;const e=$('relayStat');if(e)e.textContent=t}
+function relayPush(now){if(VIEWER||OBS||!relay.key||!relayUrl())return;clearTimeout(relayT);relayT=setTimeout(relaySend,now?0:300)}
+async function relaySend(){if(relayBusy){relayAgain=true;return}relayBusy=true;
+  try{const st=ARCHVIEW?LIVE_S:S,sig=pubSig(st);if(sig!==relayLast){const body=await pubBody(st);
+      const r=await fetch(relayUrl()+'/live/publish',{method:'POST',headers:{'Authorization':'Bearer '+relay.key,'Content-Type':'application/json'},body});
+      if(r.ok){relayLast=sig;relayMsg('Live: website updated instantly at '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'})+'.')}
+      else relayMsg(r.status===401?'The publish key doesn\u2019t match the one in Cloudflare.':r.status===503?'Cloudflare doesn\u2019t have the PUBLISH_KEY secret yet.':'The live relay said no ('+r.status+'). GitHub still updates the site.')}}
+  catch(e){relayMsg('Couldn\u2019t reach the live relay. GitHub still updates the site.')}
+  relayBusy=false;if(relayAgain){relayAgain=false;relaySend()}}
 async function ghPublish(force){if(!ghReady())return;if(ghBusy){ghAgain=true;return}ghBusy=true;
-  try{const st=ARCHVIEW?LIVE_S:S,plain=JSON.stringify(st),sig=plain+(st.soon&&st.soon.on?'|L|'+lockPass():'');if(sig===ghLast&&!force&&!archDirty){ghBusy=false;return}
-    const body=st.soon&&st.soon.on?await lkSeal(st):plain;
+  try{const st=ARCHVIEW?LIVE_S:S,sig=pubSig(st);if(sig===ghLast&&!force&&!archDirty){ghBusy=false;return}
+    const body=await pubBody(st);
     ghMsg('Publishing to GitHub\u2026');await ghEnsureBranch();await ghEnsureSite();
     let r=await ghPut(body);if(r.status===409||r.status===422){ghSha=null;r=await ghPut(body)}
     if(!r.ok)throw r;ghSha=(await r.json()).content.sha;ghLast=sig;gh.pubTimes=(gh.pubTimes||[]).concat(Date.now()).slice(-GH_BUDGET*2);saveGh();if(archDirty||force)await ghPublishArchive();
@@ -1295,17 +1314,28 @@ async function publicPoll(){clearTimeout(pubTimer);if(document.hidden){pubTimer=
       else if(r.status!==304){if(r.status===403||r.status===429){const rs=+r.headers.get('X-RateLimit-Reset');pubRawUntil=rs?rs*1000:Date.now()+600000}const f=await fetch(`https://raw.githubusercontent.com/${src.o}/${src.r}/${GBR}/data.json?t=${Date.now()}`,{cache:'no-store'});if(f.ok)txt=await f.text()}}
     else{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(r.ok)txt=await r.text();else note='No bracket data found next to this page.'}}
   catch(e){if(!pubLast)note='Could not load the bracket. Check your connection.'}
+  await pubApply(txt,note);
+  document.documentElement.classList.remove('boot');pubTimer=setTimeout(publicPoll,liveOn?60000:Date.now()<pubRawUntil?30000:4000)}
+let pubAt=0,liveOn=false,liveWs=null,liveRetry=2000,livePing=null;
+async function pubApply(txt,note){
+  if(txt){let at=0;try{at=+JSON.parse(txt)._at||0}catch(_){}if(at&&pubAt&&at<pubAt)return;if(at)pubAt=at}
   if(txt&&txt!==pubLast&&ARCHVIEW){pubLast=txt;try{LIVE_S=normalize(JSON.parse(txt))}catch(e){}}
-  else if(txt&&txt!==pubLast){try{let d=JSON.parse(txt);if(d&&d.locked){pubEnv=d;let pw='';try{pw=localStorage.getItem('pub-pass')||''}catch(_){}const o=await lkOpen(d,pw);if(!o){pubLast=txt;showLock(d);document.documentElement.classList.remove('boot');pubTimer=setTimeout(publicPoll,4000);return}d=o}else pubEnv=null;hideLock();const keep=pubLast?S.obsStage:null;S=normalize(d);if(keep!=null)S.obsStage=keep;pubLast=txt;try{localStorage.setItem('pub-cache',JSON.stringify(d))}catch(_){}
+  else if(txt&&txt!==pubLast){try{let d=JSON.parse(txt);if(d&&d.locked){pubEnv=d;let pw='';try{pw=localStorage.getItem('pub-pass')||''}catch(_){}const o=await lkOpen(d,pw);if(!o){pubLast=txt;showLock(d);return}d=o}else pubEnv=null;hideLock();const keep=pubLast?S.obsStage:null;S=normalize(d);if(keep!=null)S.obsStage=keep;pubLast=txt;try{localStorage.setItem('pub-cache',JSON.stringify(d))}catch(_){}
     PUBREADY=true;renderPub();document.title=(S.title||'Tournament')+' \u00b7 Bracket';applyTheme();renderBoard();renderLeaders();renderSquads();if(TV!=null&&!$('sv').hidden)openTeam(TV,true)}catch(e){}}
-  else if(note&&!pubLast)$('stage').innerHTML=`<div class="fb" style="max-width:520px"><div class="vs" style="font-size:15px">${esc(note)}</div></div>`;
-  document.documentElement.classList.remove('boot');pubTimer=setTimeout(publicPoll,Date.now()<pubRawUntil?30000:4000)}
+  else if(note&&!pubLast)$('stage').innerHTML=`<div class="fb" style="max-width:520px"><div class="vs" style="font-size:15px">${esc(note)}</div></div>`}
+function liveBase(){const h=location.hostname;if(/(^|\.)github\.io$/.test(h))return (S.site&&S.site.live)||'https://infernocup.stream';if(!h||location.protocol==='file:')return '';return location.origin}
+async function liveFetch(){const b=liveBase();if(!b)return;try{const r=await fetch(b+'/live/state',{cache:'no-store'});if(r.ok){const t=await r.text();if(t&&t!=='{}')await pubApply(t,'');document.documentElement.classList.remove('boot')}}catch(_){}}
+function liveConnect(){const b=liveBase();if(!b||typeof WebSocket==='undefined')return;
+  let ws;try{ws=new WebSocket(b.replace(/^http/,'ws')+'/live/ws')}catch(_){return}liveWs=ws;
+  ws.onopen=()=>{liveOn=true;liveRetry=2000;clearInterval(livePing);livePing=setInterval(()=>{try{ws.send('ping')}catch(_){}},30000)};
+  ws.onmessage=async ev=>{if(ev.data==='pong')return;let m;try{m=JSON.parse(ev.data)}catch(_){return}if(m&&typeof m.data==='string')await pubApply(m.data,'');else if(m&&m.v)await liveFetch();document.documentElement.classList.remove('boot')};
+  ws.onclose=()=>{if(liveWs!==ws)return;liveOn=false;clearInterval(livePing);setTimeout(liveConnect,liveRetry);liveRetry=Math.min(liveRetry*2,30000)}}
 document.addEventListener('visibilitychange',()=>{if(PUBLIC&&!document.hidden)publicPoll()});setInterval(()=>{if(PUBLIC)renderPub()},60000);
 
 async function initCloud(){if(PUBLIC){VIEWER=true;document.body.classList.add('viewer','public');const ea=document.querySelector('nav a[data-p=events]');if(ea)ea.textContent='Past events';route();
     $('stage').innerHTML='<div class="skel big"><i></i><i></i><i></i></div>';pubChrome();
     try{const c=localStorage.getItem('pub-cache');const cj=c&&JSON.parse(c);if(cj&&!cj.locked){S=normalize(cj);pubLast=c;PUBREADY=true;document.title=(S.title||'Tournament')+' \u00b7 Bracket';applyTheme();renderBoard();renderLeaders();renderSquads();renderPub()}}catch(_){}
-    publicPoll();return}
+    liveFetch();liveConnect();publicPoll();return}
   if(OBS||location.protocol==='file:'||!window.claude||typeof window.claude.use!=='function')return;
   let u=null;try{u=await claude.use('user')}catch(e){}
   let own=true;try{if(u)own=!!(await u.isOwner())}catch(e){}
@@ -1531,7 +1561,7 @@ function renderTeams(){
       <label class="lgb" title="Upload logo">${t.logo?`<img alt="" src="${esc(t.logo)}">`:'+ Logo'}<input type="file" accept="image/*" data-logo="${i}" hidden></label>
       <input class="inp" type="text" data-name="${i}" value="${esc(t.name)}" placeholder="Team ${i+1}" aria-label="Team ${i+1} name" maxlength="40"><input class="inp tagin" type="text" data-tag="${i}" value="${esc(t.tag||'')}" placeholder="${esc(autoTag(t.name||'Team '+(i+1)))}" maxlength="5" aria-label="Team ${i+1} tag" title="Short tag shown on the games panel, like TRK">
       <div class="tbtn"><button data-up="${i}" aria-label="Move up" ${i?'':'disabled'}>↑</button><button data-dn="${i}" aria-label="Move down" ${i<S.count-1?'':'disabled'}>↓</button>${t.logo?`<button data-rm="${i}">Remove logo</button>`:''}</div>${(()=>{const r=rosterOf(i);return r.length?`<div class="rost trr">${r.map(p=>`<span title="${esc(p.riot)}">${esc(p.name||p.riot)}</span>`).join('')}</div>`:''})()}</div>`}).join('')}
-function syncControls(){if($('soonBtn')){$('soonMsg').value=S.soon.msg;$('soonPass').value=lockPass();soonStat()}if($('endMsg')){$('endMsg').value=S.endMsg;$('endDays').value=String(S.endDays);endStat()}if($('siteDc')){$('siteDc').value=S.site.discord;$('siteHost').value=S.site.host}if($('offMsg')){const o=S.offline||{};$('offMsg').value=o.msg||'';$('offNext').checked=o.next!==false}if($('streamUrl')){$('streamUrl').value=S.stream||'';streamMsg()}
+function syncControls(){if($('relayUrl')){$('relayUrl').value=S.site.live||'';$('relayKey').value=relay.key||'';$('relayStat').textContent=relayMsgTxt||(relay.key?'Ready.':'Paste the publish key to turn on instant updates.')}if($('soonBtn')){$('soonMsg').value=S.soon.msg;$('soonPass').value=lockPass();soonStat()}if($('endMsg')){$('endMsg').value=S.endMsg;$('endDays').value=String(S.endDays);endStat()}if($('siteDc')){$('siteDc').value=S.site.discord;$('siteHost').value=S.site.host}if($('offMsg')){const o=S.offline||{};$('offMsg').value=o.msg||'';$('offNext').checked=o.next!==false}if($('streamUrl')){$('streamUrl').value=S.stream||'';streamMsg()}
   $('title').value=S.title;$('subtitle').value=S.subtitle;$('count').value=S.count;$('showSc').checked=S.showScores;
   computeAll();renderRoad();
   document.querySelectorAll('[data-th]').forEach(el=>{const v=S.theme[el.dataset.th];if(el.type==='checkbox')el.checked=!!v;else el.value=v;
@@ -1706,9 +1736,12 @@ function soonStat(){const e=$('soonStat'),b=$('soonBtn');if(!e)return;const pw=l
   const pv=$('soonPrev');if(pv)pv.querySelector('.lockbox').innerHTML=lockInner(S.title,S.soon.msg,pubLinks(),true)}
 $('soonBtn').addEventListener('click',()=>{if(!S.soon.on&&!lockPass())return;S.soon.on=!S.soon.on;soonStat();schedule()});
 $('soonMsg').addEventListener('input',e=>{S.soon.msg=e.target.value.slice(0,600);soonStat();schedule()});
-$('soonPass').addEventListener('input',e=>{try{localStorage.setItem('bracket-lockpass',e.target.value.slice(0,100))}catch(_){}soonStat();clearTimeout(window.__lpT);window.__lpT=setTimeout(()=>{ghLast='';scheduleGH()},1200)});
+$('soonPass').addEventListener('input',e=>{try{localStorage.setItem('bracket-lockpass',e.target.value.slice(0,100))}catch(_){}soonStat();clearTimeout(window.__lpT);window.__lpT=setTimeout(()=>{ghLast='';relayLast='';scheduleGH();relayPush()},1200)});
 $('endMsg').addEventListener('input',e=>{S.endMsg=e.target.value.slice(0,600);schedule()});
 $('endDays').addEventListener('input',e=>{const v=Math.round(+e.target.value);if(!Number.isFinite(v))return;S.endDays=Math.max(0,Math.min(60,v));endStat();schedule()});
+$('relayUrl').addEventListener('input',e=>{S.site.live=e.target.value.trim().slice(0,200);relayLast='';schedule()});
+$('relayKey').addEventListener('input',e=>{relay.key=e.target.value.trim().slice(0,200);try{localStorage.setItem(RK,JSON.stringify(relay))}catch(_){}relayLast='';relayMsg(relay.key?'Key saved. Sending\u2026':'Paste the publish key to turn on instant updates.');relayPush(true)});
+$('relayTest').addEventListener('click',()=>{relayLast='';if(!relay.key){relayMsg('Paste the publish key first.');return}relayMsg('Sending\u2026');relayPush(true)});
 $('siteDc').addEventListener('input',e=>{S.site.discord=e.target.value.trim().slice(0,200);schedule()});
 $('siteHost').addEventListener('input',e=>{S.site.host=e.target.value.trim().slice(0,60);schedule()});
 $('streamUrl').addEventListener('input',e=>{S.stream=e.target.value.trim().slice(0,200);streamMsg();schedule()});
@@ -1794,7 +1827,7 @@ function applyMode(){const live=liveMode();document.body.classList.toggle('ovnow
   $('stage').classList.toggle('ov',live);if(!live)$('stage').style.transform='';applyBg();fit();route()}
 try{document.fonts.ready.then(()=>{if(MODELS.length)renderBoard();else{fit();renderPreview()}})}catch(e){}
 syncControls();applyTheme();applyMode();renderBoard();renderRoad();save();
-initGH();if(!OBS&&!PUBLIC)pubChrome();initCloud();if(!PUBLIC)document.documentElement.classList.remove('boot');
+initGH();if(!OBS&&!PUBLIC){pubChrome();setTimeout(()=>relayPush(true),1500)}initCloud();if(!PUBLIC)document.documentElement.classList.remove('boot');
 /* long team names scroll to show the whole name, then jump back to the start */
 const MQSEL='.tsr>span>em,.n>span:not(.tbd),.sr>span>span,.npt b,.npbt b';let mqRaf=0;
 function applyMarquee(){mqRaf=0;document.querySelectorAll(MQSEL).forEach(el=>{let mq=el.firstElementChild&&el.firstElementChild.classList.contains('mq')?el.firstElementChild:null;

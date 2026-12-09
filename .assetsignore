@@ -6,3 +6,6 @@ wrangler.jsonc
 *.md
 node_modules
 .wrangler
+worker
+worker/**
+.dev.vars

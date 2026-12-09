@@ -603,7 +603,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796815857;/*APP_V*/
+const APP_V=1796817739;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 if(!OBS)document.body.classList.add('site');
@@ -1268,14 +1268,16 @@ async function publicPoll(){clearTimeout(pubTimer);if(document.hidden){pubTimer=
     else{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(r.ok)txt=await r.text();else note='No bracket data found next to this page.'}}
   catch(e){if(!pubLast)note='Could not load the bracket. Check your connection.'}
   if(txt&&txt!==pubLast&&ARCHVIEW){pubLast=txt;try{LIVE_S=normalize(JSON.parse(txt))}catch(e){}}
-  else if(txt&&txt!==pubLast){try{const d=JSON.parse(txt),keep=pubLast?S.obsStage:null;S=normalize(d);if(keep!=null)S.obsStage=keep;pubLast=txt;
+  else if(txt&&txt!==pubLast){try{const d=JSON.parse(txt),keep=pubLast?S.obsStage:null;S=normalize(d);if(keep!=null)S.obsStage=keep;pubLast=txt;try{localStorage.setItem('pub-cache',txt)}catch(_){}
     PUBREADY=true;renderPub();document.title=(S.title||'Tournament')+' \u00b7 Bracket';applyTheme();renderBoard();renderLeaders();renderSquads();if(TV!=null&&!$('sv').hidden)openTeam(TV,true)}catch(e){}}
   else if(note&&!pubLast)$('stage').innerHTML=`<div class="fb" style="max-width:520px"><div class="vs" style="font-size:15px">${esc(note)}</div></div>`;
-  pubTimer=setTimeout(publicPoll,Date.now()<pubRawUntil?30000:4000)}
+  document.documentElement.classList.remove('boot');pubTimer=setTimeout(publicPoll,Date.now()<pubRawUntil?30000:4000)}
 document.addEventListener('visibilitychange',()=>{if(PUBLIC&&!document.hidden)publicPoll()});setInterval(()=>{if(PUBLIC)renderPub()},60000);
 
 async function initCloud(){if(PUBLIC){VIEWER=true;document.body.classList.add('viewer','public');const ea=document.querySelector('nav a[data-p=events]');if(ea)ea.textContent='Past events';route();
-    $('stage').innerHTML='<div class="skel big"><i></i><i></i><i></i></div>';pubChrome();publicPoll();return}
+    $('stage').innerHTML='<div class="skel big"><i></i><i></i><i></i></div>';pubChrome();
+    try{const c=localStorage.getItem('pub-cache');if(c){S=normalize(JSON.parse(c));pubLast=c;PUBREADY=true;document.title=(S.title||'Tournament')+' \u00b7 Bracket';applyTheme();renderBoard();renderLeaders();renderSquads();renderPub()}}catch(_){}
+    publicPoll();return}
   if(OBS||location.protocol==='file:'||!window.claude||typeof window.claude.use!=='function')return;
   let u=null;try{u=await claude.use('user')}catch(e){}
   let own=true;try{if(u)own=!!(await u.isOwner())}catch(e){}
@@ -1756,7 +1758,7 @@ function applyMode(){const live=liveMode();document.body.classList.toggle('ovnow
   $('stage').classList.toggle('ov',live);if(!live)$('stage').style.transform='';applyBg();fit();route()}
 try{document.fonts.ready.then(()=>{if(MODELS.length)renderBoard();else{fit();renderPreview()}})}catch(e){}
 syncControls();applyTheme();applyMode();renderBoard();renderRoad();save();
-initGH();if(!OBS&&!PUBLIC)pubChrome();initCloud();document.documentElement.classList.remove('boot');
+initGH();if(!OBS&&!PUBLIC)pubChrome();initCloud();if(!PUBLIC||PUBREADY)document.documentElement.classList.remove('boot');
 /* long team names scroll to show the whole name, then jump back to the start */
 const MQSEL='.tsr>span>em,.n>span:not(.tbd),.sr>span>span,.npt b,.npbt b';let mqRaf=0;
 function applyMarquee(){mqRaf=0;document.querySelectorAll(MQSEL).forEach(el=>{let mq=el.firstElementChild&&el.firstElementChild.classList.contains('mq')?el.firstElementChild:null;

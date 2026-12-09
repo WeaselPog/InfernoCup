@@ -480,16 +480,17 @@ nav a{padding-left:10px;padding-right:10px}
 </style>
 <section id="p-draft" class="page chrome"><div class="pg">
   <div id="drView"></div>
-  <h2 class="aonly">Draft</h2><p class="hint">Players come from your Google Sheet (Teams page). Set each player's peak rank for the last 3 acts and their tracker score (the sheet can fill these in), mark the captains and their one pick, then press Auto-fill. Teams are balanced by RP and no team goes over the cap. Apply sends the teams and seeding to the bracket.</p>
-  <div class="card"><div class="grid"><label class="f">RP cap per team<input type="number" id="drCap" min="1" max="60" step="1"></label><label class="f">Players per team<input type="number" id="drSize" min="2" max="10" step="1"></label><label class="f">Total prize pool (shown on the draft board)<input type="text" id="drPrize" maxlength="20" placeholder="$110"></label></div>
+  <h2 class="aonly">Draft</h2><p class="hint aonly">The glowing team is up. Click a player to put them on that team: first every team gets its captain, then each captain gets one pick. Click a different team to pick for them instead. Click a name inside a team box to take it back. Everything shows on the overlay as you click.</p>
+  <div class="card aonly drbar"><div id="drTurn" class="drturn"></div><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="drAuto" type="button">Auto-fill the rest</button><button class="btn" id="drRev" type="button">Reveal next player</button><button class="btn" id="drRevAll" type="button">Reveal all</button><button class="btn" id="drRevNone" type="button">Hide all</button><button class="btn" id="drClear" type="button">Clear auto-fill</button><span class="hint" id="drMsg" style="margin:0"></span><span class="hint" id="drRevMsg" style="margin:0"></span></div></div>
+  <div id="drPrev" class="aonly drboardw"></div>
+  <div id="drResult" class="aonly"></div>
+  <details class="card aonly drset"><summary><b>Settings and player ranks</b> <span class="hint" id="drCount"></span></summary>
+    <div class="grid" style="margin-top:10px"><label class="f">RP cap per team<input type="number" id="drCap" min="1" max="60" step="1"></label><label class="f">Players per team<input type="number" id="drSize" min="2" max="10" step="1"></label><label class="f">Total prize pool (shown on the draft board)<input type="text" id="drPrize" maxlength="20" placeholder="$110"></label></div>
     <label class="chk" style="margin-top:8px"><input type="checkbox" id="drPub"> Show the draft board on the website</label>
-    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><input class="inp" id="drAddName" placeholder="Add a player (Riot ID or name)" style="max-width:280px"><button class="btn" id="drAdd" type="button">Add player</button></div></div>
-  <div class="card"><h3>Players <span class="hint" id="drCount"></span></h3><div class="drtw"><table class="drt" id="drTable"></table></div></div>
-  <div class="card"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="drAuto" type="button">Auto-fill teams</button><button class="btn" id="drClear" type="button">Clear result</button><span class="hint" id="drMsg" style="margin:0"></span></div>
-    <div id="drResult"></div></div>
-  <div class="card" id="drRevealCard"><h3>Stream reveal</h3><p class="hint" style="margin-top:0">The Draft overlay shows captains and their picks, then reveals the auto-filled players one at a time when you press Reveal next.</p>
-    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn pri" id="drRev" type="button">Reveal next player</button><button class="btn" id="drRevAll" type="button">Reveal all</button><button class="btn" id="drRevNone" type="button">Hide all</button><span class="hint" id="drRevMsg" style="margin:0"></span></div>
-    <div class="nppv" id="drPrev" style="margin-top:12px"></div><div class="obsurl" data-ov="draft"></div></div>
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><input class="inp" id="drAddName" placeholder="Add a player (Riot ID or name)" style="max-width:280px"><button class="btn" id="drAdd" type="button">Add player</button></div>
+    <p class="hint">Ranks and tracker scores come from your Google Sheet. Change one here only to fix a mistake.</p>
+    <div class="drtw"><table class="drt" id="drTable"></table></div>
+    <div class="obsurl" data-ov="draft"></div></details>
 </div></section>
 <section id="p-schedule" class="page chrome"><div class="pg">
   <h2>Schedule</h2><p class="hint">Give any match a date and time and pick its format (Bo1, Bo3 or Bo5; "stage" uses the stage setting). The time shows on that match in the bracket and in OBS. Use "Set whole round" to time every match in a round at once. Turn times off under Style → Show or hide.</p>
@@ -629,7 +630,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796857664;/*APP_V*/
+const APP_V=1796858439;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games|draft)\b/.test(location.search);
 if(!OBS)document.body.classList.add('site');
@@ -682,7 +683,7 @@ function normalize(d){
     for(const k in pp){const v=pp[k]||{};if(Object.keys(P).length>300)break;P[String(k).slice(0,60)]={r:Array.isArray(v.r)?v.r.slice(0,3).map(x=>Number.isInteger(x)&&x>=1&&x<=25?x:0):[0,0,0],ts:typeof v.ts==='string'?v.ts.slice(0,12):'',cap:Number.isInteger(v.cap)?v.cap:-1,pick:typeof v.pick==='string'?v.pick.slice(0,60):''}}
     const ex=Array.isArray(o.extra)?o.extra.filter(x=>x&&typeof x.name==='string').slice(0,100).map(x=>({name:x.name.slice(0,40)})):[];
     let res=null;if(o.res&&Array.isArray(o.res.teams)){res={teams:o.res.teams.slice(0,32).map(t=>({ti:Number.isInteger(t.ti)?t.ti:0,keys:Array.isArray(t.keys)?t.keys.slice(0,12).map(String):[]})),order:Array.isArray(o.res.order)?o.res.order.slice(0,300).map(String):[],warn:typeof o.res.warn==='string'?o.res.warn.slice(0,300):''}}
-    s.draft={p:P,extra:ex,cap:Number.isFinite(+o.cap)&&+o.cap>0?Math.min(60,Math.round(+o.cap)):18,size:Number.isFinite(+o.size)&&+o.size>=2?Math.min(10,Math.round(+o.size)):5,res,rev:Number.isInteger(o.rev)&&o.rev>=0?o.rev:0,prize:typeof o.prize==='string'?o.prize.slice(0,20):'',pub:!!o.pub,asg:o.asg&&typeof o.asg==='object'?Object.fromEntries(Object.entries(o.asg).slice(0,300).filter(([k,v])=>Number.isInteger(v))):{}}}
+    s.draft={p:P,extra:ex,cap:Number.isFinite(+o.cap)&&+o.cap>0?Math.min(60,Math.round(+o.cap)):18,size:Number.isFinite(+o.size)&&+o.size>=2?Math.min(10,Math.round(+o.size)):5,res,rev:Number.isInteger(o.rev)&&o.rev>=0?o.rev:0,prize:typeof o.prize==='string'?o.prize.slice(0,20):'',pub:!!o.pub,act:Number.isInteger(o.act)?o.act:-1,asg:o.asg&&typeof o.asg==='object'?Object.fromEntries(Object.entries(o.asg).slice(0,300).filter(([k,v])=>Number.isInteger(v))):{}}}
   s.pickems=!!d.pickems;s.evId=typeof d.evId==='string'&&/^[a-z0-9]{4,40}$/.test(d.evId)?d.evId:newEvId();
   {const o=d.soon&&typeof d.soon==='object'?d.soon:{};s.soon={on:!!o.on,msg:typeof o.msg==='string'?o.msg.slice(0,600):'The next Inferno Cup is coming soon. Have the password? Enter it below.'}}
   {const o=d.site&&typeof d.site==='object'?d.site:{};const st=(v,dv)=>typeof v==='string'?v.trim().slice(0,200):dv;s.site={discord:st(o.discord,'https://discord.gg/CraTPZDzb'),host:st(o.host,'WeaselPog'),live:st(o.live,'https://infernocup.stream')}}
@@ -1229,18 +1230,29 @@ function drApply(){const D=S.draft;if(!D.res)return 'Run Auto-fill first.';if(S.
   for(const k in D.p){if(D.p[k].cap>=0&&map[D.p[k].cap]!=null)D.p[k].cap=map[D.p[k].cap]}D.res.teams.forEach(t=>{t.ti=map[t.ti]});
   syncControls();refreshAll();renderRoad();if(typeof renderTeams==='function')renderTeams();return ''}
 function tierOf(n){if(!n)return null;if(n<=6)return ['Iron/Bronze','ib'];if(n<=9)return ['Silver','si'];if(n<=12)return ['Gold','go'];if(n<=15)return ['Platinum','pl'];if(n<=18)return ['Diamond','di'];if(n<=21)return ['Ascendant','as'];if(n<=24)return ['Immortal','im'];return ['Radiant','ra']}
-function draftHTML(big){const D=S.draft,pool=drPool();if(!pool.length&&!D.res)return '';const info=Object.fromEntries(pool.map(p=>[p.k,drInfo(p)])),nm=k=>{const p=pool.find(q=>q.k===k);return p?(dispName(p.riot||p.name)||p.name):k};
-  const shown=new Set(D.res?D.res.order.slice(0,D.rev):[]),vis=(t,i)=>t&&(i<2||shown.has(t.keys[i])),placed={};
+function drTurn(){const D=S.draft;if(D.res)return null;const pool=drPool(),info=Object.fromEntries(pool.map(p=>[p.k,drInfo(p)])),n=Math.min(S.count,8);if(!pool.length)return null;
+  const capOf=ti=>pool.find(p=>info[p.k].cap===ti),need=ti=>{const c=capOf(ti);return !c?'cap':!info[c.k].pick?'pick':null};
+  if(D.act>=0&&D.act<n&&need(D.act))return {ti:D.act,need:need(D.act),cap:capOf(D.act)};
+  for(const w of ['cap','pick'])for(let ti=0;ti<n;ti++)if(need(ti)===w)return {ti,need:w,cap:capOf(ti)};return null}
+function drClick(k){const D=S.draft;if(D.res)return 'Clear the auto-fill first to change picks.';const tu=drTurn();if(!tu)return 'Every team has its captain and pick. Press Auto-fill.';
+  const pool=drPool(),info=Object.fromEntries(pool.map(p=>[p.k,drInfo(p)]));if(!info[k])return '';
+  if(info[k].cap>=0||pool.some(p=>info[p.k].cap>=0&&info[p.k].pick===k))return 'That player is already on a team. Click them in the team box to take them off.';
+  if(tu.need==='cap')drSet(k,{cap:tu.ti,pick:''});else drSet(tu.cap.k,{pick:k});D.act=-1;return ''}
+function drUnclick(k){const D=S.draft;if(D.res)return 'Clear the auto-fill first to change picks.';const pool=drPool(),info=Object.fromEntries(pool.map(p=>[p.k,drInfo(p)]));
+  if(info[k]&&info[k].cap>=0){D.act=info[k].cap;drSet(k,{cap:-1,pick:''});return ''}
+  const c=pool.find(p=>info[p.k].cap>=0&&info[p.k].pick===k);if(c){D.act=info[c.k].cap;drSet(c.k,{pick:''})}return ''}
+function draftHTML(big,edit){const D=S.draft,pool=drPool();if(!pool.length&&!D.res)return '';const info=Object.fromEntries(pool.map(p=>[p.k,drInfo(p)])),nm=k=>{const p=pool.find(q=>q.k===k);return p?(dispName(p.riot||p.name)||p.name):k};
+  const tu=drTurn(),shown=new Set(D.res?D.res.order.slice(0,D.rev):[]),vis=(t,i)=>t&&(i<2||shown.has(t.keys[i])),placed={};
   const teams=D.res?D.res.teams:Array.from({length:Math.min(S.count,8)},(_,ti)=>({ti,keys:pool.filter(p=>info[p.k].cap===ti).map(p=>p.k).concat(pool.filter(p=>info[p.k].cap===ti&&info[p.k].pick).map(p=>info[p.k].pick)).slice(0,2)}));
   teams.forEach(t=>t.keys.forEach((k,i)=>{if(i<2||shown.has(k))placed[k]=t.ti}));
   const badge=k=>{const f=info[k];if(!f||f.rp==null)return '<span class="rpb">–</span>';const tr=tierOf(f.avg);return `<span class="rpb t-${tr[1]}" title="${tr[0]}">${f.rp} RP</span>`};
   const rki=k=>{const f=info[k],n=f&&f.avg;return n?`<img class="rki" src="https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/${n+2}/smallicon.png" alt="" title="${RANKS[n-1]}" loading="lazy" onerror="this.remove()">`:''};
-  const row=p=>{const f=info[p.k],tk=placed[p.k]!=null;return `<div class="dpr${tk?' taken':''}"><b>${rki(p.k)}<span>${esc(nm(p.k))}</span></b>${badge(p.k)}<span class="dar">${f.avg?RANKS[f.avg-1]:'–'}</span>${tk?`<i class="dtg">${esc(tagOf(placed[p.k]))}</i>`:''}</div>`};
+  const row=p=>{const f=info[p.k],tk=placed[p.k]!=null;return `<div class="dpr${tk?' taken':''}${edit&&!tk&&tu?' clk':''}"${edit?` data-dk="${esc(p.k)}"`:''}><b>${rki(p.k)}<span>${esc(nm(p.k))}</span></b>${badge(p.k)}<span class="dar">${f.avg?RANKS[f.avg-1]:'–'}</span>${tk?`<i class="dtg">${esc(tagOf(placed[p.k]))}</i>`:''}</div>`};
   const half=Math.ceil(pool.length/2),L=pool.slice(0,half),R=pool.slice(half);
   const head='<div class="dph"><span>Player</span><span>RP</span><span>Average rank</span></div>';
   const team=t=>{const ks=t.keys,rp=ks.reduce((a,k,i)=>a+((i<2||shown.has(k))&&info[k]&&info[k].rp||0),0);
-    return `<div class="dtm"><div class="dth">${logoImg(t.ti)}<b>${esc(nameOf(t.ti))}</b></div>${Array.from({length:D.size},(_,i)=>{const on=i<ks.length&&(i<2||shown.has(ks[i]));
-      return `<div class="dsl ${i===0?'c':i===1?'p':'r'}${on?' on':''}">${i===0?'<em>Capt</em>':''}${on?`<b>${rki(ks[i])}<span>${esc(nm(ks[i]))}</span></b>${info[ks[i]]&&info[ks[i]].rp!=null?`<span>${info[ks[i]].rp}</span>`:''}`:'<b class="q"></b>'}</div>`}).join('')}
+    return `<div class="dtm${tu&&tu.ti===t.ti?' act':''}${edit&&!D.res?' clk':''}"${edit?` data-dt="${t.ti}"`:''}>${tu&&tu.ti===t.ti?`<div class="donc">${tu.need==='cap'?'Picking captain':'Captain\u2019s pick'}</div>`:''}<div class="dth">${logoImg(t.ti)}<b>${esc(nameOf(t.ti))}</b></div>${Array.from({length:D.size},(_,i)=>{const on=i<ks.length&&(i<2||shown.has(ks[i]));
+      return `<div class="dsl ${i===0?'c':i===1?'p':'r'}${on?' on':''}"${edit&&on&&i<2&&!D.res?` data-du="${esc(ks[i])}" title="Click to take off the team"`:''}>${i===0?'<em>Capt</em>':''}${on?`<b>${rki(ks[i])}<span>${esc(nm(ks[i]))}</span></b>${info[ks[i]]&&info[ks[i]].rp!=null?`<span>${info[ks[i]].rp}</span>`:''}`:'<b class="q"></b>'}</div>`}).join('')}
       <div class="dtt"><span>Total RP</span><b class="${rp>D.cap?'over':''}">${rp} / ${D.cap} RP used</b></div></div>`};
   return `<div class="dboard${big?' big':''}"><div class="dpool">${head}${L.map(row).join('')}</div>
     <div class="dmid"><div class="dtitle">${esc(S.title||'Draft')} Draft</div><div class="dteams">${teams.map(team).join('')}</div></div>
@@ -1257,11 +1269,13 @@ function renderDraft(){if(!$('p-draft')||!$('p-draft').classList.contains('on'))
   const seeds=drSeeds(),info=Object.fromEntries(pool.map(p=>[p.k,drInfo(p)]));
   $('drResult').innerHTML=D.res?`${D.res.warn?`<p class="pkmsg">${esc(D.res.warn)}</p>`:''}<div class="drres">${seeds.map((t,i)=>`<div class="card"><div class="drh">${logoImg(t.ti)}<b>${esc(nameOf(t.ti))}</b><span>Seed ${i+1}</span></div>${t.keys.map((k,j)=>{const p=pool.find(q=>q.k===k);return `<div class="drl"><span>${j===0?'<i>C</i> ':j===1?'<i>P</i> ':''}${esc(p?p.name:k)}</span><em>${info[k]&&info[k].rp!=null?info[k].rp+' RP':''}</em></div>`}).join('')}<div class="drl tot"><span>Total</span><em>${t.rp} / ${D.cap} RP · tracker ${Math.round(t.ts)}${t.noTs?' ('+t.noTs+' missing)':''}</em></div></div>`).join('')}</div>
     <p class="hint">Seeds come from each team's total tracker score: Seed 1 plays Seed ${seeds.length}, Seed 2 plays Seed ${seeds.length-1}.</p><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><button class="btn pri" id="drApply" type="button">Apply teams and seeding to the bracket</button><span class="hint" id="drApplyMsg" style="margin:0">${Object.keys(D.asg||{}).length?'Applied. Rosters on the Teams page and website follow the draft.':''}</span></div>`:'';
-  $('drRevMsg').textContent=D.res?`${Math.min(D.rev,D.res.order.length)} of ${D.res.order.length} auto-filled players revealed.`:'Run Auto-fill first.';
-  $('drPrev').innerHTML=pool.length?`<div class="drpv"><div class="drpv-in">${draftHTML(true)}</div></div>`:'';
+  $('drRevMsg').textContent=D.res?`${Math.min(D.rev,D.res.order.length)} of ${D.res.order.length} revealed on stream.`:'';
+  $('drPrev').innerHTML=pool.length?draftHTML(false,true):'<p class="hint">No players yet. Connect your Google Sheet on the Teams page.</p>';
+  {const tu=drTurn(),el=$('drTurn');el.innerHTML=D.res?(D.rev<D.res.order.length?`<b>Teams are filled.</b> Press <b>Reveal next player</b> to show them on stream one by one.`:`<b>Everyone is revealed.</b> Check the seeding below, then Apply.`):tu?`${logoImg(tu.ti)}<b>${esc(nameOf(tu.ti))}</b><span>${tu.need==='cap'?'click their <b>captain</b>':`click <b>${esc(tu.cap.name)}</b>\u2019s pick`}</span>`:(pool.length?'<b>Every team has its captain and pick.</b> Press <b>Auto-fill the rest</b>.':'');
+   $('drAuto').disabled=!!D.res;['drRev','drRevAll','drRevNone','drClear'].forEach(i=>$(i).disabled=!D.res)}
   const ap=$('drApply');if(ap)ap.onclick=()=>{if(ap.dataset.sure!=='1'){ap.dataset.sure='1';ap.textContent='Click again to apply (reorders your teams by seed)';return}const e=drApply();if(e){$('drApplyMsg').textContent=e;ap.dataset.sure='';ap.textContent='Apply teams and seeding to the bracket';return}schedule();renderDraft()};
   if(OBS)return;document.querySelectorAll('#p-draft .obsurl').forEach(el=>{const q=el.dataset.ov;el.innerHTML=location.protocol==='file:'?`<p class="hint" style="margin:6px 0">In OBS add a Browser source, <b>uncheck Local file</b>, paste this into URL and set the size to <b>1920×1080</b>.</p><code>${esc(obsUrl(q))}</code><button class="btn" data-copyurl="${q}" style="margin-top:6px">Copy OBS address</button>`:''})}
-document.addEventListener('input',e=>{const el=e.target;if(el.id==='drPrize'){S.draft.prize=el.value.slice(0,20);schedule();const pv=$('drPrev');if(pv)pv.innerHTML=`<div class="drpv"><div class="drpv-in">${draftHTML(true)}</div></div>`}});
+document.addEventListener('input',e=>{const el=e.target;if(el.id==='drPrize'){S.draft.prize=el.value.slice(0,20);schedule();const pv=$('drPrev');if(pv)pv.innerHTML=draftHTML(false,true)}});
 document.addEventListener('change',e=>{const el=e.target;if(!el.closest||!el.closest('#p-draft'))return;
   if(el.dataset.drr!=null){const k=el.dataset.drr,o=S.draft.p[k]||{r:[0,0,0]},r=(o.r||[0,0,0]).slice();r[+el.dataset.i]=+el.value;drSet(k,{r})}
   else if(el.dataset.drc!=null){drSet(el.dataset.drc,{cap:+el.value,pick:+el.value<0?'':(S.draft.p[el.dataset.drc]||{}).pick||''})}
@@ -1272,9 +1286,12 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.closest||!el.clo
   else if(el.id==='drSize'){const v=Math.round(+el.value);if(v>=2)S.draft.size=Math.min(10,v)}
   else return;schedule();renderDraft()});
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest('#p-draft'))return;const D=S.draft;
+  const dk=t.closest('[data-du]'),pk=t.closest('.dpr[data-dk]'),tm=t.closest('.dtm[data-dt]');
+  if(dk||pk){const m=dk?drUnclick(dk.dataset.du):drClick(pk.dataset.dk);$('drMsg').textContent=m;if(!m){schedule();renderDraft()}return}
+  if(tm&&!D.res){D.act=+tm.dataset.dt;$('drMsg').textContent='';schedule();renderDraft();return}
   if(t.id==='drAdd'){const v=$('drAddName').value.trim().slice(0,40);if(!v)return;D.extra.push({name:v});$('drAddName').value='';schedule();renderDraft()}
   else if(t.dataset.drx){D.extra=D.extra.filter(x=>normN(x.name)!==t.dataset.drx);delete D.p[t.dataset.drx];schedule();renderDraft()}
-  else if(t.id==='drAuto'){const err=drAuto();$('drMsg').textContent=err||'Teams filled. Check them below, then Apply.';if(!err){schedule();renderDraft()}}
+  else if(t.id==='drAuto'){const err=drAuto();$('drMsg').textContent=err||'';if(!err){schedule();renderDraft()}}
   else if(t.id==='drClear'){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Click again to clear';return}D.res=null;D.rev=0;D.asg={};t.dataset.sure='';t.textContent='Clear result';schedule();refreshAll();renderDraft()}
   else if(t.id==='drRev'){if(D.res&&D.rev<D.res.order.length){D.rev++;schedule();renderDraft()}}
   else if(t.id==='drRevAll'){if(D.res){D.rev=D.res.order.length;schedule();renderDraft()}}
@@ -2035,6 +2052,12 @@ body.nodr a[data-p=draft]{display:none!important}
 .dpr{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 8px;min-height:36px;transition:opacity .3s}
 .dpr b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dar{font-size:12.5px;font-weight:600;color:var(--mute);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dpr b,.dsl b{display:flex;align-items:center;gap:7px;min-width:0}.dpr b span,.dsl b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dsl b span,.dboard.big .dsl b span{color:inherit;font-weight:inherit;font-size:inherit}.rki{width:22px;height:22px;flex:none;object-fit:contain}.dboard.big .rki{width:30px;height:30px}.dpr.taken .rki{opacity:.35;filter:grayscale(1)}
+.drturn{display:flex;align-items:center;gap:10px;font-size:17px;margin-bottom:10px;min-height:28px}.drturn .lg{width:28px;height:28px}.drturn span{color:var(--mute)}.drturn span b{color:var(--ink)}
+.dpr.clk{cursor:pointer}.dpr.clk:hover{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,var(--panel))}
+.dtm{position:relative;transition:box-shadow .25s}.dtm.clk{cursor:pointer}.dtm.act{box-shadow:0 0 0 2px #fff6,0 0 26px color-mix(in srgb,var(--ac) 75%,transparent)}
+.donc{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--ac);color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 10px;border-radius:999px;white-space:nowrap}.dboard.big .donc{font-size:14px;top:-13px}
+.dsl[data-du]{cursor:pointer}.dsl[data-du]:hover{outline:2px solid #ff6b6b;outline-offset:-2px}
+.drboardw{margin:4px 0 18px}.drset summary{cursor:pointer;font-size:15px}
 .dpr.taken{background:#121217;border-color:#1f1f27}.dpr.taken b,.dpr.taken .dar{color:#5c5c6b}.dpr.taken .rpb{opacity:.35}#drView>.hint{margin-bottom:22px}.dpr.taken b{text-decoration:line-through}
 .dtg{position:absolute;right:-6px;top:-7px;font-style:normal;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;background:var(--ac);color:#fff}
 .rpb{display:block;text-align:center;font-size:11.5px;font-weight:800;padding:3px 6px;border-radius:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:color-mix(in srgb,var(--tc,#888) 22%,transparent);color:var(--tc,#bbb);border:1px solid color-mix(in srgb,var(--tc,#888) 45%,transparent)}

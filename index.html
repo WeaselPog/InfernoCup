@@ -82,7 +82,7 @@ nav .btn.ico{font-size:18px;line-height:1;padding:8px 12px}
 </style>
 <button class="btn gear" id="gear">Settings</button>
 <nav class="chrome" aria-label="Pages">
-  <a href="#bracket" data-g="bracket" class="aonly">Bracket</a><a href="#setup" data-g="event" class="aonly">Event</a><a href="#stats" data-g="stats" class="aonly">Stats</a><a href="#style" data-g="style" class="aonly">Style</a><a href="#stream" data-g="stream" class="aonly">Stream</a><a href="#bracket" data-p="bracket">Bracket</a><a href="#setup" data-p="setup">Setup</a><a href="#teams" data-p="teams">Teams</a><a href="#style" data-p="style">Style</a><a href="#schedule" data-p="schedule">Schedule</a><a href="#stats" data-p="stats">Stats</a><a href="#squads" data-p="squads"><span class="vonly">Teams</span><span class="aonly">Team stats</span></a><a href="#leaders" data-p="leaders">Leaderboard</a><a href="#events" data-p="events">Events</a><a href="#labels" data-p="labels">Labels</a><a href="#stream" data-p="stream">OBS</a><a href="#share" data-p="share">Share</a>
+  <a href="#bracket" data-g="bracket" class="aonly">Bracket</a><a href="#setup" data-g="event" class="aonly">Event</a><a href="#stats" data-g="stats" class="aonly">Stats</a><a href="#style" data-g="style" class="aonly">Style</a><a href="#stream" data-g="stream" class="aonly">Stream</a><a href="#bracket" data-p="bracket">Bracket</a><a href="#setup" data-p="setup">Setup</a><a href="#teams" data-p="teams">Teams</a><a href="#style" data-p="style">Style</a><a href="#schedule" data-p="schedule">Schedule</a><a href="#stats" data-p="stats">Stats</a><a href="#squads" data-p="squads"><span class="vonly">Teams</span><span class="aonly">Team stats</span></a><a href="#leaders" data-p="leaders">Leaderboard</a><a href="#pickems" data-p="pickems">Pick'ems</a><a href="#events" data-p="events">Events</a><a href="#labels" data-p="labels">Labels</a><a href="#stream" data-p="stream">OBS</a><a href="#share" data-p="share">Share</a>
   <span class="sp"></span><button class="btn ico" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button><button class="btn ico" id="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>↷</button><button class="btn" id="clear" title="Clears results and stats for the stage on screen and every stage after it">Clear results</button>
 </nav>
 <div class="subnav chrome aonly" id="subnav"></div>
@@ -254,7 +254,7 @@ nav .btn.ico{font-size:18px;line-height:1;padding:8px 12px}
 .evr:first-child{border-top:0}.evr .inp{max-width:280px;font-weight:700}.evr b{font-size:16px}
 .evr small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
 .m.hasst{box-shadow:0 0 0 1.5px var(--wn);cursor:pointer}.ov .m.hasst{box-shadow:none;cursor:default}
-body.viewer nav a:not([data-p=bracket]):not([data-p=leaders]):not([data-p=events]):not([data-p=squads]):not(.brand):not(.pbtn),body.viewer .ownonly,body.viewer #clear,body.viewer #undo,body.viewer #redo{display:none}
+body.viewer nav a:not([data-p=bracket]):not([data-p=leaders]):not([data-p=events]):not([data-p=squads]):not([data-p=pickems]):not(.brand):not(.pbtn),body.viewer .ownonly,body.viewer #clear,body.viewer #undo,body.viewer #redo{display:none}
 body.viewer .n{cursor:default}body.viewer .n:hover{background:none}
 .svbg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:grid;place-items:center;padding:16px}
 .svbg[hidden]{display:none}
@@ -490,6 +490,7 @@ nav a{padding-left:10px;padding-right:10px}
   <div id="statsList"></div>
 </div></section>
 
+<section id="p-pickems" class="page"><div class="pg"><h2>Pick'ems</h2><p class="hint" id="pkIntro">Pick the winner of each match before it starts. You get 1 point for the right winner, and 1 bonus point for the exact series score in Best of 3 and Best of 5 matches.</p><div class="pkwrap"><div id="pkMain"></div><aside id="pkBoard"></aside></div></div></section>
 <section id="p-events" class="page"><div class="pg">
   <h2 id="evH">Events</h2>
   <div class="card ownonly" id="evCur"><h3>Current event</h3>
@@ -580,6 +581,9 @@ nav a{padding-left:10px;padding-right:10px}
   <div class="card"><h3>Website header and footer</h3><p class="hint" style="margin-top:0">Shown on the viewer website's header and footer. The Watch button uses the stream above.</p>
     <div class="grid" style="margin-top:8px"><label class="f">Discord invite link<input type="text" id="siteDc" placeholder="https://discord.gg/..." autocomplete="off" spellcheck="false"></label>
     <label class="f">Hosted by<input type="text" id="siteHost" placeholder="Your name" autocomplete="off"></label></div></div>
+  <div class="card"><h3>Pick'ems</h3><p class="hint" style="margin-top:0">Adds a Pick'ems page to the website. Viewers type a name, pick each match's winner and series score before it starts, and climb a leaderboard. Needs instant updates (below) to be working. Each event gets its own leaderboard.</p>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="pkOn"> Show Pick'ems on the website</label>
+    <div class="row" style="margin-top:10px;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="pkPlayers" type="button">Show players</button><span class="hint" id="pkStat" style="margin:0"></span></div><div id="pkAdmin"></div></div>
   <div class="card"><h3>Instant updates (Cloudflare)</h3><p class="hint" style="margin-top:0">Sends every change straight to your website so visitors see it in about a second. GitHub keeps updating the site too, as a backup. The publish key is saved only in this app on this computer.</p>
     <div class="grid" style="margin-top:8px"><label class="f">Website address<input type="text" id="relayUrl" placeholder="https://infernocup.stream" autocomplete="off" spellcheck="false"></label>
     <label class="f">Publish key<input type="password" id="relayKey" placeholder="Paste the publish key" autocomplete="off" spellcheck="false"></label></div>
@@ -612,7 +616,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796851438;/*APP_V*/
+const APP_V=1796852299;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 if(!OBS)document.body.classList.add('site');
@@ -661,6 +665,7 @@ function normalize(d){
   for(const k of ['title','subtitle','count','showScores','obsStage'])if(d[k]!=null)s[k]=d[k];
   s.stream=typeof d.stream==='string'?d.stream.slice(0,200):'';
   s.doneAt=Number.isFinite(+d.doneAt)&&+d.doneAt>0?+d.doneAt:0;s.endDays=Number.isFinite(+d.endDays)?Math.max(0,Math.min(60,Math.round(+d.endDays))):5;s.endMsg=typeof d.endMsg==='string'?d.endMsg.slice(0,600):'Thanks for watching! This event is over. Follow us on Twitch and join the Discord to hear about the next one.';
+  s.pickems=!!d.pickems;s.evId=typeof d.evId==='string'&&/^[a-z0-9]{4,40}$/.test(d.evId)?d.evId:newEvId();
   {const o=d.soon&&typeof d.soon==='object'?d.soon:{};s.soon={on:!!o.on,msg:typeof o.msg==='string'?o.msg.slice(0,600):'The next Inferno Cup is coming soon. Have the password? Enter it below.'}}
   {const o=d.site&&typeof d.site==='object'?d.site:{};const st=(v,dv)=>typeof v==='string'?v.trim().slice(0,200):dv;s.site={discord:st(o.discord,'https://discord.gg/CraTPZDzb'),host:st(o.host,'WeaselPog'),live:st(o.live,'https://infernocup.stream')}}
   {const o=d.offline&&typeof d.offline==='object'?d.offline:{};s.offline={msg:typeof o.msg==='string'?o.msg.slice(0,300):'',img:typeof o.img==='string'&&/^data:image\//.test(o.img)?o.img:'',next:o.next!==false}}
@@ -679,6 +684,7 @@ function normalize(d){
   if(s.obsStage!=='auto'&&!(+s.obsStage>=0&&+s.obsStage<s.stages.length))s.obsStage='auto';
   return s}
 let S;try{S=normalize(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){S=normalize(null)}
+function newEvId(){return (Math.random().toString(36).slice(2,10)+Date.now().toString(36)).replace(/[^a-z0-9]/g,'')}
 function markDone(){const ms=(typeof MODELS!=='undefined'?MODELS:[]).filter(m=>m.type!=='msg');const d=ms.length>0&&ms.every(m=>m.complete);if(d&&!S.doneAt){S.doneAt=Date.now();endStat()}else if(!d&&S.doneAt){S.doneAt=0;endStat()}}
 function endedNow(){return !!S.doneAt&&Date.now()>S.doneAt+(S.endDays??5)*864e5}
 const save=c=>{if(VIEWER)return;if(!OBS)markDone();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!OBS)track(c===true);if(!OBS){push();scheduleGH();relayPush()}};
@@ -1160,6 +1166,61 @@ $('svc').addEventListener('click',e=>{const t=e.target;
 
 /* ---------- viewer page (claude.ai only) ---------- */
 
+
+/* ---------- pick'ems ---------- */
+function pickRows(){computeAll();const rows=[];
+  MODELS.forEach(md=>{if(md.type==='msg'||!md.known)return;const ms=matchesOf(md);
+    schedGroups(md).forEach(g=>g.ms.forEach(gm=>{const m=ms.find(x=>x.id===gm.id);if(!m)return;const ts=m.ts;if(!(ok(ts[0])&&ok(ts[1])))return;
+      const bo=boOf(md,m.id),tm=md.st.times&&md.st.times[m.id],at=tm?(new Date(tm).getTime()||0):0,ff=ffOf(md.st,m.id,ts),isNow=S.now.si===md.i&&S.now.id===m.id;
+      let sc='';if(m.w!=null&&bo>1&&!ff){const v=scoreOfSt(md.st,m.id,ts);if(v&&v[0]!==''&&v[1]!==''){const a=+v[0],b=+v[1];sc=m.w===ts[0]?a+'-'+b:b+'-'+a}}
+      rows.push({k:md.i+':'+m.id,si:md.i,id:m.id,stage:md.st.name,grp:g.label,ts,bo,at,lock:m.w!=null||isNow||!!ff,w:m.w==null?null:m.w,sc,ff:!!ff})}))});
+  return rows}
+var pkFeedLast='';
+async function pkFeedPush(){if(!relay.key||!relayUrl())return;const on=!!S.pickems&&!(S.soon&&S.soon.on);const m={};
+  if(on)pickRows().forEach(r=>{m[r.k]={t:r.ts,bo:r.bo,at:r.at,lock:r.lock,w:r.w,sc:r.sc}});
+  const body=JSON.stringify({on,ev:S.evId,m});if(body===pkFeedLast)return;
+  try{const r=await fetch(relayUrl()+'/live/pickfeed',{method:'POST',headers:{'Authorization':'Bearer '+relay.key,'Content-Type':'application/json'},body});if(r.ok)pkFeedLast=body}catch(_){}}
+async function pkAdminLoad(){const el=$('pkAdmin');if(!relay.key||!relayUrl()){$('pkStat').textContent='Add the publish key under Instant updates first.';return}
+  $('pkStat').textContent='Loading…';try{const r=await fetch(relayUrl()+'/live/picks/board',{cache:'no-store'});const d=await r.json();const b=d.board||[];
+    $('pkStat').textContent=b.length?b.length+' player'+(b.length===1?'':'s')+' this event.':'Nobody has joined yet.';
+    el.innerHTML=b.length?'<div class="pkadm">'+b.map((u,i)=>`<div><span>${i+1}. <b>${esc(u.name)}</b> · ${u.pts} pts</span><button class="btn sm" data-pkdel="${esc(u.name)}" type="button">Remove</button></div>`).join('')+'</div>':'';
+    el.querySelectorAll('[data-pkdel]').forEach(bt=>bt.onclick=async()=>{if(bt.dataset.sure!=='1'){bt.dataset.sure='1';bt.textContent='Click again to remove';return}
+      try{await fetch(relayUrl()+'/live/picks/admin',{method:'POST',headers:{'Authorization':'Bearer '+relay.key,'Content-Type':'application/json'},body:JSON.stringify({action:'remove',name:bt.dataset.pkdel})})}catch(_){}pkAdminLoad()})}
+  catch(e){$('pkStat').textContent='Couldn’t reach the website.'}}
+var PK={uid:'',tok:'',me:null,board:null,msg:''},pkTimer=null;
+try{const o=JSON.parse(localStorage.getItem('pk-me')||'{}');PK.uid=o.uid||'';PK.tok=o.token||''}catch(_){}
+async function pkLoad(){clearTimeout(pkTimer);if(!$('p-pickems').classList.contains('on'))return;const b=liveBase();if(!b){renderPickems();return}
+  try{const r=await fetch(b+'/live/picks/board'+(PK.uid?'?uid='+encodeURIComponent(PK.uid):''),{cache:'no-store',headers:PK.tok?{'X-Pick-Token':PK.tok}:{}});
+    if(r.ok){const d=await r.json();PK.board=d;if(PK.uid&&d.me===null){PK.uid='';PK.tok='';try{localStorage.removeItem('pk-me')}catch(_){}}PK.me=d.me||null}}catch(_){}
+  renderPickems();pkTimer=setTimeout(pkLoad,20000)}
+async function pkPost(path,body){const r=await fetch(liveBase()+'/live/picks/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});let d={};try{d=await r.json()}catch(_){}if(!r.ok)throw new Error(d.error||'Something went wrong. Try again.');return d}
+function pkWhen(at){return new Date(at).toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'})}
+function renderPickems(){const main=$('pkMain'),side=$('pkBoard');if(!main||!$('p-pickems').classList.contains('on'))return;
+  if(!S.pickems){main.innerHTML='<p class="hint">Pick’ems aren’t open right now.</p>';side.innerHTML='';return}
+  if(!liveBase()){main.innerHTML='<p class="hint">Pick’ems work on the website.</p>';side.innerHTML='';return}
+  const B=PK.board,me=PK.me,mine=me?me.picks:{},rows=pickRows(),now=Date.now();
+  const rank=B&&me?B.board.findIndex(u=>u.name===me.name):-1,meRow=rank>=0?B.board[rank]:null;
+  let h=PK.msg?`<p class="pkmsg" role="alert">${esc(PK.msg)}</p>`:'';
+  h+=me?`<div class="pkme card"><div><small>Playing as</small><b>${esc(me.name)}</b></div><div><small>Points</small><b>${meRow?meRow.pts:0}</b></div><div><small>Rank</small><b>${rank>=0?'#'+(rank+1):'–'}</b></div><button class="btn sm" id="pkLeave" type="button">Not you?</button></div>`
+    :`<form class="pkjoin card" id="pkJoin" autocomplete="off"><b>Join Pick’ems</b><span class="hint">Pick a name for the leaderboard. This browser remembers you.</span><div class="row"><input class="inp" id="pkName" maxlength="20" placeholder="Your name" required><button class="btn pri" type="submit">Join</button></div></form>`;
+  if(!rows.length)h+='<p class="hint">No matches are ready for picks yet. They show up here once both teams are known.</p>';
+  const isOpen=r=>!r.lock&&!(r.at&&now>=r.at)&&(!B||B.open[r.k]!==false)&&!!B;
+  const secs=[['Open for picks',rows.filter(r=>r.w==null&&isOpen(r))],['In progress',rows.filter(r=>r.w==null&&!isOpen(r))],['Results',rows.filter(r=>r.w!=null).reverse()]];
+  secs.forEach(([title,list])=>{if(!list.length)return;h+=`<h3 class="pkg">${title} <span>${list.length}</span></h3>`;list.forEach(r=>{
+    const p=mine[r.k],open=!r.lock&&!(r.at&&now>=r.at)&&(!B||B.open[r.k]!==false)&&!!B,done=r.w!=null;
+    const ok1=p&&done&&p.t===r.w,ex=ok1&&r.bo>1&&r.sc&&p.sc===r.sc,pts=done&&p?(ok1?1:0)+(ex?1:0):0;
+    const st=done?(r.ff?'Forfeit':'Final'):open?(r.at?'Locks '+pkWhen(r.at):'Open'):'Locked';
+    const tb=t=>`<button type="button" class="pkb${p&&p.t===t?' on':''}${done&&r.w===t?' win':''}" data-pk="${r.k}" data-t="${t}" ${open&&me?'':'disabled'}>${logoImg(t)}<span>${esc(nameOf(t))}</span></button>`;
+    const need=(r.bo+1)/2,scs=r.bo>1&&p&&open?`<div class="pksc"><small>Series score for ${esc(nameOf(p.t))}:</small>${Array.from({length:need},(_,i)=>need+'-'+i).map(x=>`<button type="button" class="pkx${p.sc===x?' on':''}" data-pk="${r.k}" data-t="${p.t}" data-sc="${x}">${x}</button>`).join('')}</div>`:r.bo>1&&p&&p.sc?`<div class="pksc"><small>Your score pick: ${esc(p.sc)}</small></div>`:'';
+    const res=done?`<div class="pkr ${p?(ok1?'good':'bad'):''}">${r.ff?'Won by forfeit':'Winner: '+esc(nameOf(r.w))+(r.sc?' '+esc(r.sc):'')}${p?' · '+(ok1?'+'+pts+' pt'+(pts===1?'':'s'):'0 pts'):''}</div>`:'';
+    h+=`<div class="pkm${done?' done':open?'':' lk'}"><div class="pkh"><span>${esc(r.stage)} \u00b7 ${esc(r.grp)} \u00b7 Bo${r.bo}</span><span>${st}</span></div><div class="pkt">${tb(r.ts[0])}<span class="pkvs">VS</span>${tb(r.ts[1])}</div>${scs}${res}</div>`})});
+  main.innerHTML=h;
+  const lb=B?B.board:[];side.innerHTML=`<div class="card"><h3>Leaderboard</h3>${lb.length?'<div class="pkl">'+lb.slice(0,50).map((u,i)=>`<div class="${me&&u.name===me.name?'me':''}"><i class="${i<3?'metal pm'+(i+1):''}">${i+1}</i><span>${esc(u.name)}</span><b>${u.pts}</b></div>`).join('')+'</div>':'<p class="hint" style="margin:0">No one has joined yet.</p>'}</div>`;
+  const jf=$('pkJoin');if(jf)jf.onsubmit=async ev=>{ev.preventDefault();PK.msg='';try{const d=await pkPost('join',{name:$('pkName').value});PK.uid=d.uid;PK.tok=d.token;try{localStorage.setItem('pk-me',JSON.stringify({uid:d.uid,token:d.token}))}catch(_){}pkLoad()}catch(e){PK.msg=e.message;renderPickems()}};
+  const lv=$('pkLeave');if(lv)lv.onclick=()=>{if(lv.dataset.sure!=='1'){lv.dataset.sure='1';lv.textContent='Click again to sign out';return}PK.uid='';PK.tok='';PK.me=null;try{localStorage.removeItem('pk-me')}catch(_){}renderPickems()};
+  main.querySelectorAll('[data-pk]').forEach(bt=>bt.onclick=async()=>{if(!PK.me)return;const k=bt.dataset.pk,t=+bt.dataset.t,old=PK.me.picks[k],sc=bt.dataset.sc||(old&&old.t===t?old.sc:'');
+    PK.me.picks[k]={t,sc};PK.msg='';renderPickems();try{await pkPost('pick',{uid:PK.uid,token:PK.tok,k,t,sc})}catch(e){PK.msg=e.message;if(old)PK.me.picks[k]=old;else delete PK.me.picks[k];renderPickems()}})}
+
 /* ---------- public site chrome ---------- */
 const SITE_LOGO='data:image/webp;base64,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';
 let pubEnv=null;
@@ -1182,7 +1243,7 @@ const ICO={tw:'<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColo
 function pubChrome(){const nav=document.querySelector('nav.chrome');if(!nav||$('brand'))return;
   nav.insertAdjacentHTML('afterbegin','<a class="brand" id="brand" href="#bracket"><img src="'+SITE_LOGO+'" alt="" onerror="this.remove()"><span id="brandName"></span></a>');
   if(PUBLIC)nav.insertAdjacentHTML('beforeend','<span class="pact"><a class="pbtn tw" id="pTw" target="_blank" rel="noopener" hidden><i class="ldot"></i><span>Watch</span></a><a class="pbtn dc" id="pDc" target="_blank" rel="noopener" hidden>'+ICO.dc+'<span>Discord</span></a></span>');
-  const bl=PUBLIC?['bracket','squads','leaders','events'].map(k=>nav.querySelector('a[data-p='+k+']')).filter(Boolean):[...nav.querySelectorAll('a[data-g]')];
+  const bl=PUBLIC?['bracket','squads','leaders','pickems','events'].map(k=>nav.querySelector('a[data-p='+k+']')).filter(Boolean):[...nav.querySelectorAll('a[data-g]')];
   document.body.insertAdjacentHTML('beforeend','<nav class="pbot" aria-label="Pages">'+bl.map(a=>a.outerHTML).join('')+'</nav>');
   $('p-bracket').querySelector('.wrap').insertAdjacentHTML('afterbegin','<section id="hero" class="hero"></section>'+(PUBLIC?'<section id="endBox" class="endbox" hidden></section>':''));heroFrame();
   if(PUBLIC)document.body.insertAdjacentHTML('beforeend','<footer id="pfoot" class="pfoot"></footer>');route();if(!PUBLIC)renderPub()}
@@ -1198,7 +1259,7 @@ function heroCard(){computeAll();const nw=nowInfo();
   if(fe){useModel(fe);const c=champOf();computeAll();if(ok(c))return `<div class="hcl">Champion</div><div class="hcc">${logoImg(c)}<b class="metal pm1">${esc(nameOf(c))}</b></div><div class="hcf">${esc(S.title||'')}</div>`}
   return ''}
 function heroFrame(){const h=$('hero');if(!h||$('heroL'))return;h.innerHTML='<div class="hin"><div class="hl" id="heroL"></div><div class="hside"><div class="hcard" id="heroCard" hidden></div><div id="watchSlot"></div></div></div>';const w=$('watch');if(w&&PUBLIC)$('watchSlot').appendChild(w)}
-function renderPub(){if(OBS||!$('hero'))return;
+function renderPub(){if(OBS||!$('hero'))return;document.body.classList.toggle('nopk',!S.pickems);if(PUBLIC&&location.hash==='#pickems'&&S.pickems!==$('p-pickems').classList.contains('on'))route();
   const eb=$('endBox');if(eb){const on=PUBREADY&&!ARCHVIEW&&endedNow();document.body.classList.toggle('ended',on);eb.hidden=!on;
     if(on){const L3=pubLinks();eb.innerHTML=`<img src="${SITE_LOGO}" alt=""><h1>${esc(S.title||'Tournament')}</h1><p>${esc(S.endMsg||'').replace(/\n/g,'<br>')}</p><div class="hbtns">${L3.tw?`<a class="hb pri" href="${esc(L3.tw)}" target="_blank" rel="noopener">${ICO.tw}Follow on Twitch</a>`:''}${L3.dc?`<a class="hb" href="${esc(L3.dc)}" target="_blank" rel="noopener">${ICO.dc}Join the Discord</a>`:''}</div>`}}const L2=pubLinks(),t=esc(S.title||'Tournament'),[sk,sl]=pubStatus();
   $('brandName').textContent=S.title||'Tournament';
@@ -1266,7 +1327,7 @@ function relayPush(now){if(VIEWER||OBS||!relay.key||!relayUrl())return;clearTime
 async function relaySend(){if(relayBusy){relayAgain=true;return}relayBusy=true;
   try{const st=ARCHVIEW?LIVE_S:S,sig=pubSig(st);if(sig!==relayLast){const body=await pubBody(st);
       const r=await fetch(relayUrl()+'/live/publish',{method:'POST',headers:{'Authorization':'Bearer '+relay.key,'Content-Type':'application/json'},body});
-      if(r.ok){relayLast=sig;relayMsg('Live: website updated instantly at '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'})+'.')}
+      if(r.ok){relayLast=sig;pkFeedPush();relayMsg('Live: website updated instantly at '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'})+'.')}
       else relayMsg(r.status===401?'The publish key doesn\u2019t match the one in Cloudflare.':r.status===503?'Cloudflare doesn\u2019t have the PUBLISH_KEY secret yet.':'The live relay said no ('+r.status+'). GitHub still updates the site.')}}
   catch(e){relayMsg('Couldn\u2019t reach the live relay. GitHub still updates the site.')}
   relayBusy=false;if(relayAgain){relayAgain=false;relaySend()}}
@@ -1322,7 +1383,7 @@ async function pubApply(txt,note){
   if(txt){let at=0;try{at=+JSON.parse(txt)._at||0}catch(_){}if(at&&pubAt&&at<pubAt)return;if(at)pubAt=at}
   if(txt&&txt!==pubLast&&ARCHVIEW){pubLast=txt;try{LIVE_S=normalize(JSON.parse(txt))}catch(e){}}
   else if(txt&&txt!==pubLast){try{let d=JSON.parse(txt);if(d&&d.locked){pubEnv=d;let pw='';try{pw=localStorage.getItem('pub-pass')||''}catch(_){}const o=await lkOpen(d,pw);if(!o){pubLast=txt;showLock(d);return}d=o}else pubEnv=null;hideLock();const keep=pubLast?S.obsStage:null;S=normalize(d);if(keep!=null)S.obsStage=keep;pubLast=txt;try{localStorage.setItem('pub-cache',JSON.stringify(d))}catch(_){}
-    PUBREADY=true;renderPub();document.title=(S.title||'Tournament')+' \u00b7 Bracket';applyTheme();renderBoard();renderLeaders();renderSquads();if(TV!=null&&!$('sv').hidden)openTeam(TV,true)}catch(e){}}
+    PUBREADY=true;renderPub();document.title=(S.title||'Tournament')+' \u00b7 Bracket';applyTheme();renderBoard();renderLeaders();renderSquads();renderPickems();if(TV!=null&&!$('sv').hidden)openTeam(TV,true)}catch(e){}}
   else if(note&&!pubLast)$('stage').innerHTML=`<div class="fb" style="max-width:520px"><div class="vs" style="font-size:15px">${esc(note)}</div></div>`}
 function liveBase(){const h=location.hostname;if(/(^|\.)github\.io$/.test(h))return (S.site&&S.site.live)||'https://infernocup.stream';if(!h||location.protocol==='file:')return '';return location.origin}
 async function liveFetch(){const b=liveBase();if(!b)return false;try{const r=await fetch(b+'/live/state',{cache:'no-store'});if(r.ok){const t=await r.text();if(t&&t!=='{}'){await pubApply(t,'');document.documentElement.classList.remove('boot');return true}}}catch(_){}return false}
@@ -1387,7 +1448,7 @@ let evNewT=0;
 $('evArchive').onclick=()=>{if(archiveCurrent()){$('evMsg').textContent='Saved a copy to Past events. Your current event is unchanged.';renderEvents()}};
 $('evNew').onclick=()=>{const b=$('evNew');if(Date.now()-evNewT>4000){evNewT=Date.now();b.textContent='Click again to finish the event';setTimeout(()=>b.textContent='Finish event and start a new one',4000);return}
   evNewT=0;b.textContent='Finish event and start a new one';if(!archiveCurrent())return;
-  S.title='New event';S.subtitle='';S.stages.forEach(st=>{st.results={};st.scores={};st.stats={};st.times={};st.ff={}});S.now.si=-1;S.now.id='';S.obsStage=0;
+  S.title='New event';S.subtitle='';S.evId=newEvId();S.stages.forEach(st=>{st.results={};st.scores={};st.stats={};st.times={};st.ff={}});S.now.si=-1;S.now.id='';S.obsStage=0;
   syncControls();refreshAll();renderRoad();renderEvents();$('evMsg').textContent='Event saved to Past events. Results are cleared; rename the new event under Setup.'};
 
 /* ---------- undo / redo ---------- */
@@ -1562,7 +1623,7 @@ function renderTeams(){
       <label class="lgb" title="Upload logo">${t.logo?`<img alt="" src="${esc(t.logo)}">`:'+ Logo'}<input type="file" accept="image/*" data-logo="${i}" hidden></label>
       <input class="inp" type="text" data-name="${i}" value="${esc(t.name)}" placeholder="Team ${i+1}" aria-label="Team ${i+1} name" maxlength="40"><input class="inp tagin" type="text" data-tag="${i}" value="${esc(t.tag||'')}" placeholder="${esc(autoTag(t.name||'Team '+(i+1)))}" maxlength="5" aria-label="Team ${i+1} tag" title="Short tag shown on the games panel, like TRK">
       <div class="tbtn"><button data-up="${i}" aria-label="Move up" ${i?'':'disabled'}>↑</button><button data-dn="${i}" aria-label="Move down" ${i<S.count-1?'':'disabled'}>↓</button>${t.logo?`<button data-rm="${i}">Remove logo</button>`:''}</div>${(()=>{const r=rosterOf(i);return r.length?`<div class="rost trr">${r.map(p=>`<span title="${esc(p.riot)}">${esc(p.name||p.riot)}</span>`).join('')}</div>`:''})()}</div>`}).join('')}
-function syncControls(){if($('relayUrl')){$('relayUrl').value=S.site.live||'';$('relayKey').value=relay.key||'';$('relayStat').textContent=relayMsgTxt||(relay.key?'Ready.':'Paste the publish key to turn on instant updates.')}if($('soonBtn')){$('soonMsg').value=S.soon.msg;$('soonPass').value=lockPass();soonStat()}if($('endMsg')){$('endMsg').value=S.endMsg;$('endDays').value=String(S.endDays);endStat()}if($('siteDc')){$('siteDc').value=S.site.discord;$('siteHost').value=S.site.host}if($('offMsg')){const o=S.offline||{};$('offMsg').value=o.msg||'';$('offNext').checked=o.next!==false}if($('streamUrl')){$('streamUrl').value=S.stream||'';streamMsg()}
+function syncControls(){if($('pkOn'))$('pkOn').checked=S.pickems;if($('relayUrl')){$('relayUrl').value=S.site.live||'';$('relayKey').value=relay.key||'';$('relayStat').textContent=relayMsgTxt||(relay.key?'Ready.':'Paste the publish key to turn on instant updates.')}if($('soonBtn')){$('soonMsg').value=S.soon.msg;$('soonPass').value=lockPass();soonStat()}if($('endMsg')){$('endMsg').value=S.endMsg;$('endDays').value=String(S.endDays);endStat()}if($('siteDc')){$('siteDc').value=S.site.discord;$('siteHost').value=S.site.host}if($('offMsg')){const o=S.offline||{};$('offMsg').value=o.msg||'';$('offNext').checked=o.next!==false}if($('streamUrl')){$('streamUrl').value=S.stream||'';streamMsg()}
   $('title').value=S.title;$('subtitle').value=S.subtitle;$('count').value=S.count;$('showSc').checked=S.showScores;
   computeAll();renderRoad();
   document.querySelectorAll('[data-th]').forEach(el=>{const v=S.theme[el.dataset.th];if(el.type==='checkbox')el.checked=!!v;else el.value=v;
@@ -1591,12 +1652,12 @@ function setCount(n){viewIdx=null;n=Math.max(2,Math.min(64,Math.round(+n)||2));
 
 /* ---------- routing ---------- */
 const NAVG=[['bracket','Bracket',[['bracket','Bracket']]],['event','Event',[['setup','Format'],['teams','Teams'],['schedule','Schedule'],['events','Past events']]],['stats','Stats',[['stats','Match stats'],['squads','Team stats'],['leaders','Leaderboard']]],['style','Style',[['style','Style'],['labels','Labels']]],['stream','Stream',[['stream','OBS'],['share','Website']]]];
-const PAGES=['bracket','setup','teams','schedule','stats','squads','leaders','events','style','labels','stream','share'];
-function route(){const h=location.hash.slice(1),p=VIEWER?(['leaders','events','squads'].includes(h)?h:'bracket'):(PAGES.includes(h)?h:'bracket');
+const PAGES=['bracket','setup','teams','schedule','stats','squads','leaders','pickems','events','style','labels','stream','share'];
+function route(){const h=location.hash.slice(1),p=VIEWER?(['leaders','events','squads'].includes(h)||(h==='pickems'&&S.pickems)?h:'bracket'):(PAGES.includes(h)?h:'bracket');
   PAGES.forEach(x=>$('p-'+x).classList.toggle('on',x===p));
   document.querySelectorAll('nav a[data-p]').forEach(a=>a.classList.toggle('on',a.dataset.p===p));
   const g=NAVG.find(x=>x[2].some(y=>y[0]===p))||NAVG[0];document.querySelectorAll('nav a[data-g]').forEach(a=>a.classList.toggle('on',a.dataset.g===g[0]));
-  const sn=$('subnav');if(sn)sn.innerHTML=!VIEWER&&g[2].length>1?g[2].map(([q,n])=>`<a href="#${q}" class="${q===p?'on':''}">${n}</a>`).join(''):'';renderPreview();if(p==='schedule')renderSchedule();if(p==='stats')renderStatsPage();if(p==='leaders')renderLeaders();if(p==='squads')renderSquads();if(p==='events')renderEvents();if(p==='stream')renderStreamCtl()}
+  const sn=$('subnav');if(sn)sn.innerHTML=!VIEWER&&g[2].length>1?g[2].map(([q,n])=>`<a href="#${q}" class="${q===p?'on':''}">${n}</a>`).join(''):'';renderPreview();if(p==='schedule')renderSchedule();if(p==='stats')renderStatsPage();if(p==='leaders')renderLeaders();if(p==='squads')renderSquads();if(p==='events')renderEvents();if(p==='pickems'){renderPickems();pkLoad()}if(p==='stream')renderStreamCtl()}
 addEventListener('hashchange',()=>{if(!$('sv').hidden)closeModal();route()});
 addEventListener('resize',()=>{fit();renderPreview()});
 
@@ -1740,6 +1801,8 @@ $('soonMsg').addEventListener('input',e=>{S.soon.msg=e.target.value.slice(0,600)
 $('soonPass').addEventListener('input',e=>{try{localStorage.setItem('bracket-lockpass',e.target.value.slice(0,100))}catch(_){}soonStat();clearTimeout(window.__lpT);window.__lpT=setTimeout(()=>{ghLast='';relayLast='';scheduleGH();relayPush()},1200)});
 $('endMsg').addEventListener('input',e=>{S.endMsg=e.target.value.slice(0,600);schedule()});
 $('endDays').addEventListener('input',e=>{const v=Math.round(+e.target.value);if(!Number.isFinite(v))return;S.endDays=Math.max(0,Math.min(60,v));endStat();schedule()});
+$('pkOn').addEventListener('change',e=>{S.pickems=e.target.checked;pkFeedLast='';schedule();$('pkStat').textContent=S.pickems?(relay.key?'On. The Pick\u2019ems page shows on the website.':'On, but instant updates need the publish key first.'):'Off.'});
+$('pkPlayers').addEventListener('click',pkAdminLoad);
 $('relayUrl').addEventListener('input',e=>{S.site.live=e.target.value.trim().slice(0,200);relayLast='';schedule()});
 $('relayKey').addEventListener('input',e=>{relay.key=e.target.value.trim().slice(0,200);try{localStorage.setItem(RK,JSON.stringify(relay))}catch(_){}relayLast='';relayMsg(relay.key?'Key saved. Sending\u2026':'Paste the publish key to turn on instant updates.');relayPush(true)});
 $('relayTest').addEventListener('click',()=>{relayLast='';if(!relay.key){relayMsg('Paste the publish key first.');return}relayMsg('Sending\u2026');relayPush(true)});
@@ -1843,6 +1906,36 @@ mqRaf=requestAnimationFrame(applyMarquee);setInterval(()=>{if(!mqRaf)mqRaf=reque
 </script>
 
 <style>
+
+/* pick'ems */
+body.nopk a[data-p=pickems]{display:none!important}
+.pkwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+#pkBoard .card{position:sticky;top:80px}
+.pkme{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-bottom:14px}.pkme small{display:block;color:var(--mute);font-size:11px;letter-spacing:.08em;text-transform:uppercase}.pkme b{font-size:20px}.pkme>button.btn{margin-left:auto!important;width:auto!important;flex:none!important;max-width:max-content}.pkg span{color:var(--ink);margin-left:4px}
+.pkjoin{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}.pkjoin .row{display:flex;gap:8px;margin-top:6px}.pkjoin .inp{flex:1;max-width:320px}
+.pkmsg{color:#f87171;font-weight:600;margin:0 0 10px}
+.pkg{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:20px 0 8px}
+.pkm{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:10px 12px 12px;margin-bottom:10px}
+.pkm.lk{opacity:.75}
+.pkh{display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.pkt{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.pkvs{font-weight:800;color:var(--mute);font-size:13px}
+.pkb{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer;text-align:left}
+.pkb .lg{width:26px;height:26px;flex:none}.pkb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pkb:not(:disabled):hover{border-color:var(--ac)}
+.pkb.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 20%,var(--bg));box-shadow:0 0 0 1px var(--ac) inset}
+.pkb:disabled{cursor:default}
+.pkb.win{border-color:rgba(74,222,128,.6)}
+.pksc{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}.pksc small{color:var(--mute)}
+.pkx{padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer}.pkx.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 22%,var(--bg))}
+.pkr{margin-top:10px;font-size:13px;font-weight:700;color:var(--mute)}.pkr.good{color:#4ade80}.pkr.bad{color:#f87171}
+.pkl>div{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;padding:7px 4px;border-bottom:1px solid var(--line);align-items:center}
+.pkl>div.me{background:color-mix(in srgb,var(--ac) 14%,transparent);border-radius:8px}
+.pkl i{font-style:normal;font-weight:800;text-align:center}.pkl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.pkadm{margin-top:10px;display:flex;flex-direction:column;gap:6px;max-height:320px;overflow:auto}.pkadm>div{display:flex;justify-content:space-between;align-items:center;gap:10px}
+@media(max-width:900px){.pkwrap{grid-template-columns:1fr}#pkBoard .card{position:static}}
+@media(max-width:600px){.pkb{padding:9px 10px;font-size:14px;gap:8px}.pkb span{white-space:normal;line-height:1.15;overflow-wrap:anywhere}.pkb .lg{width:22px;height:22px}.pkme{gap:14px}.site nav.pbot a{font-size:12px;padding:11px 2px;letter-spacing:-.01em}}
+
 /* public site */
 body.locked>*:not(nav.chrome):not(#lockBox):not(script):not(style){display:none!important}
 body.locked nav.chrome a[data-p]{display:none!important}

@@ -612,7 +612,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796850495;/*APP_V*/
+const APP_V=1796851120;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 if(!OBS)document.body.classList.add('site');
@@ -1184,7 +1184,7 @@ function pubChrome(){const nav=document.querySelector('nav.chrome');if(!nav||$('
   if(PUBLIC)nav.insertAdjacentHTML('beforeend','<span class="pact"><a class="pbtn tw" id="pTw" target="_blank" rel="noopener" hidden><i class="ldot"></i><span>Watch</span></a><a class="pbtn dc" id="pDc" target="_blank" rel="noopener" hidden>'+ICO.dc+'<span>Discord</span></a></span>');
   const bl=PUBLIC?['bracket','squads','leaders','events'].map(k=>nav.querySelector('a[data-p='+k+']')).filter(Boolean):[...nav.querySelectorAll('a[data-g]')];
   document.body.insertAdjacentHTML('beforeend','<nav class="pbot" aria-label="Pages">'+bl.map(a=>a.outerHTML).join('')+'</nav>');
-  $('p-bracket').querySelector('.wrap').insertAdjacentHTML('afterbegin','<section id="hero" class="hero"></section>'+(PUBLIC?'<section id="endBox" class="endbox" hidden></section>':''));
+  $('p-bracket').querySelector('.wrap').insertAdjacentHTML('afterbegin','<section id="hero" class="hero"></section>'+(PUBLIC?'<section id="endBox" class="endbox" hidden></section>':''));heroFrame();
   if(PUBLIC)document.body.insertAdjacentHTML('beforeend','<footer id="pfoot" class="pfoot"></footer>');route();if(!PUBLIC)renderPub()}
 function pubStatus(){const ms=MODELS.filter(m=>m.type!=='msg');if(document.body.classList.contains('twlive'))return ['live','Live now'];
   if(ms.length&&ms.every(m=>m.complete))return ['done','Completed'];
@@ -1197,14 +1197,15 @@ function heroCard(){computeAll();const nw=nowInfo();
   const fe=[...MODELS].reverse().find(m=>m.type==='elim'&&m.complete);
   if(fe){useModel(fe);const c=champOf();computeAll();if(ok(c))return `<div class="hcl">Champion</div><div class="hcc">${logoImg(c)}<b class="metal pm1">${esc(nameOf(c))}</b></div><div class="hcf">${esc(S.title||'')}</div>`}
   return ''}
+function heroFrame(){const h=$('hero');if(!h||$('heroL'))return;h.innerHTML='<div class="hin"><div class="hl" id="heroL"></div><div class="hside"><div class="hcard" id="heroCard" hidden></div><div id="watchSlot"></div></div></div>';const w=$('watch');if(w&&PUBLIC)$('watchSlot').appendChild(w)}
 function renderPub(){if(OBS||!$('hero'))return;
   const eb=$('endBox');if(eb){const on=PUBREADY&&!ARCHVIEW&&endedNow();document.body.classList.toggle('ended',on);eb.hidden=!on;
     if(on){const L3=pubLinks();eb.innerHTML=`<img src="${SITE_LOGO}" alt=""><h1>${esc(S.title||'Tournament')}</h1><p>${esc(S.endMsg||'').replace(/\n/g,'<br>')}</p><div class="hbtns">${L3.tw?`<a class="hb pri" href="${esc(L3.tw)}" target="_blank" rel="noopener">${ICO.tw}Follow on Twitch</a>`:''}${L3.dc?`<a class="hb" href="${esc(L3.dc)}" target="_blank" rel="noopener">${ICO.dc}Join the Discord</a>`:''}</div>`}}const L2=pubLinks(),t=esc(S.title||'Tournament'),[sk,sl]=pubStatus();
   $('brandName').textContent=S.title||'Tournament';
   const tw=$('pTw'),dc=$('pDc');if(tw){tw.hidden=!L2.tw;tw.href=L2.tw||'#';tw.querySelector('span').textContent=sk==='live'?'Live':'Watch';dc.hidden=!L2.dc;dc.href=L2.dc||'#'}
   const md=MODELS[viewIndex()]||MODELS[0],card=heroCard();
-  $('hero').innerHTML=`<div class="hin"><div class="hl"><img class="hlogo" src="${SITE_LOGO}" alt="" onerror="this.remove()"><div class="htx"><span class="hchip ${sk}"><i class="ldot"></i>${sl}</span><h1>${t}</h1><p>${esc(md?subText(md):'')}</p>
-    <div class="hbtns">${L2.tw?`<a class="hb pri" href="${esc(L2.tw)}" target="_blank" rel="noopener">${ICO.tw}${sk==='live'?'Watch live':'Watch on Twitch'}</a>`:''}${L2.dc?`<a class="hb" href="${esc(L2.dc)}" target="_blank" rel="noopener">${ICO.dc}Join the Discord</a>`:''}</div></div></div>${card?`<div class="hcard">${card}</div>`:''}</div>`;
+  heroFrame();$('heroL').innerHTML=`<img class="hlogo" src="${SITE_LOGO}" alt="" onerror="this.remove()"><div class="htx"><span class="hchip ${sk}"><i class="ldot"></i>${sl}</span><h1>${t}</h1><p>${esc(md?subText(md):'')}</p>
+    <div class="hbtns">${L2.tw?`<a class="hb pri" href="${esc(L2.tw)}" target="_blank" rel="noopener">${ICO.tw}${sk==='live'?'Watch live':'Watch on Twitch'}</a>`:''}${L2.dc?`<a class="hb" href="${esc(L2.dc)}" target="_blank" rel="noopener">${ICO.dc}Join the Discord</a>`:''}</div></div>`;{const hc=$('heroCard');hc.innerHTML=card;hc.hidden=!card}
   if($('pfoot'))$('pfoot').innerHTML=`<div class="pfin"><a class="pfb" href="#bracket"><img src="${SITE_LOGO}" alt="" onerror="this.remove()"><b>${t}</b></a><div class="pfl">${L2.tw?`<a href="${esc(L2.tw)}" target="_blank" rel="noopener">${ICO.tw}Twitch</a>`:''}${L2.dc?`<a href="${esc(L2.dc)}" target="_blank" rel="noopener">${ICO.dc}Discord</a>`:''}</div><small>${S.site.host?'Hosted by '+esc(S.site.host)+' · ':''}© ${new Date().getFullYear()}</small><p class="pleg">${esc(S.title||'This site')} isn’t endorsed by Riot Games and doesn’t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p></div>`}
 function viewerBar(){return (PUBLIC&&!liveOn&&Date.now()<pubRawUntil?'<div class="vbar" style="color:var(--ac)">Live updates are paused for a few minutes (GitHub download limit). This page will catch up by itself.</div>':'')+`<div class="vbar"><span class="vb-d">Click an outlined match to see its player stats and map veto. Click a team name in the standings or leaderboard to see that team.</span><span class="vb-t">Tap an outlined match to see its player stats and map veto.</span></div>`}
 /* ---------- GitHub Pages viewer site ---------- */
@@ -1529,8 +1530,8 @@ function renderWatch(){const el=$('watch');if(!el)return;const e=PUBLIC&&!ARCHVI
   el.hidden=false;if(watchSrc===e.src){if(twOff)setOffline(true);return}watchSrc=e.src;twP=null;twOff=false;
   if(e.name==='Twitch'&&e.chan){el.innerHTML=`<div class="watch"><div class="wh"><h3>Watch live</h3><a href="${esc(e.link)}" target="_blank" rel="noopener">Open on Twitch</a></div><div class="wv"><div id="twp"></div><div class="woff" hidden></div></div></div>`;
     {let lo='1';try{lo=localStorage.getItem('tw-off')??'1'}catch(_){}if(lo!=='0')setOffline(true)}
-    twLoad().then(()=>{if(watchSrc!==e.src)return;twP=new Twitch.Player('twp',{channel:e.chan,parent:[location.hostname||'localhost'],muted:true,width:'100%',height:'100%'});
-      twP.addEventListener(Twitch.Player.OFFLINE,()=>{try{localStorage.setItem('tw-off','1')}catch(_){}setOffline(true)});twP.addEventListener(Twitch.Player.ONLINE,()=>{try{localStorage.setItem('tw-off','0')}catch(_){}setOffline(false)});twP.addEventListener(Twitch.Player.PLAYING,()=>{if(twOff){try{localStorage.setItem('tw-off','0')}catch(_){}setOffline(false)}})}).catch(()=>{twOff=false;{const c=el.querySelector('.woff'),h=el.querySelector('.wh h3');if(c)c.hidden=true;if(h)h.textContent='Watch live';el.classList.remove('isoff')}el.querySelector('#twp').innerHTML=`<iframe src="${esc(e.src)}" allow="autoplay; fullscreen" allowfullscreen title="Live stream"></iframe>`});return}
+    twLoad().then(()=>{if(watchSrc!==e.src)return;twP=new Twitch.Player('twp',{channel:e.chan,parent:[location.hostname||'localhost'],muted:true,autoplay:false,width:'100%',height:'100%'});
+      twP.addEventListener(Twitch.Player.OFFLINE,()=>{try{localStorage.setItem('tw-off','1')}catch(_){}setOffline(true);try{twP.pause()}catch(_){}});twP.addEventListener(Twitch.Player.ONLINE,()=>{try{localStorage.setItem('tw-off','0')}catch(_){}setOffline(false);try{twP.play()}catch(_){}});twP.addEventListener(Twitch.Player.PLAYING,()=>{if(twOff){try{localStorage.setItem('tw-off','0')}catch(_){}setOffline(false)}})}).catch(()=>{twOff=false;{const c=el.querySelector('.woff'),h=el.querySelector('.wh h3');if(c)c.hidden=true;if(h)h.textContent='Watch live';el.classList.remove('isoff')}el.querySelector('#twp').innerHTML=`<iframe src="${esc(e.src)}" allow="autoplay; fullscreen" allowfullscreen title="Live stream"></iframe>`});return}
   el.innerHTML=`<div class="watch"><div class="wh"><h3>Watch live</h3><a href="${esc(e.link)}" target="_blank" rel="noopener">Open on ${e.name}</a></div><div class="wv"><iframe src="${esc(e.src)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen title="Live stream"></iframe></div></div>`}
 function renderBoard(){if(!OBS&&(PUBREADY||!PUBLIC))setTimeout(renderPub);if(autoAdvance()){renderStreamCtl();renderStatsPage()}if(document.body.classList.contains('notyours'))return;computeAll();if(liveMode()&&OVMODE!=='bracket'&&renderOverlayMode()){renderPreview();return}$('stage').innerHTML=liveMode()?stageHTML(viewIndex(),true):(ARCHVIEW?'':VIEWER?viewerBar():nextNotice())+stageHTML(viewIndex(),false);fit();renderPreview();renderWatch()}
 let pend=false;
@@ -1905,6 +1906,13 @@ body.locked nav.chrome a[data-p]{display:none!important}
 .hcc{display:flex;align-items:center;justify-content:center;gap:12px}.hcc .lg{width:56px;height:56px}.hcc b{font-family:var(--hf);font-weight:var(--hw);font-size:28px;text-transform:uppercase}
 .public .vbar{font-size:12.5px;opacity:.8}
 .public .watch{max-width:960px;margin:28px auto 0}
+.hside{display:flex;gap:14px;align-items:stretch;flex-wrap:nowrap;flex:0 1 auto;margin-left:auto}
+.hside .hcard{flex:0 1 340px;min-width:270px;display:flex;flex-direction:column;justify-content:center}.hside .hcard[hidden]{display:none}
+#watchSlot{display:flex}#watchSlot #watch[hidden],.public #watch.isoff{display:none!important}
+#watchSlot .watch{margin:0;width:340px;max-width:100%;padding:10px 12px 12px;border-radius:16px;border:1px solid color-mix(in srgb,#ff4655 45%,var(--line));background:var(--panel);box-shadow:0 20px 50px -30px #ff4655}
+#watchSlot .wh{margin-bottom:8px}#watchSlot .wh h3{font-size:11px;display:flex;align-items:center;gap:7px;color:#ff6b78}#watchSlot .wh h3::before{content:'';width:7px;height:7px;border-radius:50%;background:#ff4655;animation:lpulse 1.6s ease-in-out infinite}
+#watchSlot .wh a{font-size:12px}
+@media(max-width:700px){.hside{width:100%;flex-wrap:wrap;margin-left:0}.hside .hcard,#watchSlot,#watchSlot .watch{flex:1 1 100%;width:100%}}
 .public{display:flex;flex-direction:column;min-height:100vh}.public>*{flex:none}.pfoot{border-top:1px solid var(--line);margin-top:auto!important;padding:26px max(3vw,14px) 34px}
 .pfin{max-width:1400px;margin:0 auto;display:flex;align-items:center;gap:14px 28px;flex-wrap:wrap}
 .pfb{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-family:var(--hf);font-weight:var(--hw);text-transform:uppercase}

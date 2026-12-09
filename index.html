@@ -612,7 +612,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796849487;/*APP_V*/
+const APP_V=1796850150;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 if(!OBS)document.body.classList.add('site');
@@ -1206,7 +1206,7 @@ function renderPub(){if(OBS||!$('hero'))return;
   $('hero').innerHTML=`<div class="hin"><div class="hl"><img class="hlogo" src="${SITE_LOGO}" alt="" onerror="this.remove()"><div class="htx"><span class="hchip ${sk}"><i class="ldot"></i>${sl}</span><h1>${t}</h1><p>${esc(md?subText(md):'')}</p>
     <div class="hbtns">${L2.tw?`<a class="hb pri" href="${esc(L2.tw)}" target="_blank" rel="noopener">${ICO.tw}${sk==='live'?'Watch live':'Watch on Twitch'}</a>`:''}${L2.dc?`<a class="hb" href="${esc(L2.dc)}" target="_blank" rel="noopener">${ICO.dc}Join the Discord</a>`:''}</div></div></div>${card?`<div class="hcard">${card}</div>`:''}</div>`;
   if($('pfoot'))$('pfoot').innerHTML=`<div class="pfin"><a class="pfb" href="#bracket"><img src="${SITE_LOGO}" alt="" onerror="this.remove()"><b>${t}</b></a><div class="pfl">${L2.tw?`<a href="${esc(L2.tw)}" target="_blank" rel="noopener">${ICO.tw}Twitch</a>`:''}${L2.dc?`<a href="${esc(L2.dc)}" target="_blank" rel="noopener">${ICO.dc}Discord</a>`:''}</div><small>${S.site.host?'Hosted by '+esc(S.site.host)+' · ':''}© ${new Date().getFullYear()}</small><p class="pleg">${esc(S.title||'This site')} isn’t endorsed by Riot Games and doesn’t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p></div>`}
-function viewerBar(){return (PUBLIC&&Date.now()<pubRawUntil?'<div class="vbar" style="color:var(--ac)">Live updates are paused for a few minutes (GitHub download limit). This page will catch up by itself.</div>':'')+`<div class="vbar"><span class="vb-d">Click an outlined match to see its player stats and map veto. Click a team name in the standings or leaderboard to see that team.</span><span class="vb-t">Tap an outlined match to see its player stats and map veto.</span></div>`}
+function viewerBar(){return (PUBLIC&&!liveOn&&Date.now()<pubRawUntil?'<div class="vbar" style="color:var(--ac)">Live updates are paused for a few minutes (GitHub download limit). This page will catch up by itself.</div>':'')+`<div class="vbar"><span class="vb-d">Click an outlined match to see its player stats and map veto. Click a team name in the standings or leaderboard to see that team.</span><span class="vb-t">Tap an outlined match to see its player stats and map veto.</span></div>`}
 /* ---------- GitHub Pages viewer site ---------- */
 const GK='bracket-gh',GBR='bracket-data';let gh={repo:'',token:'',auto:true};try{Object.assign(gh,JSON.parse(localStorage.getItem(GK)||'{}'))}catch(e){}
 const saveGh=()=>{try{localStorage.setItem(GK,JSON.stringify(gh))}catch(e){}};
@@ -1315,8 +1315,8 @@ async function publicPoll(){clearTimeout(pubTimer);if(document.hidden){pubTimer=
     else{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(r.ok)txt=await r.text();else note='No bracket data found next to this page.'}}
   catch(e){if(!pubLast)note='Could not load the bracket. Check your connection.'}
   await pubApply(txt,note);
-  document.documentElement.classList.remove('boot');pubTimer=setTimeout(publicPoll,liveOn?60000:Date.now()<pubRawUntil?30000:4000)}
-let pubAt=0,liveOn=false,liveWs=null,liveRetry=2000,livePing=null;
+  document.documentElement.classList.remove('boot');pubTimer=setTimeout(publicPoll,liveOn?300000:Date.now()<pubRawUntil?30000:4000)}
+var pubAt=0,liveOn=false,liveWs=null,liveRetry=2000,livePing=null;
 async function pubApply(txt,note){
   if(txt){let at=0;try{at=+JSON.parse(txt)._at||0}catch(_){}if(at&&pubAt&&at<pubAt)return;if(at)pubAt=at}
   if(txt&&txt!==pubLast&&ARCHVIEW){pubLast=txt;try{LIVE_S=normalize(JSON.parse(txt))}catch(e){}}
@@ -1327,9 +1327,9 @@ function liveBase(){const h=location.hostname;if(/(^|\.)github\.io$/.test(h))ret
 async function liveFetch(){const b=liveBase();if(!b)return;try{const r=await fetch(b+'/live/state',{cache:'no-store'});if(r.ok){const t=await r.text();if(t&&t!=='{}')await pubApply(t,'');document.documentElement.classList.remove('boot')}}catch(_){}}
 function liveConnect(){const b=liveBase();if(!b||typeof WebSocket==='undefined')return;
   let ws;try{ws=new WebSocket(b.replace(/^http/,'ws')+'/live/ws')}catch(_){return}liveWs=ws;
-  ws.onopen=()=>{liveOn=true;liveRetry=2000;clearInterval(livePing);livePing=setInterval(()=>{try{ws.send('ping')}catch(_){}},30000)};
+  ws.onopen=()=>{liveOn=true;liveRetry=2000;if(PUBREADY)renderBoard();clearInterval(livePing);livePing=setInterval(()=>{try{ws.send('ping')}catch(_){}},30000)};
   ws.onmessage=async ev=>{if(ev.data==='pong')return;let m;try{m=JSON.parse(ev.data)}catch(_){return}if(m&&typeof m.data==='string')await pubApply(m.data,'');else if(m&&m.v)await liveFetch();document.documentElement.classList.remove('boot')};
-  ws.onclose=()=>{if(liveWs!==ws)return;liveOn=false;clearInterval(livePing);setTimeout(liveConnect,liveRetry);liveRetry=Math.min(liveRetry*2,30000)}}
+  ws.onclose=()=>{if(liveWs!==ws)return;liveOn=false;clearTimeout(pubTimer);pubTimer=setTimeout(publicPoll,3000);clearInterval(livePing);setTimeout(liveConnect,liveRetry);liveRetry=Math.min(liveRetry*2,30000)}}
 document.addEventListener('visibilitychange',()=>{if(PUBLIC&&!document.hidden)publicPoll()});setInterval(()=>{if(PUBLIC)renderPub()},60000);
 
 async function initCloud(){if(PUBLIC){VIEWER=true;document.body.classList.add('viewer','public');const ea=document.querySelector('nav a[data-p=events]');if(ea)ea.textContent='Past events';route();

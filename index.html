@@ -317,6 +317,12 @@ body.viewer .aonly,body:not(.viewer) .vonly{display:none}
 .tvx h3{font-family:var(--bf);font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--hd);margin:4px 0 8px;text-transform:uppercase}
 .trr{grid-column:3/5}.tagin{text-transform:uppercase;text-align:center;font-weight:700;letter-spacing:.04em}.rost{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:2px}.rost span{font-size:12px;font-weight:600;color:var(--mute);background:var(--box);border:1px solid var(--line);border-radius:4px;padding:2px 7px}
 .watch{margin-top:18px;background:var(--panel);border:var(--bw) solid var(--ac);border-radius:var(--rp);padding:14px 16px 16px;max-width:1100px}.wh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}.wh h3{font-family:var(--bf);font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--hd)}.wh a{color:var(--mute);font-size:13px;font-weight:600}.wv{position:relative;aspect-ratio:16/9;border-radius:calc(var(--rb) + 2px);overflow:hidden;background:#000}.wv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#twp{position:absolute;inset:0}.isoff #twp{visibility:hidden}
+.woff{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;background:var(--panel)}.woff[hidden]{display:none}
+.woff img{max-width:min(80%,520px);max-height:55%;object-fit:contain;border-radius:var(--rb)}
+.wom{font-size:clamp(15px,2.2vw,22px);font-weight:700;color:var(--ink);margin:0;white-space:pre-line}
+.won{display:flex;flex-direction:column;gap:4px;align-items:center}.won small{color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:12px}
+.won b{display:flex;align-items:center;gap:8px;font-family:var(--hf);font-weight:var(--hw);text-transform:uppercase;font-size:clamp(16px,2.4vw,26px)}.won b i{font-style:normal;color:var(--mute);font-size:.7em}.won .lg{width:1.4em;height:1.4em}
 #watch[hidden]{display:none}body.obslive #watch{display:none}
 .m.ffm .sc{font-weight:800;letter-spacing:.02em}.m.ffm .s.lose .sc{color:var(--mute)}
 .m.bad{outline:2px dashed #fbbf24;outline-offset:2px}.ffsel{width:auto;min-width:0;max-width:210px}
@@ -523,7 +529,12 @@ nav a{padding-left:10px;padding-right:10px}
   <div class="card"><h3>Stream on the viewer website</h3>
     <p class="hint" style="margin-top:0">Shows your stream under the bracket on the viewer website. Paste a Twitch channel (name or link), a YouTube video or live link, or a YouTube channel ID (starts with UC). Leave it empty to hide it.</p>
     <label class="f">Stream<input type="text" id="streamUrl" placeholder="twitch.tv/yourchannel" autocomplete="off" spellcheck="false"></label>
-    <p class="hint" id="streamMsg"></p></div>
+    <p class="hint" id="streamMsg"></p>
+    <h3 style="margin-top:14px;font-size:14px">When the stream is offline</h3>
+    <p class="hint" style="margin-top:0">Twitch only: when your channel isn't live, viewers see this instead of the empty player. It switches to the stream by itself when you go live.</p>
+    <label class="f">Message<textarea id="offMsg" rows="2" maxlength="300" placeholder="We're on a break. Back soon!"></textarea></label>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="offNext"> Show the next match and its time</label>
+    <div class="row" style="margin-top:8px"><label class="btn" style="display:inline-flex;align-items:center">Upload image<input type="file" accept="image/*" id="offImg" hidden></label><button class="btn" id="offImgRm">Remove image</button></div></div>
   <div class="card" id="ghOff" hidden><h3>Public viewer site</h3><p class="hint" style="margin:0">Publishing to GitHub works from the app on your PC (bracket-live.html), not from this page.</p></div>
   <div class="card"><h3>Setup code</h3>
     <p class="hint" style="margin-top:0">Copies the whole tournament as text so you can load it on another computer or give it to a co-organizer. Their copy won't stay in sync with yours. For safekeeping, use Setup → Backup instead.</p>
@@ -543,7 +554,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796791922;/*APP_V*/
+const APP_V=1796792538;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 const OVMODE=/[?&]games\b/.test(location.search)?'games':/[?&]nowbox\b/.test(location.search)?'nowbox':/[?&]now\b/.test(location.search)?'now':/[?&]board\b/.test(location.search)?'board':'bracket';
@@ -589,6 +600,7 @@ function normalize(d){
   const s=fresh();d=d&&typeof d==='object'?d:{};
   for(const k of ['title','subtitle','count','showScores','obsStage'])if(d[k]!=null)s[k]=d[k];
   s.stream=typeof d.stream==='string'?d.stream.slice(0,200):'';
+  {const o=d.offline&&typeof d.offline==='object'?d.offline:{};s.offline={msg:typeof o.msg==='string'?o.msg.slice(0,300):'',img:typeof o.img==='string'&&/^data:image\//.test(o.img)?o.img:'',next:o.next!==false}}
   s.roster=Array.isArray(d.roster)?d.roster.slice(0,400).filter(r=>r&&typeof r==='object').map(r=>({team:String(r.team||'').slice(0,40),riot:String(r.riot||'').slice(0,40),name:String(r.name||'').slice(0,40)})).filter(r=>r.riot||r.name):[];
   for(const k of ['now','board'])if(d[k]&&typeof d[k]==='object')Object.assign(s[k],d[k]);
   Object.assign(s.theme,d.theme||{});['liveC','winC','headC','gpC'].forEach(k=>{if(!/^#[0-9a-f]{6}$/i.test(s.theme[k]||''))s.theme[k]=s.theme.accent});['gpVsC','gpLbC'].forEach(k=>{if(!/^#[0-9a-f]{6}$/i.test(s.theme[k]||''))s.theme[k]=s.theme.liveC});if(!s.theme.hc1){s.theme.showLosses=false;s.theme.showCounts=false;s.theme.hc1=1}Object.assign(s.labels,d.labels||{});
@@ -1318,12 +1330,19 @@ function streamEmbed(v){v=(v||'').trim();if(!v)return null;let m;const host=loca
   if((m=/(?:youtube\.com\/channel\/)?\b(UC[\w-]{22})\b/.exec(v)))return {src:`https://www.youtube.com/embed/live_stream?channel=${m[1]}&autoplay=1&mute=1`,link:`https://www.youtube.com/channel/${m[1]}/live`,name:'YouTube'};
   if(/youtube\.com|youtu\.be/i.test(v))return {err:'That YouTube link can\u2019t be shown on a website. Use the video\u2019s link (watch?v=\u2026) or your channel ID (starts with UC).'};
   m=/^(?:https?:\/\/)?(?:www\.|m\.)?(?:twitch\.tv\/)?([a-z0-9_]{3,25})\/?$/i.exec(v);
-  if(m)return {src:`https://player.twitch.tv/?channel=${m[1].toLowerCase()}&parent=${encodeURIComponent(host)}&muted=true`,link:`https://www.twitch.tv/${m[1].toLowerCase()}`,name:'Twitch'};
+  if(m)return {src:`https://player.twitch.tv/?channel=${m[1].toLowerCase()}&parent=${encodeURIComponent(host)}&muted=true`,link:`https://www.twitch.tv/${m[1].toLowerCase()}`,name:'Twitch',chan:m[1].toLowerCase()};
   return {err:'Could not read that. Paste a Twitch channel name or link, or a YouTube link.'}}
-let watchSrc='';
+let watchSrc='',twP=null,twOff=false;
+function offlineHTML(){const o=S.offline||{},nx=o.next!==false?upcoming().find(x=>x.rd):null,md=nx&&MODELS[nx.si];
+  return `${o.img?`<img alt="" src="${esc(o.img)}">`:''}${o.msg?`<p class="wom">${esc(o.msg)}</p>`:''}${nx?`<div class="won"><small>Next up${nx.tm?' \u00b7 '+esc(fmtTime(nx.tm)):''}</small><b>${logoImg(nx.ts[0])}${esc(nameOf(nx.ts[0]))} <i>vs</i> ${esc(nameOf(nx.ts[1]))}${logoImg(nx.ts[1])}</b><small>${esc(md?md.st.name:'')}</small></div>`:''}${!o.img&&!o.msg&&!nx?'<p class="wom">The stream is offline right now.</p>':''}`}
+function setOffline(off){twOff=off;const el=$('watch');if(!el)return;const c=el.querySelector('.woff'),h=el.querySelector('.wh h3');if(c){c.hidden=!off;if(off)c.innerHTML=offlineHTML()}if(h)h.textContent=off?'Stream offline':'Watch live';el.classList.toggle('isoff',off)}
+function twLoad(){return window.Twitch&&Twitch.Player?Promise.resolve():new Promise((res,rej)=>{let sc=document.getElementById('twjs');if(!sc){sc=document.createElement('script');sc.id='twjs';sc.src='https://player.twitch.tv/js/embed/v1.js';document.head.appendChild(sc)}sc.addEventListener('load',()=>res());sc.addEventListener('error',rej)})}
 function renderWatch(){const el=$('watch');if(!el)return;const e=PUBLIC&&!ARCHVIEW&&!liveMode()?streamEmbed(S.stream):null;
   if(!e||!e.src){if(watchSrc){el.innerHTML='';watchSrc=''}el.hidden=true;return}
-  el.hidden=false;if(watchSrc===e.src)return;watchSrc=e.src;
+  el.hidden=false;if(watchSrc===e.src){if(twOff)setOffline(true);return}watchSrc=e.src;twP=null;twOff=false;
+  if(e.name==='Twitch'&&e.chan){el.innerHTML=`<div class="watch"><div class="wh"><h3>Watch live</h3><a href="${esc(e.link)}" target="_blank" rel="noopener">Open on Twitch</a></div><div class="wv"><div id="twp"></div><div class="woff" hidden></div></div></div>`;
+    twLoad().then(()=>{if(watchSrc!==e.src)return;twP=new Twitch.Player('twp',{channel:e.chan,parent:[location.hostname||'localhost'],muted:true,width:'100%',height:'100%'});
+      twP.addEventListener(Twitch.Player.OFFLINE,()=>setOffline(true));twP.addEventListener(Twitch.Player.ONLINE,()=>setOffline(false))}).catch(()=>{el.querySelector('#twp').innerHTML=`<iframe src="${esc(e.src)}" allow="autoplay; fullscreen" allowfullscreen title="Live stream"></iframe>`});return}
   el.innerHTML=`<div class="watch"><div class="wh"><h3>Watch live</h3><a href="${esc(e.link)}" target="_blank" rel="noopener">Open on ${e.name}</a></div><div class="wv"><iframe src="${esc(e.src)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen title="Live stream"></iframe></div></div>`}
 function renderBoard(){if(autoAdvance()){renderStreamCtl();renderStatsPage()}if(document.body.classList.contains('notyours'))return;computeAll();if(liveMode()&&OVMODE!=='bracket'&&renderOverlayMode()){renderPreview();return}$('stage').innerHTML=liveMode()?stageHTML(viewIndex(),true):(ARCHVIEW?'':VIEWER?viewerBar():nextNotice())+stageHTML(viewIndex(),false);fit();renderPreview();renderWatch()}
 let pend=false;
@@ -1354,7 +1373,7 @@ function renderTeams(){
       <label class="lgb" title="Upload logo">${t.logo?`<img alt="" src="${esc(t.logo)}">`:'+ Logo'}<input type="file" accept="image/*" data-logo="${i}" hidden></label>
       <input class="inp" type="text" data-name="${i}" value="${esc(t.name)}" placeholder="Team ${i+1}" aria-label="Team ${i+1} name" maxlength="40"><input class="inp tagin" type="text" data-tag="${i}" value="${esc(t.tag||'')}" placeholder="${esc(autoTag(t.name||'Team '+(i+1)))}" maxlength="5" aria-label="Team ${i+1} tag" title="Short tag shown on the games panel, like TRK">
       <div class="tbtn"><button data-up="${i}" aria-label="Move up" ${i?'':'disabled'}>↑</button><button data-dn="${i}" aria-label="Move down" ${i<S.count-1?'':'disabled'}>↓</button>${t.logo?`<button data-rm="${i}">Remove logo</button>`:''}</div>${(()=>{const r=rosterOf(i);return r.length?`<div class="rost trr">${r.map(p=>`<span title="${esc(p.riot)}">${esc(p.name||p.riot)}</span>`).join('')}</div>`:''})()}</div>`}).join('')}
-function syncControls(){if($('streamUrl')){$('streamUrl').value=S.stream||'';streamMsg()}
+function syncControls(){if($('offMsg')){const o=S.offline||{};$('offMsg').value=o.msg||'';$('offNext').checked=o.next!==false}if($('streamUrl')){$('streamUrl').value=S.stream||'';streamMsg()}
   $('title').value=S.title;$('subtitle').value=S.subtitle;$('count').value=S.count;$('showSc').checked=S.showScores;
   computeAll();renderRoad();
   document.querySelectorAll('[data-th]').forEach(el=>{const v=S.theme[el.dataset.th];if(el.type==='checkbox')el.checked=!!v;else el.value=v;
@@ -1512,6 +1531,10 @@ $('copyCode').onclick=()=>{const c=enc();$('code').value=c;
   navigator.clipboard.writeText(c).then(()=>$('codeMsg').textContent='Copied.',()=>{$('code').select();$('codeMsg').textContent='Copy the code above (Ctrl+C).'})};
 function streamMsg(){const e=streamEmbed(S.stream),m=$('streamMsg');if(m)m.textContent=!S.stream?'':e&&e.err?e.err:`Viewers will see ${e.name} under the bracket.`}
 $('streamUrl').addEventListener('input',e=>{S.stream=e.target.value.trim().slice(0,200);streamMsg();schedule()});
+$('offMsg').addEventListener('input',e=>{S.offline.msg=e.target.value.slice(0,300);schedule()});
+$('offNext').addEventListener('change',e=>{S.offline.next=e.target.checked;schedule()});
+$('offImg').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,960/im.width,540/im.height),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let u=c.toDataURL('image/webp',.85);if(!/^data:image\/webp/.test(u))u=c.toDataURL('image/jpeg',.85);S.offline.img=u;schedule()};im.src=r.result};r.readAsDataURL(f)});
+$('offImgRm').onclick=()=>{S.offline.img='';schedule()};
 /* ---------- player sheet (Google Sheets CSV) ---------- */
 const SHK='bracket-sheet';let sheetUrl='';try{sheetUrl=localStorage.getItem(SHK)||''}catch(e){}
 function csvParse(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];

@@ -132,7 +132,7 @@ nav .btn.ico{font-size:18px;line-height:1;padding:8px 12px}
 .fb .s{height:calc(var(--rh) + 8px)}
 .ifn{font-size:12px;color:var(--mute);text-align:center}
 .tsl{display:flex;flex-direction:column;gap:7px;border-top:1px solid var(--line);padding-top:12px}
-.tsr{display:grid;grid-template-columns:30px minmax(0,1fr) auto 40px;gap:8px;align-items:center}
+.tsr{display:grid;grid-template-columns:30px minmax(0,1fr) 54px;gap:8px;align-items:center}
 .tsr>i{font-style:normal;font-family:var(--hf);font-weight:var(--hw);font-size:20px;line-height:1;text-align:center;color:var(--mute)}
 .tsr>span{display:flex;align-items:center;gap:7px;min-width:0;font-weight:700;font-size:13px;text-transform:uppercase}
 .tsr>span .lg{width:20px;height:20px;flex:0 0 auto}
@@ -140,7 +140,8 @@ nav .btn.ico{font-size:18px;line-height:1;padding:8px 12px}
 .tsr>b{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--mute);text-align:right;white-space:nowrap}
 .tsr>b.tsrt{font-size:14px;color:var(--ink)}
 .tsr.tsh>b{font-size:10px;letter-spacing:.06em}
-.tsr .metal{color:var(--pc)}
+.tsr .metal{color:var(--pc)}.tsr>span em{display:block;min-width:0}.tsr>span em>span{display:inline}
+.ovts{position:relative}.ovts>.tsb{position:absolute;inset:0;display:flex;flex-direction:column;margin:0;overflow:hidden}.ovts .tsl{flex:1 1 auto;justify-content:space-evenly}
 .pl{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
 .pl div{display:grid;grid-template-columns:58px 1fr;align-items:center;gap:8px}
 .pl b{font-family:var(--hf);font-weight:var(--hw);font-size:26px;line-height:1;text-transform:uppercase}
@@ -598,7 +599,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796807895;/*APP_V*/
+const APP_V=1796808700;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 if(!OBS)document.body.classList.add('site');
@@ -871,8 +872,8 @@ function tierHTML(ti){
   return `<section class="tier" style="--bc:${bc}"><div class="tl"><h2>${esc(tr.name)} ${esc(l.bracket)}</h2>${th.showLosses?`<b>${esc(losses)}</b>`:''}${th.showCounts?`<small>${n} ${esc(l.matches)}</small>`:''}</div>${tr.rounds.length>2?'<div class="swp">Swipe sideways for later rounds \u2192</div>':''}<div class="tb"><div class="cv" style="width:${W}px;height:${H+HD}px"><svg width="${W}" height="${H+HD}" fill="none" stroke-width="${th.lineW}">${paths}</svg>${heads}${boxes}</div></div></section>`}
 function place(n,t,fb){const k=n===L().p1?1:n===L().p2?2:n===L().p3?3:0;return `<div${k?` class="pc${k}"`:''}><b>${esc(n)}</b>${ok(t)?`<span>${logoImg(t)}<em class="${k&&CMD&&CMD.places&&CMD.places[t]===k?'solid pm'+k:''}">${esc(nameOf(t))}</em></span>`:`<span class="tbd">${esc(fb)}</span>`}</div>`}
 function topStatsHTML(){const rows=leaderRows('r',10,1);if(!rows.length)return '';
-  return `<div class="fb tsb"><h3>${esc(L().topStats||'Stats leaders')}</h3><div class="tsl"><div class="tsr tsh"><i></i><span></span><b>K / D / A</b><b>R</b></div>${rows.map((o,i)=>{const m=i<3?` metal pm${i+1}`:'';
-    return `<div class="tsr"><i class="${m.trim()}">${i+1}</i><span class="tlink" data-team="${o.team}">${logoImg(o.team)}<em class="${m.trim()}" title="${esc(o.n)}">${esc(o.n)}</em></span><b>${o.k}/${o.d}/${o.a}</b><b class="tsrt">${o.r.toFixed(2)}</b></div>`}).join('')}</div></div>`}
+  return `<div class="fb tsb"><h3>${esc(L().topStats||'Stats leaders')}</h3><div class="tsl"><div class="tsr tsh"><i></i><span></span><b>Rating</b></div>${rows.map((o,i)=>{const m=i<3?` metal pm${i+1}`:'';
+    return `<div class="tsr"><i class="${m.trim()}">${i+1}</i><span class="tlink" data-team="${o.team}">${logoImg(o.team)}<em title="${esc(o.n)}"><span class="${m.trim()}">${esc(o.n)}</span></em></span><b class="tsrt">${o.r.toFixed(2)}</b></div>`}).join('')}</div></div>`}
 function finalsHTML(){
   const k=CK,l=L(),pl=S.theme.showPlaces;let h='';
   if(k===1){const fm=FIN.lastM(0),champ=team(FIN.win[0]),ru=loserOf(fm),fw=`${l.final} ${l.winner}`;
@@ -1422,7 +1423,9 @@ function renderStreamCtl(){if(!$('p-stream').classList.contains('on')||VIEWER)re
   document.querySelectorAll('.obsurl').forEach(el=>{const q=el.dataset.ov;const sz=el.dataset.size||'1920\u00d71080';el.innerHTML=location.protocol==='file:'?`<p class="hint" style="margin:0 0 6px">In OBS add a new Browser source, <b>uncheck Local file</b>, paste this into URL, and set the size to <b>${sz}</b>.${el.dataset.size?' Then drag it into the box on your scene; it fills whatever size you give it.':''} It updates live through the same OBS link.</p><code>${esc(obsUrl(q))}</code><button class="btn" data-copyurl="${q}" style="margin-top:6px">Copy OBS address</button>`:'<p class="hint" style="margin:0">Open the app on your PC to get the OBS address for this overlay.</p>'})}
 
 /* ---------- render ---------- */
-function fitStage(el,W,H){const t=S.theme,p=+t.obsPad;el.style.transform='';
+function fitTs(){const b=document.querySelector('.ovts .tsb');if(!b)return;const l=b.querySelector('.tsl');if(!l)return;l.style.zoom=1;
+  for(let k=0;k<3;k++){const o=b.scrollHeight-b.clientHeight;if(o<=1)break;const z=+l.style.zoom||1;l.style.zoom=Math.max(.4,z*(l.offsetHeight-o-2)/l.offsetHeight).toFixed(3)}}
+function fitStage(el,W,H){fitTs();const t=S.theme,p=+t.obsPad;el.style.transform='';
   const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)return;
   const s=Math.min(t.obsMax/100,(W-2*p)/w,(H-2*p)/h);const al=+((S.stages[viewIndex()]||{}).ovAlign)||0,x=al===1?p:al===2?Math.max(p,W-w*s-p):Math.max(p,(W-w*s)/2),y=Math.max(p,(H-h*s)/2);
   el.style.transform=`translate(${x}px,${y}px) scale(${s})`}
@@ -1739,7 +1742,7 @@ try{document.fonts.ready.then(()=>{if(MODELS.length)renderBoard();else{fit();ren
 syncControls();applyTheme();applyMode();renderBoard();renderRoad();save();
 initGH();if(!OBS&&!PUBLIC)pubChrome();initCloud();document.documentElement.classList.remove('boot');
 /* long team names scroll to show the whole name, then jump back to the start */
-const MQSEL='.n>span:not(.tbd),.sr>span>span,.npt b,.npbt b';let mqRaf=0;
+const MQSEL='.tsr>span>em,.n>span:not(.tbd),.sr>span>span,.npt b,.npbt b';let mqRaf=0;
 function applyMarquee(){mqRaf=0;document.querySelectorAll(MQSEL).forEach(el=>{let mq=el.firstElementChild&&el.firstElementChild.classList.contains('mq')?el.firstElementChild:null;
     if(!mq){if(!el.textContent.trim())return;const rg=document.createRange();rg.selectNodeContents(el);const tw=rg.getBoundingClientRect().width,bw=el.getBoundingClientRect().width;if(el.scrollWidth<=el.clientWidth&&tw<=bw+0.25)return;mq=document.createElement('span');mq.className='mq';while(el.firstChild)mq.appendChild(el.firstChild);el.appendChild(mq);el.classList.add('mqon')}
     const sc=el.offsetWidth?el.getBoundingClientRect().width/el.offsetWidth:1,d=(el.getBoundingClientRect().width-mq.getBoundingClientRect().width)/(sc||1);if(d>=-0.25){el.classList.remove('mqon');while(mq.firstChild)el.insertBefore(mq.firstChild,mq);mq.remove();return}

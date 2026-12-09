@@ -360,7 +360,7 @@ body.viewer .aonly,body:not(.viewer) .vonly{display:none}
 .trr{grid-column:3/5}.tagin{text-transform:uppercase;text-align:center;font-weight:700;letter-spacing:.04em}.rost{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:2px}.rost span{font-size:12px;font-weight:600;color:var(--mute);background:var(--box);border:1px solid var(--line);border-radius:4px;padding:2px 7px}
 .watch{margin-top:18px;background:var(--panel);border:var(--bw) solid var(--ac);border-radius:var(--rp);padding:14px 16px 16px;max-width:1100px}.wh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}.wh h3{font-family:var(--bf);font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--hd)}.wh a{color:var(--mute);font-size:13px;font-weight:600}.wv{position:relative;aspect-ratio:16/9;border-radius:calc(var(--rb) + 2px);overflow:hidden;background:#000}.wv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #twp{position:absolute;inset:0}.isoff #twp{visibility:hidden}
-.woff{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;background:var(--panel)}.woff[hidden]{display:none}
+.woff{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;background:var(--panel)}.woff[hidden]{display:none}#twp,#twp iframe{background:#000}
 .woff img{max-width:min(80%,520px);max-height:55%;object-fit:contain;border-radius:var(--rb)}
 .wom{font-size:clamp(15px,2.2vw,22px);font-weight:700;color:var(--ink);margin:0;white-space:pre-line}
 .won{display:flex;flex-direction:column;gap:4px;align-items:center}.won small{color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:12px}
@@ -603,7 +603,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796814323;/*APP_V*/
+const APP_V=1796814828;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 if(!OBS)document.body.classList.add('site');
@@ -1468,8 +1468,9 @@ function renderWatch(){const el=$('watch');if(!el)return;const e=PUBLIC&&!ARCHVI
   if(!e||!e.src){if(watchSrc){el.innerHTML='';watchSrc=''}el.hidden=true;return}
   el.hidden=false;if(watchSrc===e.src){if(twOff)setOffline(true);return}watchSrc=e.src;twP=null;twOff=false;
   if(e.name==='Twitch'&&e.chan){el.innerHTML=`<div class="watch"><div class="wh"><h3>Watch live</h3><a href="${esc(e.link)}" target="_blank" rel="noopener">Open on Twitch</a></div><div class="wv"><div id="twp"></div><div class="woff" hidden></div></div></div>`;
+    {let lo='1';try{lo=localStorage.getItem('tw-off')??'1'}catch(_){}if(lo!=='0')setOffline(true)}
     twLoad().then(()=>{if(watchSrc!==e.src)return;twP=new Twitch.Player('twp',{channel:e.chan,parent:[location.hostname||'localhost'],muted:true,width:'100%',height:'100%'});
-      twP.addEventListener(Twitch.Player.OFFLINE,()=>setOffline(true));twP.addEventListener(Twitch.Player.ONLINE,()=>setOffline(false))}).catch(()=>{el.querySelector('#twp').innerHTML=`<iframe src="${esc(e.src)}" allow="autoplay; fullscreen" allowfullscreen title="Live stream"></iframe>`});return}
+      twP.addEventListener(Twitch.Player.OFFLINE,()=>{try{localStorage.setItem('tw-off','1')}catch(_){}setOffline(true)});twP.addEventListener(Twitch.Player.ONLINE,()=>{try{localStorage.setItem('tw-off','0')}catch(_){}setOffline(false)});twP.addEventListener(Twitch.Player.PLAYING,()=>{if(twOff){try{localStorage.setItem('tw-off','0')}catch(_){}setOffline(false)}})}).catch(()=>{setOffline(false);el.querySelector('#twp').innerHTML=`<iframe src="${esc(e.src)}" allow="autoplay; fullscreen" allowfullscreen title="Live stream"></iframe>`});return}
   el.innerHTML=`<div class="watch"><div class="wh"><h3>Watch live</h3><a href="${esc(e.link)}" target="_blank" rel="noopener">Open on ${e.name}</a></div><div class="wv"><iframe src="${esc(e.src)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen title="Live stream"></iframe></div></div>`}
 function renderBoard(){if(!OBS&&(PUBREADY||!PUBLIC))setTimeout(renderPub);if(autoAdvance()){renderStreamCtl();renderStatsPage()}if(document.body.classList.contains('notyours'))return;computeAll();if(liveMode()&&OVMODE!=='bracket'&&renderOverlayMode()){renderPreview();return}$('stage').innerHTML=liveMode()?stageHTML(viewIndex(),true):(ARCHVIEW?'':VIEWER?viewerBar():nextNotice())+stageHTML(viewIndex(),false);fit();renderPreview();renderWatch()}
 let pend=false;

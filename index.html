@@ -269,6 +269,10 @@ body.obslive .wrap{padding:0}
 body.obslive{overflow:hidden}
 @media(max-width:900px){#stage:not(.ov) .board{flex-direction:column}#stage:not(.ov) .board>.fins{flex:1 1 auto}#stage:not(.ov) .fins{flex-direction:row;flex-wrap:wrap}#stage:not(.ov) .fb{flex:1 1 240px}}
 .vb-t,.swp{display:none}
+.mqon{text-overflow:clip!important}
+.mq{display:inline-block;vertical-align:top;white-space:nowrap;will-change:transform;animation:mqscroll var(--mqt,8s) linear infinite}
+@keyframes mqscroll{0%,18%{transform:translateX(0)}62%,82%{transform:translateX(var(--mqd,0))}82.01%,100%{transform:translateX(0)}}
+@media (prefers-reduced-motion:reduce){.mq{animation:none}}
 .gpw{position:absolute;left:0;top:0;width:360px;height:480px;transform-origin:0 0}
 .gp{width:360px;height:480px;box-sizing:border-box;padding:14px 30px 18px 14px;display:flex;flex-direction:column;font-family:var(--hf)}
 .gpr{position:relative;display:grid;grid-template-columns:1fr 54px 1fr;align-items:center;padding:12px 0 14px;border-bottom:3px solid var(--ac)}
@@ -1575,6 +1579,16 @@ function applyMode(){const live=liveMode();document.body.classList.toggle('ovnow
 try{document.fonts.ready.then(()=>{if(MODELS.length)renderBoard();else{fit();renderPreview()}})}catch(e){}
 syncControls();applyTheme();applyMode();renderBoard();renderRoad();save();
 initGH();initCloud();
+/* long team names scroll to show the whole name, then jump back to the start */
+const MQSEL='.n>span:not(.tbd),.sr>span>span,.npt b,.npbt b';let mqRaf=0;
+function applyMarquee(){mqRaf=0;document.querySelectorAll(MQSEL).forEach(el=>{let mq=el.firstElementChild&&el.firstElementChild.classList.contains('mq')?el.firstElementChild:null;
+    if(!mq){if(el.scrollWidth<=el.clientWidth+1||!el.textContent.trim())return;mq=document.createElement('span');mq.className='mq';while(el.firstChild)mq.appendChild(el.firstChild);el.appendChild(mq);el.classList.add('mqon')}
+    const d=el.clientWidth-mq.offsetWidth;if(d>=-1){el.classList.remove('mqon');while(mq.firstChild)el.insertBefore(mq.firstChild,mq);mq.remove();return}
+    mq.style.setProperty('--mqd',(d-4)+'px');mq.style.setProperty('--mqt',Math.max(6,(-d/35)/0.44).toFixed(1)+'s')})}
+new MutationObserver(()=>{if(!mqRaf)mqRaf=requestAnimationFrame(applyMarquee)}).observe(document.body,{childList:true,subtree:true});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(!mqRaf)mqRaf=requestAnimationFrame(applyMarquee)});
+addEventListener('resize',()=>{if(!mqRaf)mqRaf=requestAnimationFrame(applyMarquee)});
+mqRaf=requestAnimationFrame(applyMarquee);
 }
 </script>
 </body>

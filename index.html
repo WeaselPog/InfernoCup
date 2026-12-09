@@ -124,6 +124,16 @@ nav .btn.ico{font-size:18px;line-height:1;padding:8px 12px}
 .fb .m{position:static;width:100%}
 .fb .s{height:calc(var(--rh) + 8px)}
 .ifn{font-size:12px;color:var(--mute);text-align:center}
+.tsl{display:flex;flex-direction:column;gap:7px;border-top:1px solid var(--line);padding-top:12px}
+.tsr{display:grid;grid-template-columns:30px minmax(0,1fr) auto 40px;gap:8px;align-items:center}
+.tsr>i{font-style:normal;font-family:var(--hf);font-weight:var(--hw);font-size:20px;line-height:1;text-align:center;color:var(--mute)}
+.tsr>span{display:flex;align-items:center;gap:7px;min-width:0;font-weight:700;font-size:13px;text-transform:uppercase}
+.tsr>span .lg{width:20px;height:20px;flex:0 0 auto}
+.tsr>span em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.tsr>b{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--mute);text-align:right;white-space:nowrap}
+.tsr>b.tsrt{font-size:14px;color:var(--ink)}
+.tsr.tsh>b{font-size:10px;letter-spacing:.06em}
+.tsr .metal{color:var(--pc)}
 .pl{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
 .pl div{display:grid;grid-template-columns:58px 1fr;align-items:center;gap:8px}
 .pl b{font-family:var(--hf);font-weight:var(--hw);font-size:26px;line-height:1;text-transform:uppercase}
@@ -138,7 +148,7 @@ nav .btn.ico{font-size:18px;line-height:1;padding:8px 12px}
 @supports (color:color-mix(in srgb,red,blue)){
 .metal{background-image:linear-gradient(105deg,color-mix(in srgb,var(--pc) 60%,#000) 0%,var(--pc) 20%,color-mix(in srgb,var(--pc) 70%,#000) 36%,color-mix(in srgb,var(--pc) 45%,#fff) 45%,#fff 50%,color-mix(in srgb,var(--pc) 45%,#fff) 55%,color-mix(in srgb,var(--pc) 70%,#000) 64%,var(--pc) 80%,color-mix(in srgb,var(--pc) 60%,#000) 100%);background-size:250% 100%;background-position:50% 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .s.lose .metal{opacity:.8}
-.lbr .metal{background-image:linear-gradient(180deg,color-mix(in srgb,var(--pc) 40%,#fff) 0%,var(--pc) 48%,color-mix(in srgb,var(--pc) 62%,#000) 52%,color-mix(in srgb,var(--pc) 85%,#fff) 100%);background-size:100% 100%;background-position:0 0}
+.lbr .metal,.tsr .metal{background-image:linear-gradient(180deg,color-mix(in srgb,var(--pc) 40%,#fff) 0%,var(--pc) 48%,color-mix(in srgb,var(--pc) 62%,#000) 52%,color-mix(in srgb,var(--pc) 85%,#fff) 100%);background-size:100% 100%;background-position:0 0}
 }
 .mst{position:relative}
 @keyframes livepulse{from{background-color:var(--live1)}to{background-color:var(--live2)}}
@@ -578,7 +588,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796797715;/*APP_V*/
+const APP_V=1796798054;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 const OVMODE=/[?&]games\b/.test(location.search)?'games':/[?&]nowbox\b/.test(location.search)?'nowbox':/[?&]now\b/.test(location.search)?'now':/[?&]board\b/.test(location.search)?'board':'bracket';
@@ -597,8 +607,8 @@ const PRESETS={
   Light:{accent:'#e11d48',bg:'#f4f4f5',panel:'#ffffff',box:'#ffffff',line:'#d4d4d8',text:'#18181b',muted:'#71717a',t2:'#fb7185',t3:'#a1a1aa',radiusPanel:14,radiusBox:6,headFont:'Bebas Neue',bodyFont:'Barlow'},
   Square:{accent:'#ff4655',bg:'#121216',panel:'#1a1a1f',box:'#141418',line:'#3a3a42',text:'#f2f2f4',muted:'#8d8d97',t2:'#9c3a4c',t3:'#6e6e78',radiusPanel:0,radiusBox:0,headFont:'Archivo Black',bodyFont:'Inter'}};
 const THEMEBASE={borderW:1.5,lineW:1.5,matchW:190,rowH:24,nameSize:13,gapX:44,gapY:14,winMix:22,nameCase:'none',logos:true,logoShape:'rounded',seeds:true,showTitle:true,showSub:true,showLosses:false,showCounts:false,showPlaces:true,showRoad:true,showTimes:true,autoW:true,obsBg:'clear',obsBgColor:'#00ff00',obsMax:150,obsPad:24,obsAlign:'center',p1c:'#f5c542',p2c:'#b8c2cf',p3c:'#d08b4f'};
-const LABELS0={main:'Main',upper:'Upper',middle:'Middle',lower:'Lower',bracket:'Bracket',round:'Round',final:'Final',loss:'Loss',losses:'Losses',matches:'Matches',single:'Single elimination',winner:'Winner',semiLoser:'Semifinal loser',gf:'Grand final',reset:'Bracket reset',gfLoser:'Loser of the grand final',thirdMatch:'3rd place match',thirdBox:'3rd place',champion:'Champion',vs:'vs',p1:'1st',p2:'2nd',p3:'3rd',p4:'4th',standings:'Standings',qualified:'Qualified',eliminated:'Out',toQualify:'wins to qualify',lossesOut:'losses and out',advance:'advance',complete:'Complete',live:'Live',upnext:'Up next',seed:'Seed'};
-const LSPEC=[['main','Single-elim bracket name'],['upper','Upper bracket name'],['middle','Middle bracket name'],['lower','Lower bracket name'],['bracket','Word under bracket names'],['round','Round'],['final','Final'],['loss','Loss (1)'],['losses','Losses (2+)'],['matches','Matches'],['single','Single-elim panel subtitle'],['winner','Winner'],['semiLoser','Semifinal loser'],['gf','Grand final'],['reset','Bracket reset'],['gfLoser','Grand final loser'],['thirdMatch','3rd place match'],['thirdBox','3rd place box'],['champion','Champion'],['vs','vs'],['p1','1st place'],['p2','2nd place'],['p3','3rd place'],['p4','4th place'],['standings','Standings'],['qualified','Qualified tag'],['eliminated','Eliminated tag'],['toQualify','“wins to qualify”'],['lossesOut','“losses and out”'],['advance','“advance”'],['complete','Stage complete'],['live','Stage live'],['upnext','Stage up next'],['seed','Seed (empty slot)']];
+const LABELS0={topStats:'Stats leaders',main:'Main',upper:'Upper',middle:'Middle',lower:'Lower',bracket:'Bracket',round:'Round',final:'Final',loss:'Loss',losses:'Losses',matches:'Matches',single:'Single elimination',winner:'Winner',semiLoser:'Semifinal loser',gf:'Grand final',reset:'Bracket reset',gfLoser:'Loser of the grand final',thirdMatch:'3rd place match',thirdBox:'3rd place',champion:'Champion',vs:'vs',p1:'1st',p2:'2nd',p3:'3rd',p4:'4th',standings:'Standings',qualified:'Qualified',eliminated:'Out',toQualify:'wins to qualify',lossesOut:'losses and out',advance:'advance',complete:'Complete',live:'Live',upnext:'Up next',seed:'Seed'};
+const LSPEC=[['main','Single-elim bracket name'],['upper','Upper bracket name'],['middle','Middle bracket name'],['lower','Lower bracket name'],['bracket','Word under bracket names'],['round','Round'],['final','Final'],['loss','Loss (1)'],['losses','Losses (2+)'],['matches','Matches'],['single','Single-elim panel subtitle'],['winner','Winner'],['semiLoser','Semifinal loser'],['gf','Grand final'],['reset','Bracket reset'],['gfLoser','Grand final loser'],['thirdMatch','3rd place match'],['thirdBox','3rd place box'],['champion','Champion'],['vs','vs'],['p1','1st place'],['p2','2nd place'],['p3','3rd place'],['p4','4th place'],['standings','Standings'],['qualified','Qualified tag'],['eliminated','Eliminated tag'],['toQualify','“wins to qualify”'],['lossesOut','“losses and out”'],['advance','“advance”'],['complete','Stage complete'],['live','Stage live'],['upnext','Stage up next'],['seed','Seed (empty slot)'],['topStats','Stats leaders box (playoffs)']];
 const TYPES=[['swiss','Swiss'],['rr','Round robin'],['single','Single elimination'],['double','Double elimination'],['triple','Triple elimination']];
 const ELIM={single:1,double:2,triple:3};
 const typeName=t=>(TYPES.find(x=>x[0]===t)||TYPES[0])[1];
@@ -848,6 +858,9 @@ function tierHTML(ti){
   const losses=CK===1?l.single:ti+' '+(ti===1?l.loss:l.losses);
   return `<section class="tier" style="--bc:${bc}"><div class="tl"><h2>${esc(tr.name)} ${esc(l.bracket)}</h2>${th.showLosses?`<b>${esc(losses)}</b>`:''}${th.showCounts?`<small>${n} ${esc(l.matches)}</small>`:''}</div>${tr.rounds.length>2?'<div class="swp">Swipe sideways for later rounds \u2192</div>':''}<div class="tb"><div class="cv" style="width:${W}px;height:${H+HD}px"><svg width="${W}" height="${H+HD}" fill="none" stroke-width="${th.lineW}">${paths}</svg>${heads}${boxes}</div></div></section>`}
 function place(n,t,fb){const k=n===L().p1?1:n===L().p2?2:n===L().p3?3:0;return `<div${k?` class="pc${k}"`:''}><b>${esc(n)}</b>${ok(t)?`<span>${logoImg(t)}<em class="${k&&CMD&&CMD.places&&CMD.places[t]===k?'solid pm'+k:''}">${esc(nameOf(t))}</em></span>`:`<span class="tbd">${esc(fb)}</span>`}</div>`}
+function topStatsHTML(){const rows=leaderRows('r',10,1);if(!rows.length)return '';
+  return `<div class="fb tsb"><h3>${esc(L().topStats||'Stats leaders')}</h3><div class="tsl"><div class="tsr tsh"><i></i><span></span><b>K / D / A</b><b>R</b></div>${rows.map((o,i)=>{const m=i<3?` metal pm${i+1}`:'';
+    return `<div class="tsr"><i class="${m.trim()}">${i+1}</i><span class="tlink" data-team="${o.team}">${logoImg(o.team)}<em class="${m.trim()}" title="${esc(o.n)}">${esc(o.n)}</em></span><b>${o.k}/${o.d}/${o.a}</b><b class="tsrt">${o.r.toFixed(2)}</b></div>`}).join('')}</div></div>`}
 function finalsHTML(){
   const k=CK,l=L(),pl=S.theme.showPlaces;let h='';
   if(k===1){const fm=FIN.lastM(0),champ=team(FIN.win[0]),ru=loserOf(fm),fw=`${l.final} ${l.winner}`;
@@ -860,6 +873,7 @@ function finalsHTML(){
     if(pl)h+=`<div class="pl">${place(l.p1,champ,(S.title||'')+' '+l.champion)}${place(l.p2,ru,l.gfLoser)}${k===2?place(l.p3,loserOf(FIN.lastM(1)),T[1].name+' '+l.final+' loser'):''}</div>`;
     h+=`</div>`;
     if(k===3&&pl)h+=`<div class="fb"><h3>${esc(l.thirdBox)}</h3><div class="pl" style="border:0;padding:0">${place(l.p3,team(FIN.win[2]),T[2].name+' '+l.final+' '+l.winner)}${place(l.p4,loserOf(FIN.lastM(2)),T[2].name+' '+l.final+' loser')}</div></div>`}
+  h+=topStatsHTML();
   return h}
 function standingsHTML(md){const l=L(),st=md.st;
   return `<div class="fb grow"><h3>${esc(l.standings)}</h3><div class="stn">${md.table.map((r,i)=>`<div class="sr ${r.s}"><i>${i+1}</i><span class="tlink" data-team="${r.t}">${logoImg(r.t)}<span>${esc(nameOf(r.t))}</span></span><b>${r.w}–${r.l}${md.type==='rr'&&r.w+r.l>0?` <small>${r.md>0?'+':''}${r.md}</small>`:''}</b>${r.s==='q'?`<em>${esc(l.qualified)}</em>`:r.s==='e'?`<em>${esc(l.eliminated)}</em>`:'<em></em>'}</div>`).join('')}</div>${md.type==='rr'&&!md.seeding?`<div class="ifn">Top ${Math.min(st.advance,md.n)} ${esc(l.advance)}</div>`:''}</div>`}

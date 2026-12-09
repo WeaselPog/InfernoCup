@@ -280,11 +280,20 @@ body.obslive{overflow:hidden}
 @media(max-width:900px){#stage:not(.ov) .board{flex-direction:column}#stage:not(.ov) .board>.fins{flex:1 1 auto}#stage:not(.ov) .fins{flex-direction:row;flex-wrap:wrap}#stage:not(.ov) .fb{flex:1 1 240px}}
 .vb-t,.swp{display:none}
 .vt{margin:12px 0 16px}.vt h3,.tvx .vt h3{font-family:var(--bf);font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--hd);text-transform:uppercase;margin:0 0 8px}
-.vtl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
-.vtr{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:var(--rb);background:var(--box);border:1px solid var(--line);border-left:3px solid var(--mute)}
-.vtr b{font-family:var(--hf);font-weight:var(--hw);text-transform:uppercase;font-size:16px}.vtr em{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
-.vtr span{font-size:12px;color:var(--mute)}.vtr small{font-size:11px}
-.vtr.ban{opacity:.75}.vtr.ban em{color:#f87171}.vtr.pick{border-left-color:var(--wn)}.vtr.pick em{color:var(--wn)}.vtr.decider{border-left-color:var(--hd)}.vtr.decider em{color:var(--hd)}
+.vtl{display:flex;flex-direction:column;gap:8px}
+.vtr{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:84px;padding:12px 20px;border-radius:calc(var(--rb) + 4px);overflow:hidden;background:#15161b;isolation:isolate}
+.vtr::before{content:'';position:absolute;inset:0;background:var(--vimg) center/cover no-repeat;z-index:-2;filter:grayscale(.85) brightness(.32)}
+.vtr::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,10,14,.85) 0%,rgba(10,10,14,.35) 60%,rgba(10,10,14,.15) 100%)}
+.vtr.pick::before{filter:grayscale(.3) brightness(.55)}.vtr.decider::before{filter:brightness(.85)}
+.vtx{display:flex;flex-direction:column;gap:4px;min-width:0}
+.vtn{display:flex;align-items:center;gap:12px}.vtn b{font-family:var(--hf);font-weight:var(--hw);text-transform:uppercase;font-size:30px;line-height:1;color:#fff;letter-spacing:.01em}
+.vtn em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:4px;background:rgba(239,68,68,.22);color:#f87171}
+.vtr.pick .vtn em{background:rgba(74,222,128,.2);color:#4ade80}.vtr.decider .vtn em{background:rgba(245,158,11,.22);color:#fbbf24}
+.vtx small{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:rgba(255,255,255,.55)}
+.vts{display:flex;gap:18px;align-items:center;flex:none}.vts span{display:flex;align-items:center;gap:8px}.vts b{display:flex;flex-direction:column;font-size:13px;font-weight:700;color:#fff;text-align:right;line-height:1.15}
+.vts i{font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.vts .def,.vts .def i{color:#4ade80}.vts .atk,.vts .atk i{color:#f87171}.vts .def b,.vts .atk b{color:#fff}
+@media(max-width:600px){.vtr{flex-direction:column;align-items:flex-start;min-height:70px;padding:10px 14px}.vtn b{font-size:22px}.vts{gap:12px}}
 .vte{display:flex;flex-direction:column;gap:6px}.vter{display:grid;grid-template-columns:22px 100px 1fr 1fr 1.2fr 100px;gap:6px;align-items:center}.vter i{font-style:normal;color:var(--mute);font-weight:700}.vter .inp{min-width:0}
 @media(max-width:700px){.vter{grid-template-columns:22px 1fr 1fr}.vter [data-vk=sby]{grid-column:2/3}}
 .mqon{text-overflow:clip!important}
@@ -565,7 +574,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796795313;/*APP_V*/
+const APP_V=1796795548;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 const OVMODE=/[?&]games\b/.test(location.search)?'games':/[?&]nowbox\b/.test(location.search)?'nowbox':/[?&]now\b/.test(location.search)?'now':/[?&]board\b/.test(location.search)?'board':'bracket';
@@ -799,8 +808,13 @@ function renderMatch(md,id,ts,w,phs,byes,style){
 function ffOf(st,id,ts){const f=st.ff&&st.ff[id];return f&&ok(ts[0])&&ok(ts[1])&&f.t[0]===ts[0]&&f.t[1]===ts[1]?f:null}
 const VMAPS=['Abyss','Bind','Corrode','Haven','Lotus','Summit','Sunset','Ascent','Split','Fracture','Breeze','Pearl','Icebox'];
 function vetoOf(st,id,ts){const v=st.veto&&st.veto[id];return v&&ok(ts[0])&&ok(ts[1])&&v.t[0]===ts[0]&&v.t[1]===ts[1]&&v.steps.some(z=>z.map)?v:null}
+const VIMG={Abyss:'224b0a95-48b9-f703-1bd8-67aca101a61f',Bind:'2c9d57ec-4431-9c5e-2939-8f9ef6dd5cba',Corrode:'1c18ab1f-420d-0d8b-71d0-77ad3c439115',Haven:'2bee0dc9-4ffe-519b-1cbd-7fbe763a6047',Lotus:'2fe4ed3a-450a-948b-6d6b-e89a78e680a9',Summit:'756da597-416b-c0f2-f47b-afbdf28670bc',Sunset:'92584fbe-486a-b1b2-9faa-39b0f486b498',Ascent:'7eaecc1b-4337-bbf6-6ab9-04b8f06b3319',Split:'d960549e-485c-e861-8d71-aa9d1aed12a2',Fracture:'b529448b-4d60-346e-e89e-00a4c527a405',Breeze:'2fb9a4fd-47b8-4e7d-a969-74b4046ebd53',Pearl:'fd267378-4d1d-484f-ff52-77821ed10dc2',Icebox:'e2ad5c54-4114-a870-9641-8ea21279579a'};
+const SVG_DEF='<svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+const SVG_ATK='<svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 4l11 11M15 15l2.5-1 2.5 2.5-3 3-2.5-2.5zM20 4L9 15M9 15l-2.5-1L4 16.5l3 3 2.5-2.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 function vetoHTML(v,ts){const A={ban:'Ban',pick:'Pick',decider:'Decider'};
-  return `<div class="vt"><h3>Map veto</h3><div class="vtl">${v.steps.filter(z=>z.map).map(z=>`<div class="vtr ${z.a}"><b>${esc(z.map)}</b><em>${A[z.a]}</em><span>${z.a==='decider'?'Last map left':(z.a==='ban'?'Banned by ':'Picked by ')+esc(nameOf(ts[z.by]))}${z.side?` <small>\u00b7 ${esc(nameOf(ts[z.side.by]))} starts ${z.side.s==='atk'?'attack':'defense'}</small>`:''}</span></div>`).join('')}</div></div>`}
+  return `<div class="vt"><h3>Map veto</h3><div class="vtl">${v.steps.filter(z=>z.map).map(z=>{const img=VIMG[z.map]?`https://media.valorant-api.com/maps/${VIMG[z.map]}/listviewicon.png`:'';
+    let side='';if(z.side){const sd=k=>(k===z.side.by?z.side.s:(z.side.s==='atk'?'def':'atk'));side=`<div class="vts">${[0,1].map(k=>{const x=sd(k);return `<span class="${x}"><b>${esc(nameOf(ts[k]))}<i>${x==='atk'?'Attack':'Defense'}</i></b>${x==='atk'?SVG_ATK:SVG_DEF}</span>`}).join('')}</div>`}
+    return `<div class="vtr ${z.a}"${img?` style="--vimg:url('${img}')"`:''}><div class="vtx"><div class="vtn"><b>${esc(z.map)}</b><em>${A[z.a]}</em></div><small>${z.a==='decider'?'Decider':(z.a==='ban'?'Banned by ':'Picked by ')+esc(nameOf(ts[z.by]))}</small></div>${side}</div>`}).join('')}</div></div>`}
 function hasStats(st,id,ts){if(ffOf(st,id,ts))return false;const e=st.stats&&st.stats[id];return !!(e&&ok(ts[0])&&ok(ts[1])&&e.t[0]===ts[0]&&e.t[1]===ts[1])}
 function fmtTime(v){const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(v||'');if(!m)return '';
   const d=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]);

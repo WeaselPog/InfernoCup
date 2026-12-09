@@ -31,6 +31,12 @@ nav a{padding:10px 14px;border-radius:8px;color:var(--mute);text-decoration:none
 nav a:hover{color:var(--ink)}
 nav a.on{background:var(--win);color:var(--ink)}
 nav .sp{flex:1 0 12px}
+body:not(.viewer) nav a[data-p]{display:none}
+nav .btn.ico{font-size:18px;line-height:1;padding:8px 12px}
+.subnav{display:flex;gap:4px;padding:8px max(3vw,14px);border-bottom:1px solid var(--line);overflow-x:auto}
+.subnav:empty{display:none}
+.subnav a{padding:6px 12px;border-radius:999px;color:var(--mute);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap;border:1px solid transparent}
+.subnav a.on{color:var(--ink);border-color:var(--line);background:var(--panel)}
 .btn{min-height:42px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600;font-size:14px;white-space:nowrap;flex:none}
 .btn:hover{border-color:var(--ac)}
 .btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
@@ -66,9 +72,10 @@ nav .sp{flex:1 0 12px}
 </style>
 <button class="btn gear" id="gear">Settings</button>
 <nav class="chrome" aria-label="Pages">
-  <a href="#bracket" data-p="bracket">Bracket</a><a href="#setup" data-p="setup">Setup</a><a href="#teams" data-p="teams">Teams</a><a href="#style" data-p="style">Style</a><a href="#schedule" data-p="schedule">Schedule</a><a href="#stats" data-p="stats">Stats</a><a href="#squads" data-p="squads"><span class="vonly">Teams</span><span class="aonly">Team stats</span></a><a href="#leaders" data-p="leaders">Leaderboard</a><a href="#events" data-p="events">Events</a><a href="#labels" data-p="labels">Labels</a><a href="#stream" data-p="stream">OBS</a><a href="#share" data-p="share">Share</a>
-  <span class="sp"></span><button class="btn" id="undo" title="Undo (Ctrl+Z)" disabled>Undo</button><button class="btn" id="redo" title="Redo (Ctrl+Y)" disabled>Redo</button><button class="btn" id="clear" title="Clears results and stats for the stage on screen and every stage after it">Clear results</button>
+  <a href="#bracket" data-g="bracket" class="aonly">Bracket</a><a href="#setup" data-g="event" class="aonly">Event</a><a href="#stats" data-g="stats" class="aonly">Stats</a><a href="#style" data-g="style" class="aonly">Style</a><a href="#stream" data-g="stream" class="aonly">Stream</a><a href="#bracket" data-p="bracket">Bracket</a><a href="#setup" data-p="setup">Setup</a><a href="#teams" data-p="teams">Teams</a><a href="#style" data-p="style">Style</a><a href="#schedule" data-p="schedule">Schedule</a><a href="#stats" data-p="stats">Stats</a><a href="#squads" data-p="squads"><span class="vonly">Teams</span><span class="aonly">Team stats</span></a><a href="#leaders" data-p="leaders">Leaderboard</a><a href="#events" data-p="events">Events</a><a href="#labels" data-p="labels">Labels</a><a href="#stream" data-p="stream">OBS</a><a href="#share" data-p="share">Share</a>
+  <span class="sp"></span><button class="btn ico" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button><button class="btn ico" id="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>↷</button><button class="btn" id="clear" title="Clears results and stats for the stage on screen and every stage after it">Clear results</button>
 </nav>
+<div class="subnav chrome aonly" id="subnav"></div>
 <div class="awarn chrome" id="appWarn" hidden></div>
 <div class="archbar" id="archBar" hidden><span id="archTxt"></span><button class="btn pri" data-exitev>Back to the current event</button></div>
 
@@ -408,7 +415,7 @@ nav a{padding-left:10px;padding-right:10px}
       <div class="card"><h3>Logos</h3><div class="grid" id="g-logo"></div></div>
       <div class="card"><h3>Show or hide</h3><div id="g-show"></div></div>
     </div>
-    <div class="pvwrap"><div class="card" style="margin-top:14px"><h3>OBS preview</h3><div class="pv" data-pv></div><p class="hint">Checkerboard = transparent in OBS. Change the background on the Stream / OBS page.</p></div></div>
+    <div class="pvwrap"><div class="card" style="margin-top:14px"><h3>OBS preview</h3><div class="pv" data-pv></div><p class="hint">Checkerboard = transparent in OBS. Change the background on the Stream → OBS page.</p></div></div>
   </div>
 </div></section>
 
@@ -536,7 +543,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796791555;/*APP_V*/
+const APP_V=1796791922;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 const OVMODE=/[?&]games\b/.test(location.search)?'games':/[?&]nowbox\b/.test(location.search)?'nowbox':/[?&]now\b/.test(location.search)?'now':/[?&]board\b/.test(location.search)?'board':'bracket';
@@ -1005,9 +1012,9 @@ async function shotPoll(){clearTimeout(shotT);if(!ghReady())return;let changed=f
 document.addEventListener('paste',e=>{if(VIEWER||OBS)return;const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(x=>x.kind==='file'&&/^image\//.test(x.type));if(!it)return;
   const f=it.getAsFile();if(!f)return;e.preventDefault();
   if(ED&&!$('sv').hidden){if(SAMPLE){readShot(f);return}if(ghReady()){shotTarget={si:ED.si,id:ED.id};sendShots([f],ED.mi);return}
-    $('eMsg').textContent='Pasting screenshots needs the GitHub connection (Share tab) in this app.';return}
+    $('eMsg').textContent='Pasting screenshots needs the GitHub connection (Stream → Website) in this app.';return}
   if(!$('p-stats').classList.contains('on'))return;
-  if(!ghReady()){shotMsg('Pasting screenshots needs the GitHub connection on the Share tab.');return}
+  if(!ghReady()){shotMsg('Pasting screenshots needs the GitHub connection on Stream → Website.');return}
   computeAll();const md=MODELS[S.now.si],ts=md&&S.now.id?teamsOf(md,S.now.id):[null,null];
   if(!ok(ts[0])||!ok(ts[1])){shotMsg('Pasted, but no match is picked. Click Add stats (or Edit) on the match first and paste again, or set the match to On stream.');return}
   shotTarget={si:S.now.si,id:S.now.id};sendShots([f])});
@@ -1375,10 +1382,13 @@ function setCount(n){viewIdx=null;n=Math.max(2,Math.min(64,Math.round(+n)||2));
   while(S.teams.length<n)S.teams.push({name:DEMO[S.teams.length]||'Team '+(S.teams.length+1),logo:''});S.count=n;syncControls();restructure()}
 
 /* ---------- routing ---------- */
+const NAVG=[['bracket','Bracket',[['bracket','Bracket']]],['event','Event',[['setup','Format'],['teams','Teams'],['schedule','Schedule'],['events','Past events']]],['stats','Stats',[['stats','Match stats'],['squads','Team stats'],['leaders','Leaderboard']]],['style','Style',[['style','Style'],['labels','Labels']]],['stream','Stream',[['stream','OBS'],['share','Website']]]];
 const PAGES=['bracket','setup','teams','schedule','stats','squads','leaders','events','style','labels','stream','share'];
 function route(){const h=location.hash.slice(1),p=VIEWER?(['leaders','events','squads'].includes(h)?h:'bracket'):(PAGES.includes(h)?h:'bracket');
   PAGES.forEach(x=>$('p-'+x).classList.toggle('on',x===p));
-  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));renderPreview();if(p==='schedule')renderSchedule();if(p==='stats')renderStatsPage();if(p==='leaders')renderLeaders();if(p==='squads')renderSquads();if(p==='events')renderEvents();if(p==='stream')renderStreamCtl()}
+  document.querySelectorAll('nav a[data-p]').forEach(a=>a.classList.toggle('on',a.dataset.p===p));
+  const g=NAVG.find(x=>x[2].some(y=>y[0]===p))||NAVG[0];document.querySelectorAll('nav a[data-g]').forEach(a=>a.classList.toggle('on',a.dataset.g===g[0]));
+  const sn=$('subnav');if(sn)sn.innerHTML=!VIEWER&&g[2].length>1?g[2].map(([q,n])=>`<a href="#${q}" class="${q===p?'on':''}">${n}</a>`).join(''):'';renderPreview();if(p==='schedule')renderSchedule();if(p==='stats')renderStatsPage();if(p==='leaders')renderLeaders();if(p==='squads')renderSquads();if(p==='events')renderEvents();if(p==='stream')renderStreamCtl()}
 addEventListener('hashchange',route);
 addEventListener('resize',()=>{fit();renderPreview()});
 
@@ -1514,7 +1524,7 @@ function sheetCsvUrl(u){u=(u||'').trim();if(!u)return '';if(/output=csv|format=c
 const sheetMsg=t=>{const el=$('sheetMsg');if(el)el.textContent=t};
 let sheetT=null;
 function siteBase(){const m=/^([\w.-]+)\/([\w.-]+)$/.exec(gh.repo||'');if(!m)return '';const o=m[1].toLowerCase();return /\.github\.io$/i.test(m[2])?`https://${o}.github.io/`:`https://${o}.github.io/${m[2]}/`}
-function sheetRelay(u){return new Promise((res,rej)=>{const base=siteBase();if(!base){rej(new Error('connect GitHub on the Share tab first (the app downloads the sheet through your website)'));return}
+function sheetRelay(u){return new Promise((res,rej)=>{const base=siteBase();if(!base){rej(new Error('connect GitHub on Stream → Website first (the app downloads the sheet through your website)'));return}
   const f=document.createElement('iframe');f.style.display='none';let done=false;
   const fin=(fn,v)=>{if(done)return;done=true;removeEventListener('message',on);f.remove();fn(v)};
   const on=e=>{const d=e.data;if(!d||!d.sheetProxy||d.u!==u)return;d.err?fin(rej,new Error(d.err)):fin(res,d.text)};

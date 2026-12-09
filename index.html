@@ -566,7 +566,7 @@ function cleanStage(x){const s=newStage('Stage','swiss');x=x&&typeof x==='object
   for(const k of ['wins','losses'])if(x[k]!=null)s[k]=Math.max(1,Math.min(5,Math.round(+x[k])||3));
   if(x.advance!=null)s.advance=Math.max(1,Math.min(64,Math.round(+x.advance)||4));
   s.third=x.third!=null?!!x.third:true;s.reset=!!x.reset;
-  s.bo=[1,3,5].includes(+x.bo)?+x.bo:1;s.boFinal=[1,3,5].includes(+x.boFinal)?+x.boFinal:s.bo;
+  s.bo=[1,3,5].includes(+x.bo)?+x.bo:1;s.ovAlign=x.ovAlign!=null&&[0,1,2].includes(+x.ovAlign)?+x.ovAlign:(['single','double','triple'].includes(s.type)?1:0);s.boFinal=[1,3,5].includes(+x.boFinal)?+x.boFinal:s.bo;
   s.times={};if(x.times&&typeof x.times==='object')for(const k in x.times)if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(x.times[k]))s.times[k]=x.times[k];
   s.stats={};if(x.stats&&typeof x.stats==='object')for(const k in x.stats){const e=x.stats[k];if(e&&Array.isArray(e.t)){const src=Array.isArray(e.maps)?e.maps:(Array.isArray(e.p)?[{map:e.map,s:['',''],p:e.p}]:[]);
     const maps=src.slice(0,5).filter(m=>m&&Array.isArray(m.p)&&m.p.length===2).map(m=>({map:String(m.map||'').slice(0,30),s:(Array.isArray(m.s)?m.s:['','']).slice(0,2).map(x=>String(x??'').replace(/\D/g,'').slice(0,3)),p:m.p.map(arr=>(Array.isArray(arr)?arr:[]).slice(0,10).map(cleanPlayer))}));
@@ -1286,7 +1286,7 @@ function renderStreamCtl(){if(!$('p-stream').classList.contains('on')||VIEWER)re
 /* ---------- render ---------- */
 function fitStage(el,W,H){const t=S.theme,p=+t.obsPad;el.style.transform='';
   const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)return;
-  const s=Math.min(t.obsMax/100,(W-2*p)/w,(H-2*p)/h);const x=Math.max(p,(W-w*s)/2),y=Math.max(p,(H-h*s)/2);
+  const s=Math.min(t.obsMax/100,(W-2*p)/w,(H-2*p)/h);const al=+((S.stages[viewIndex()]||{}).ovAlign)||0,x=al===1?p:al===2?Math.max(p,W-w*s-p):Math.max(p,(W-w*s)/2),y=Math.max(p,(H-h*s)/2);
   el.style.transform=`translate(${x}px,${y}px) scale(${s})`}
 function fit(){if(!liveMode())return;if(OVMODE==='now'||OVMODE==='nowbox'||OVMODE==='games'){$('stage').style.transform='';renderOverlayMode();return}fitStage($('stage'),innerWidth,innerHeight)}
 function renderPreview(){if(!MODELS.length)return;
@@ -1357,7 +1357,8 @@ function renderRoad(){const n=S.stages.length;
   $('road').innerHTML=S.stages.map((st,i)=>{const last=i===n-1,md=MODELS[i]||{};
     const types=TYPES.filter(([v])=>last||!ELIM[v]);
     const boF=(k,lab)=>`<label class="f" style="width:150px">${lab}<select data-sopt="${i}" data-key="${k}">${[1,3,5].map(v=>`<option value="${v}" ${+st[k]===v?'selected':''}>Best of ${v}</option>`).join('')}</select></label>`;
-    const opts=boF('bo','Matches')+(ELIM[st.type]?boF('boFinal','Finals'):'')+(st.type==='swiss'?numF(i,'wins','Wins to qualify',1,5)+numF(i,'losses','Losses to be knocked out',1,5):st.type==='rr'?numF(i,'advance','Teams that advance',1,64):st.type==='single'?chkF(i,'third','3rd place match'):st.type==='double'?chkF(i,'reset','Grand final reset'):'');
+    const alF=`<label class="f" style="width:150px">OBS position<select data-sopt="${i}" data-key="ovAlign">${['Center','Left','Right'].map((v,k)=>`<option value="${k}" ${(+st.ovAlign||0)===k?'selected':''}>${v}</option>`).join('')}</select></label>`;
+    const opts=alF+boF('bo','Matches')+(ELIM[st.type]?boF('boFinal','Finals'):'')+(st.type==='swiss'?numF(i,'wins','Wins to qualify',1,5)+numF(i,'losses','Losses to be knocked out',1,5):st.type==='rr'?numF(i,'advance','Teams that advance',1,64):st.type==='single'?chkF(i,'third','3rd place match'):st.type==='double'?chkF(i,'reset','Grand final reset'):'');
     const out=last?(ELIM[st.type]?' → champion':''):(st.type==='rr'&&md.n!=null&&+st.advance>=md.n)?' → everyone moves on (seeding)':` → ${md.expectedOut??'?'} advance`;
     return `<div class="stg"><div class="hd"><b class="sn">${i+1}</b><input class="inp" data-sn="${i}" value="${esc(st.name)}" maxlength="30" aria-label="Stage ${i+1} name">
       <select class="inp" data-stype="${i}" aria-label="Stage ${i+1} format">${types.map(([v,t])=>`<option value="${v}" ${v===st.type?'selected':''}>${t}</option>`).join('')}</select>

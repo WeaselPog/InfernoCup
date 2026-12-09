@@ -536,7 +536,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796790887;/*APP_V*/
+const APP_V=1796791321;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 const OVMODE=/[?&]games\b/.test(location.search)?'games':/[?&]nowbox\b/.test(location.search)?'nowbox':/[?&]now\b/.test(location.search)?'now':/[?&]board\b/.test(location.search)?'board':'bracket';
@@ -1590,7 +1590,7 @@ function applyMarquee(){mqRaf=0;document.querySelectorAll(MQSEL).forEach(el=>{le
 new MutationObserver(()=>{if(!mqRaf)mqRaf=requestAnimationFrame(applyMarquee)}).observe(document.body,{childList:true,subtree:true});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(!mqRaf)mqRaf=requestAnimationFrame(applyMarquee)});
 addEventListener('resize',()=>{if(!mqRaf)mqRaf=requestAnimationFrame(applyMarquee)});
-mqRaf=requestAnimationFrame(applyMarquee);
+mqRaf=requestAnimationFrame(applyMarquee);setInterval(()=>{if(!mqRaf)mqRaf=requestAnimationFrame(applyMarquee)},1500);
 }
 </script>
 </body>

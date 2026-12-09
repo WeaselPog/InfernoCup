@@ -276,6 +276,14 @@ body.obslive .wrap{padding:0}
 body.obslive{overflow:hidden}
 @media(max-width:900px){#stage:not(.ov) .board{flex-direction:column}#stage:not(.ov) .board>.fins{flex:1 1 auto}#stage:not(.ov) .fins{flex-direction:row;flex-wrap:wrap}#stage:not(.ov) .fb{flex:1 1 240px}}
 .vb-t,.swp{display:none}
+.vt{margin:12px 0 16px}.vt h3,.tvx .vt h3{font-family:var(--bf);font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--hd);text-transform:uppercase;margin:0 0 8px}
+.vtl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.vtr{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:var(--rb);background:var(--box);border:1px solid var(--line);border-left:3px solid var(--mute)}
+.vtr b{font-family:var(--hf);font-weight:var(--hw);text-transform:uppercase;font-size:16px}.vtr em{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.vtr span{font-size:12px;color:var(--mute)}.vtr small{font-size:11px}
+.vtr.ban{opacity:.75}.vtr.ban em{color:#f87171}.vtr.pick{border-left-color:var(--wn)}.vtr.pick em{color:var(--wn)}.vtr.decider{border-left-color:var(--hd)}.vtr.decider em{color:var(--hd)}
+.vte{display:flex;flex-direction:column;gap:6px}.vter{display:grid;grid-template-columns:22px 100px 1fr 1fr 1.2fr 100px;gap:6px;align-items:center}.vter i{font-style:normal;color:var(--mute);font-weight:700}.vter .inp{min-width:0}
+@media(max-width:700px){.vter{grid-template-columns:22px 1fr 1fr}.vter [data-vk=sby]{grid-column:2/3}}
 .mqon{text-overflow:clip!important}
 .mq{display:inline-block;vertical-align:top;white-space:nowrap;will-change:transform;animation:mqscroll var(--mqt,8s) linear infinite}
 @keyframes mqscroll{0%,16%{transform:translateX(0);opacity:1}58%,72%{transform:translateX(var(--mqd,0));opacity:1}80%{transform:translateX(var(--mqd,0));opacity:0}80.01%{transform:translateX(0);opacity:0}90%,100%{transform:translateX(0);opacity:1}}
@@ -554,7 +562,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796792538;/*APP_V*/
+const APP_V=1796794732;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 const OVMODE=/[?&]games\b/.test(location.search)?'games':/[?&]nowbox\b/.test(location.search)?'nowbox':/[?&]now\b/.test(location.search)?'now':/[?&]board\b/.test(location.search)?'board':'bracket';
@@ -595,6 +603,7 @@ function cleanStage(x){const s=newStage('Stage','swiss');x=x&&typeof x==='object
     const maps=src.slice(0,5).filter(m=>m&&Array.isArray(m.p)&&m.p.length===2).map(m=>({map:String(m.map||'').slice(0,30),s:(Array.isArray(m.s)?m.s:['','']).slice(0,2).map(x=>String(x??'').replace(/\D/g,'').slice(0,3)),p:m.p.map(arr=>(Array.isArray(arr)?arr:[]).slice(0,10).map(cleanPlayer))}));
     if(maps.length)s.stats[k]={t:e.t,maps}}}
   s.results=x.results&&typeof x.results==='object'?x.results:{};s.scores=x.scores&&typeof x.scores==='object'?x.scores:{};
+  s.veto={};if(x.veto&&typeof x.veto==='object')for(const k in x.veto){const v=x.veto[k];if(v&&Array.isArray(v.t)&&Array.isArray(v.steps))s.veto[k]={t:v.t,steps:v.steps.slice(0,13).filter(z=>z&&typeof z==='object').map(z=>({a:['ban','pick','decider'].includes(z.a)?z.a:'ban',map:String(z.map||'').slice(0,20),by:z.by===0||z.by===1?z.by:null,side:z.side&&(z.side.by===0||z.side.by===1)&&['atk','def'].includes(z.side.s)?{by:z.side.by,s:z.side.s}:null}))}}
   s.ff={};if(x.ff&&typeof x.ff==='object')for(const k in x.ff){const f=x.ff[k];if(f&&Array.isArray(f.t)&&(f.k===0||f.k===1))s.ff[k]={t:f.t,k:f.k}}return s}
 function normalize(d){
   const s=fresh();d=d&&typeof d==='object'?d:{};
@@ -775,7 +784,7 @@ function matchesOf(md){if(md.type==='elim'){useModel(md);return order.filter(m=>
 /* ---------- HTML ---------- */
 function renderMatch(md,id,ts,w,phs,byes,style){
   const st=md.st,ready=ok(ts[0])&&ok(ts[1]),sc=scoreOfSt(st,id,ts),tm=st.times[id];
-  const hs=hasStats(st,id,ts);
+  const hs=hasStats(st,id,ts)||!!vetoOf(st,id,ts);
   const ff=ffOf(st,id,ts);const scW=sc&&sc[0]!==''&&sc[1]!==''&&+sc[0]!==+sc[1]?ts[+sc[0]>+sc[1]?0:1]:null,bad=!ff&&!VIEWER&&!OBS&&ready&&w!=null&&scW!=null&&scW!==w;
   const live=!ff&&ready&&w==null&&((S.now&&S.now.si===md.i&&S.now.id===id)||(sc&&(sc[0]!==''||sc[1]!=='')));
   const stb=hs&&!VIEWER?`<button class="stb" data-sview="${md.i}" data-mid="${id}">Stats</button>`:'';
@@ -785,6 +794,10 @@ function renderMatch(md,id,ts,w,phs,byes,style){
     const box=S.showScores?`<input class="sc" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Score" data-st="${md.i}" data-m="${id}" data-k="${k}" value="${ff?(ff.k===k?'FF':'W'):sc?esc(sc[k]):''}" ${ready?'':'disabled'} ${VIEWER||ff?'readonly tabindex="-1"':''}>`:'';
     return `<div class="s ${c}"><button class="n" data-st="${md.i}" data-m="${id}" data-t="${real?t:''}" ${S.showScores?'tabindex="-1"':''} ${ready?'':'disabled'} title="${real?esc(nameOf(t)):''}">${label}</button>${box}</div>`}).join('')+stb+`</div>`}
 function ffOf(st,id,ts){const f=st.ff&&st.ff[id];return f&&ok(ts[0])&&ok(ts[1])&&f.t[0]===ts[0]&&f.t[1]===ts[1]?f:null}
+const VMAPS=['Abyss','Bind','Corrode','Haven','Lotus','Summit','Sunset','Ascent','Split','Fracture','Breeze','Pearl','Icebox'];
+function vetoOf(st,id,ts){const v=st.veto&&st.veto[id];return v&&ok(ts[0])&&ok(ts[1])&&v.t[0]===ts[0]&&v.t[1]===ts[1]&&v.steps.some(z=>z.map)?v:null}
+function vetoHTML(v,ts){const A={ban:'Ban',pick:'Pick',decider:'Decider'};
+  return `<div class="vt"><h3>Map veto</h3><div class="vtl">${v.steps.filter(z=>z.map).map(z=>`<div class="vtr ${z.a}"><b>${esc(z.map)}</b><em>${A[z.a]}</em><span>${z.a==='decider'?'Last map left':(z.a==='ban'?'Banned by ':'Picked by ')+esc(nameOf(ts[z.by]))}${z.side?` <small>\u00b7 ${esc(nameOf(ts[z.side.by]))} starts ${z.side.s==='atk'?'attack':'defense'}</small>`:''}</span></div>`).join('')}</div></div>`}
 function hasStats(st,id,ts){if(ffOf(st,id,ts))return false;const e=st.stats&&st.stats[id];return !!(e&&ok(ts[0])&&ok(ts[1])&&e.t[0]===ts[0]&&e.t[1]===ts[1])}
 function fmtTime(v){const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(v||'');if(!m)return '';
   const d=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]);
@@ -916,7 +929,8 @@ function allRows(maps,k){const P={},order=[];maps.forEach(mp=>mapRows(mp,k).forE
     o.maps++;o.r+=x.r;['ps','k','d','a','fb','tr','pl','df'].forEach(f=>o[f]+=+x[f]||0);if(x.ag&&o.ag!==x.ag)o.ag=o.ag?o.ag+', '+x.ag:x.ag}));
   return order.map(key=>{const o=P[key];return Object.assign(o,{r:o.r/o.maps,ps:Math.round(o.ps/o.maps)})})}
 let SV=null;
-function statsViewHTML(si,id,mi){const md=MODELS[si],ts=teamsOf(md,id),e=md.st.stats[id];if(!e||!e.maps.length)return '';
+function statsViewHTML(si,id,mi){const md=MODELS[si],ts=teamsOf(md,id),vt=vetoOf(md.st,id,ts),e=hasStats(md.st,id,ts)?md.st.stats[id]:null;
+  if(!e||!e.maps.length){if(!vt)return '';const sc0=scoreOfSt(md.st,id,ts)||['',''];return `<div class="svh"><div class="svt">${logoImg(ts[0])}${esc(nameOf(ts[0]))}</div><b>${esc(sc0[0]||'')} : ${esc(sc0[1]||'')}</b><div class="svt">${esc(nameOf(ts[1]))}${logoImg(ts[1])}</div></div><div class="svm">${esc(md.st.name)}</div>`+vetoHTML(vt,ts)}
   const multi=e.maps.length>1;if(mi==null)mi=multi?'all':0;
   const sc=scoreOfSt(md.st,id,ts)||['',''],l=L(),bo=boOf(md,id),mp=mi==='all'?null:e.maps[+mi];
   const tabs=multi?`<div class="svtabs"><button class="btn${mi==='all'?' on':''}" data-svmap="all">All maps</button>${e.maps.map((m,i)=>`<button class="btn${+mi===i&&mi!=='all'?' on':''}" data-svmap="${i}">${i+1}. ${esc(m.map||'Map '+(i+1))}${m.s&&m.s[0]!==''?` <small>${esc(m.s[0])}–${esc(m.s[1])}</small>`:''}</button>`).join('')}</div>`:'';
@@ -925,9 +939,27 @@ function statsViewHTML(si,id,mi){const md=MODELS[si],ts=teamsOf(md,id),e=md.st.s
   const tab=k=>{const rows=(mi==='all'?allRows(e.maps,k):mapRows(mp,k)).sort((a,b)=>b.r-a.r);
     return `<div class="svtab"><div class="svr svhd"><b></b><b>R</b><b>PS</b><b>K / D / A</b><b>+/–</b><b>FB</b><b>TR</b><b>PL</b><b>DF</b></div>`+rows.map(x=>{const pm=(+x.k||0)-(+x.d||0);
       return `<div class="svr"><span class="pn"><b>${esc(dispName(x.n)||'Player')}</b><small>${esc(nameOf(ts[k]))}${x.ag?' · '+esc(x.ag):''}</small></span><i>${x.r.toFixed(2)}</i><i>${esc(x.ps||0)}</i><i class="kda">${esc(x.k||0)} / ${esc(x.d||0)} / ${esc(x.a||0)}</i><i class="${pm>0?'pos':pm<0?'neg':''}">${pm>0?'+':''}${pm}</i><i>${esc(x.fb||0)}</i><i>${esc(x.tr||0)}</i><i>${esc(x.pl||0)}</i><i>${esc(x.df||0)}</i></div>`}).join('')+`</div>`};
-  return head+tab(0)+tab(1)+`<p class="hint" style="margin-top:12px">R = rating (1.00 is about average for the lobby${mi==='all'&&multi?'; averaged across maps':''}) · PS = performance score${mi==='all'&&multi?' per map':''} · FB = first bloods · TR = trades · PL = plants · DF = defuses</p>`}
+  return head+(vt?vetoHTML(vt,ts):'')+tab(0)+tab(1)+`<p class="hint" style="margin-top:12px">R = rating (1.00 is about average for the lobby${mi==='all'&&multi?'; averaged across maps':''}) · PS = performance score${mi==='all'&&multi?' per map':''} · FB = first bloods · TR = trades · PL = plants · DF = defuses</p>`}
 function openModal(html){$('svc').innerHTML=html;$('sv').hidden=false;$('svClose').focus()}
-function closeModal(){$('sv').hidden=true;$('svc').innerHTML='';ED=null;SV=null;TV=null}
+function closeModal(){$('sv').hidden=true;$('svc').innerHTML='';ED=null;SV=null;TV=null;VE=null}
+let VE=null;
+function vetoTemplate(bo){const P=bo===5?['ban0','ban1','pick0','pick1','pick0','pick1','decider']:bo===3?['ban0','ban1','pick0','pick1','ban0','ban1','decider']:['ban0','ban1','ban0','ban1','ban0','ban1','decider'];
+  return P.map(x=>{const a=x.replace(/\d/,''),by=a==='decider'?null:+x.slice(-1);return {a,map:'',by,side:a==='pick'?{by:1-by,s:'atk'}:a==='decider'?{by:0,s:'atk'}:null}})}
+function openVeto(si,id){computeAll();const md=MODELS[si],ts=teamsOf(md,id);if(!ok(ts[0])||!ok(ts[1]))return;const bo=boOf(md,id),cur=vetoOf(md.st,id,ts);
+  VE={si,id,ts,bo,steps:cur?JSON.parse(JSON.stringify(cur.steps)):vetoTemplate(bo)};openModal('<div id="vetoBox"></div>');renderVeto()}
+function vetoRead(){if(!VE)return;document.querySelectorAll('[data-vi]').forEach(r=>{const i=+r.dataset.vi,z=VE.steps[i];if(!z)return;
+  z.a=r.querySelector('[data-vk=a]').value;z.map=r.querySelector('[data-vk=map]').value;const by=r.querySelector('[data-vk=by]').value;z.by=z.a==='decider'||by===''?null:+by;
+  const sb=r.querySelector('[data-vk=sby]').value,ss=r.querySelector('[data-vk=ss]').value;z.side=sb===''?null:{by:+sb,s:ss}})}
+function renderVeto(){if(!VE)return;const {ts}=VE,n=[nameOf(ts[0]),nameOf(ts[1])],o=(v,t,sel)=>`<option value="${esc(v)}"${sel?' selected':''}>${esc(t)}</option>`;
+  $('vetoBox').innerHTML=`<div class="svh"><div class="svt">${logoImg(ts[0])}${esc(n[0])}</div><b>vs</b><div class="svt">${esc(n[1])}${logoImg(ts[1])}</div></div>
+  <h3 style="margin:10px 0 6px">Map veto</h3><div class="row" style="margin-bottom:10px">Start from:${[1,3,5].map(b=>`<button class="btn" data-vfmt="${b}">Bo${b}</button>`).join('')}</div>
+  <div class="vte">${VE.steps.map((z,i)=>`<div class="vter" data-vi="${i}"><i>${i+1}</i><select class="inp" data-vk="a">${o('ban','Ban',z.a==='ban')+o('pick','Pick',z.a==='pick')+o('decider','Decider',z.a==='decider')}</select>
+    <select class="inp" data-vk="by">${o('','\u2013',z.by==null)+o('0',n[0],z.by===0)+o('1',n[1],z.by===1)}</select>
+    <select class="inp" data-vk="map">${o('','Pick a map',!z.map)+VMAPS.map(m=>o(m,m,z.map===m)).join('')}</select>
+    <select class="inp" data-vk="sby" title="Who starts on which side">${o('','No side pick',!z.side)+o('0',n[0]+' starts',z.side&&z.side.by===0)+o('1',n[1]+' starts',z.side&&z.side.by===1)}</select>
+    <select class="inp" data-vk="ss">${o('atk','Attack',!z.side||z.side.s==='atk')+o('def','Defense',z.side&&z.side.s==='def')}</select></div>`).join('')}</div>
+  <div class="row" style="margin-top:12px"><button class="btn pri" id="vSave">Save veto</button><button class="btn" id="vClear">Clear</button></div>
+  <p class="hint">Or send a screenshot of the finished veto to Claude and it gets filled in for you.</p>`}
 function openStatsView(si,id){computeAll();const h=statsViewHTML(si,id);if(h){openModal(h);SV={si,id};TV=null}}
 let ED=null;
 const blankMap=()=>({map:'',s:['',''],p:[0,1].map(()=>Array.from({length:5},blankP))});
@@ -998,14 +1030,17 @@ async function shotDirect(msgs){let r;try{r=await ghApi('/contents/inbox?ref='+G
   const known=new Set(gh.inbox.map(x=>x.key));let changed=false;
   for(const f of (Array.isArray(list)?list:[])){const m=/^(.+)\.result\.json$/.exec(f.name||'');if(!m||known.has(m[1]))continue;
     try{const g=await ghApi('/contents/inbox/'+encodeURIComponent(f.name)+'?ref='+GBR,{headers:{'Accept':'application/vnd.github.raw+json'}});if(!g.ok)continue;const v=JSON.parse(await g.text());
-      if(!v||!Array.isArray(v.match)||!Array.isArray(v.teams)||v.teams.length<2)continue;computeAll();let hit=null;
+      const hasT=Array.isArray(v.teams)&&v.teams.length>=2,hasV=Array.isArray(v.veto)&&v.veto.length;if(!v||!Array.isArray(v.match)||(!hasT&&!hasV))continue;computeAll();let hit=null;
       for(const md of MODELS){if(md.type==='msg'||!md.known)continue;if(v.stage&&MODELS.some(x=>nmEq(x.st.name,v.stage))&&!nmEq(md.st.name,v.stage))continue;
         for(const mm of matchesOf(md)){if(!ok(mm.ts[0])||!ok(mm.ts[1])||ffOf(md.st,mm.id,mm.ts))continue;const a=nameOf(mm.ts[0]),b=nameOf(mm.ts[1]);
           if(nmEq(a,v.match[0])&&nmEq(b,v.match[1]))hit={md,mm,flip:false};else if(nmEq(a,v.match[1])&&nmEq(b,v.match[0]))hit={md,mm,flip:true}}}
       if(!hit){msgs.push(`A stats file for ${v.match.join(' vs ')} did not match any match in the bracket, so it was skipped. Check the team names.`);try{await ghDel('inbox/'+f.name)}catch(e){}continue}
-      const {md,mm,flip}=hit,w=flip?Object.assign({},v,{teams:[v.teams[1],v.teams[0]],score:Array.isArray(v.score)?[v.score[1],v.score[0]]:v.score}):v;
-      const mi=applyShot(S.stages[md.i],md,mm.id,mm.ts,v.mapNum?Math.max(0,Math.min(4,(+v.mapNum||1)-1)):null,w);changed=true;
-      msgs.push(`Added stats for ${nameOf(mm.ts[0])} vs ${nameOf(mm.ts[1])}, map ${mi+1}.`);
+      const {md,mm,flip}=hit,w=flip&&hasT?Object.assign({},v,{teams:[v.teams[1],v.teams[0]],score:Array.isArray(v.score)?[v.score[1],v.score[0]]:v.score}):v;
+      if(hasT){const mi=applyShot(S.stages[md.i],md,mm.id,mm.ts,v.mapNum?Math.max(0,Math.min(4,(+v.mapNum||1)-1)):null,w);msgs.push(`Added stats for ${nameOf(mm.ts[0])} vs ${nameOf(mm.ts[1])}, map ${mi+1}.`)}
+      if(hasV){const fx=b=>b===0||b===1?(flip?1-b:b):null,stg=S.stages[md.i];stg.veto=stg.veto||{};
+        stg.veto[mm.id]={t:mm.ts,steps:v.veto.slice(0,13).map(z=>({a:['ban','pick','decider'].includes(z.a)?z.a:'ban',map:String(z.map||'').slice(0,20),by:fx(z.by),side:z.side&&(z.side.by===0||z.side.by===1)&&['atk','def'].includes(z.side.s)?{by:fx(z.side.by),s:z.side.s}:null}))};
+        msgs.push(`Added the map veto for ${nameOf(mm.ts[0])} vs ${nameOf(mm.ts[1])}.`)}
+      changed=true;
       try{await ghDel('inbox/'+f.name)}catch(e){}}catch(e){}}
   return changed}
 async function shotPoll(){clearTimeout(shotT);if(!ghReady())return;let changed=false;const msgs=[];gh.inbox=gh.inbox||[];
@@ -1030,7 +1065,7 @@ document.addEventListener('paste',e=>{if(VIEWER||OBS)return;const it=[...(e.clip
   computeAll();const md=MODELS[S.now.si],ts=md&&S.now.id?teamsOf(md,S.now.id):[null,null];
   if(!ok(ts[0])||!ok(ts[1])){shotMsg('Pasted, but no match is picked. Click Add stats (or Edit) on the match first and paste again, or set the match to On stream.');return}
   shotTarget={si:S.now.si,id:S.now.id};sendShots([f])});
-const BTNS=(md,m,live,has)=>`<button class="btn${live?' pri':''}" data-snow="${md.i}" data-mid="${m.id}">${live?'On stream now':'Show on stream'}</button>`+(has?`<button class="btn" data-sview="${md.i}" data-mid="${m.id}">View</button><button class="btn" data-sedit="${md.i}" data-mid="${m.id}">Edit</button>`:`<button class="btn pri" data-sedit="${md.i}" data-mid="${m.id}">Add stats</button>`);
+const BTNS=(md,m,live,has)=>`<button class="btn" data-veto="${md.i}" data-mid="${m.id}">${vetoOf(md.st,m.id,m.ts)?'Edit veto':'Map veto'}</button>`+`<button class="btn${live?' pri':''}" data-snow="${md.i}" data-mid="${m.id}">${live?'On stream now':'Show on stream'}</button>`+(has?`<button class="btn" data-sview="${md.i}" data-mid="${m.id}">View</button><button class="btn" data-sedit="${md.i}" data-mid="${m.id}">Edit</button>`:`<button class="btn pri" data-sedit="${md.i}" data-mid="${m.id}">Add stats</button>`);
 function renderStatsPage(){if(!$('p-stats').classList.contains('on'))return;computeAll();$('shotCard').hidden=!ghReady();
   $('statsList').innerHTML=MODELS.filter(md=>md.type!=='msg'&&md.known).map(md=>{const ms=matchesOf(md).filter(m=>ok(m.ts[0])&&ok(m.ts[1]));
     if(!ms.length)return '';
@@ -1278,7 +1313,7 @@ function teamData(t){computeAll();const out={mw:0,ml:0,pw:0,pl:0,rd:0,list:[]};
     const maps=e?e.maps.filter(x=>x.s&&x.s[0]!==''&&x.s[1]!==''):[];
     if(maps.length)maps.forEach(x=>{const a=+x.s[k],b=+x.s[1-k];a>b?out.pw++:b>a?out.pl++:0;out.rd+=a-b});
     else if(!ff&&sc&&sc[0]!==''&&sc[1]!==''){if(bo===1){const a=+sc[k],b=+sc[1-k];a>b?out.pw++:b>a?out.pl++:0;out.rd+=a-b}else{out.pw+=+sc[k]||0;out.pl+=+sc[1-k]||0}}
-    out.list.push({md,id:m.id,opp,w:m.w,my,their,bo,maps:maps.map(x=>x.map).filter(Boolean),tm:md.st.times&&md.st.times[m.id],hs:!!e})})});
+    const vt=vetoOf(md.st,m.id,m.ts);out.list.push({md,id:m.id,opp,w:m.w,my,their,bo,maps:maps.length?maps.map(x=>x.map).filter(Boolean):vt?vt.steps.filter(z=>z.a!=='ban'&&z.map).map(z=>z.map):[],tm:md.st.times&&md.st.times[m.id],hs:!!e||!!vt})})});
   return out}
 function openTeam(t,keep){t=+t;if(!ok(t))return;const d=teamData(t),l=L(),ros=rosterOf(t),pl=leaders().filter(o=>o.team===t).sort((a,b)=>b.r-a.r);
   const res=d.list.map(x=>{const done=x.w!=null,win=x.w===t;
@@ -1423,6 +1458,10 @@ document.addEventListener('click',e=>{
   const cu=e.target.closest('[data-copyurl]');if(cu){navigator.clipboard.writeText(obsUrl(cu.dataset.copyurl)).then(()=>cu.textContent='Copied',()=>{});return}
   const sv=e.target.closest('[data-sview]');if(sv){openStatsView(+sv.dataset.sview,sv.dataset.mid);return}
   const su=e.target.closest('[data-shotup]');if(su){shotTarget={si:+su.dataset.shotup,id:su.dataset.mid};$('shotIn').click();return}
+  const ve=e.target.closest('[data-veto]');if(ve){openVeto(+ve.dataset.veto,ve.dataset.mid);return}
+  const vf=e.target.closest('[data-vfmt]');if(vf&&VE){VE.steps=vetoTemplate(+vf.dataset.vfmt);renderVeto();return}
+  if(e.target.id==='vSave'&&VE){vetoRead();const stg=S.stages[VE.si];stg.veto=stg.veto||{};if(VE.steps.some(z=>z.map))stg.veto[VE.id]={t:VE.ts,steps:VE.steps};else delete stg.veto[VE.id];closeModal();VE=null;refreshAll();renderStatsPage();return}
+  if(e.target.id==='vClear'&&VE){VE.steps=vetoTemplate(VE.bo);renderVeto();return}
   const se=e.target.closest('[data-sedit]');if(se){openEditor(+se.dataset.sedit,se.dataset.mid);return}
   const s=e.target.closest('#stage .n');
   if(s&&!s.disabled&&s.dataset.t!==''){const stg=S.stages[+s.dataset.st],R=stg.results,id=s.dataset.m,t=+s.dataset.t;if(stg.ff&&stg.ff[id])delete stg.ff[id];if(R[id]===t)delete R[id];else{R[id]=t;const e=stg.scores[id];if(e&&e.v&&e.v[0]!==''&&e.v[1]!==''&&+e.v[0]!==+e.v[1]&&e.t[+e.v[0]>+e.v[1]?0:1]!==t)delete stg.scores[id]}renderBoard();renderRoad();save();return}

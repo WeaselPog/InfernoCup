@@ -577,7 +577,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796796100;/*APP_V*/
+const APP_V=1796796688;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 const OVMODE=/[?&]games\b/.test(location.search)?'games':/[?&]nowbox\b/.test(location.search)?'nowbox':/[?&]now\b/.test(location.search)?'now':/[?&]board\b/.test(location.search)?'board':'bracket';
@@ -1561,12 +1561,12 @@ $('shuffle').onclick=()=>{const a=S.teams.slice(0,S.count);for(let i=a.length-1;
 $('noLogos').onclick=()=>{S.teams.forEach(t=>t.logo='');renderTeams();refreshAll()};
 $('lbReset').onclick=()=>{S.labels=Object.assign({},LABELS0);syncControls();refreshAll()};
 let clearT=0;$('clear').onclick=()=>{const b=$('clear');if(Date.now()-clearT>4000){clearT=Date.now();b.textContent='Click again to clear';b.classList.add('pri');setTimeout(()=>{b.textContent='Clear results';b.classList.remove('pri')},4000);return}
-  clearT=0;b.textContent='Clear results';b.classList.remove('pri');computeAll();clearFrom(viewIndex(false));refreshAll();renderRoad()};
+  clearT=0;b.textContent='Clear results';b.classList.remove('pri');computeAll();clearFrom(viewIndex(false));refreshAll();renderRoad();push(true)};
 const FMAPS=['Ascent','Bind','Haven','Lotus','Sunset','Split','Icebox','Abyss','Pearl','Breeze','Fracture','Corrode'];
 const FAGENTS=['Jett','Raze','Omen','Sova','Killjoy','Cypher','Sage','Skye','Viper','Breach','Fade','Gekko','Clove','Neon','Reyna','Astra','Harbor','KAY/O','Iso','Deadlock','Chamber','Yoru','Phoenix','Brimstone','Tejo','Waylay','Vyse'];
-const FHANDLES=['Blaze','Nova','Vex','Kairo','Zephyr','Rift','Echo','Juno','Hex','Talon','Mako','Onyx','Pyro','Sable','Drift','Frost','Ghost','Lynx','Orbit','Quill','Rook','Saint','Tempo','Volt','Wraith','Yuki','Ziggy','Cobalt','Dusk','Flux','Grim','Ion'];
+const FHANDLES=['Blaze', 'Nova', 'Vex', 'Kairo', 'Zephyr', 'Rift', 'Echo', 'Juno', 'Hex', 'Talon', 'Mako', 'Onyx', 'Pyro', 'Sable', 'Drift', 'Frost', 'Ghost', 'Lynx', 'Orbit', 'Quill', 'Rook', 'Saint', 'Tempo', 'Volt', 'Wraith', 'Yuki', 'Ziggy', 'Cobalt', 'Dusk', 'Flux', 'Grim', 'Ion', 'Aero', 'Bolt', 'Cinder', 'Dash', 'Ember', 'Fable', 'Glitch', 'Havoc', 'Iris', 'Jinx', 'Karma', 'Lumen', 'Mirage', 'Nyx', 'Oz', 'Pulse', 'Quake', 'Raven', 'Shade', 'Thorn', 'Umbra', 'Valk', 'Wisp', 'Xeno', 'Yeti', 'Zen', 'Apex', 'Brisk', 'Crux', 'Dyno', 'Envy', 'Fizz', 'Gale', 'Halo', 'Ivy', 'Jolt', 'Kite', 'Lotus', 'Myth', 'Neon', 'Opal', 'Prism', 'Quest', 'Rune', 'Spark', 'Tide', 'Ursa', 'Vapor', 'Whirl', 'Xylo', 'Yonder', 'Zest', 'Atlas', 'Blitz', 'Comet', 'Delta', 'Edge', 'Fury', 'Gecko', 'Hush', 'Indy', 'Jade', 'Knox', 'Lark', 'Mint', 'Nimbus', 'Ox', 'Pike'];
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-function fakeRoster(t){const tag=(nameOf(t).replace(/[^A-Za-z0-9]/g,'').slice(0,4)||'T'+(t+1)).toUpperCase();return Array.from({length:5},(_,i)=>tag+' '+FHANDLES[(t*7+i*5)%FHANDLES.length])}
+function fakeRoster(t){const real=rosterOf(t).map(r=>String(r.riot||'').split('#')[0].trim()||r.name).filter(Boolean);return Array.from({length:5},(_,i)=>{if(real[i])return real[i];const n=t*5+i,h=FHANDLES[n%FHANDLES.length];return n<FHANDLES.length?h:h+Math.floor(n/FHANDLES.length+1)})}
 function fakeMap(ts,ra,rb,mapName){const R=ra+rb,ag=FAGENTS.slice().sort(()=>Math.random()-.5),won=[ra,rb];
   const kills=[0,1].map(k=>Math.max(10,Math.round(R*(3.1+(won[k]/R-.5)*1.6))+rnd(-4,4)));
   const team=k=>{const names=fakeRoster(ts[k]),w=names.map(()=>.6+Math.random()),sw=w.reduce((a,b)=>a+b,0),dw=names.map(()=>.7+Math.random()*.6),sd=dw.reduce((a,b)=>a+b,0),fbT=Math.round(won[k]*.55)+rnd(1,3);
@@ -1583,7 +1583,9 @@ $('sim').onclick=()=>{computeAll();const vi=viewIndex(false);
     for(const m of matchesOf(md))if(ok(m.ts[0])&&ok(m.ts[1])&&m.w==null){const k=Math.random()<.5?0:1,bo=boOf(md,m.id),fs=fakeSeries(m.ts,k,bo);
       md.st.results[m.id]=m.ts[k];md.st.scores[m.id]={t:m.ts,v:fs.v};md.st.stats[m.id]={t:m.ts,maps:fs.maps};n++}
     if(!n)break}
-  refreshAll();renderRoad()};
+  simNow();refreshAll();renderRoad();push(true)};
+function simNow(){if(S.now.auto===false)return;computeAll();const md=MODELS[S.now.si],m=md&&md.type!=='msg'&&S.now.id?matchesOf(md).find(x=>x.id===S.now.id):null;
+  if(m&&m.w==null)return;const nx=upcoming().find(x=>x.rd);if(nx){S.now.si=nx.si;S.now.id=nx.id}else{S.now.si=-1;S.now.id=''}S.now.map=1;nowOpenKey=''}
 let wipeT=0;$('wipe').onclick=()=>{const b=$('wipe');if(Date.now()-wipeT>4000){wipeT=Date.now();b.textContent='Click again to confirm';setTimeout(()=>b.textContent='Reset everything to default',4000);return}
   S=normalize(null);viewIdx=null;b.textContent='Reset everything to default';syncControls();refreshAll()};
 $('gear').onclick=()=>{document.body.classList.toggle('set');applyMode()};
@@ -1656,8 +1658,8 @@ function connect(){
     if(!conn.auto)return;
     st(was?'Lost connection to OBS. Retrying…':'Can\'t reach OBS. Is it open with the WebSocket server enabled? Retrying…');
     setTimeout(()=>{if(!wsOk&&conn.auto)connect()},3000)}}
-function push(){if(!wsOk)return;clearTimeout(sendT);sendT=setTimeout(()=>{try{ws.send(JSON.stringify({op:6,d:{requestType:'CallVendorRequest',requestId:'b'+(++reqN),
-  requestData:{vendorName:'obs-browser',requestType:'emit_event',requestData:{event_name:'bracket-state',event_data:{state:JSON.stringify(ARCHVIEW?LIVE_S:S),v:APP_V}}}}}))}catch(e){}},150)}
+function push(now){if(!wsOk)return;clearTimeout(sendT);sendT=setTimeout(()=>{try{ws.send(JSON.stringify({op:6,d:{requestType:'CallVendorRequest',requestId:'b'+(++reqN),
+  requestData:{vendorName:'obs-browser',requestType:'emit_event',requestData:{event_name:'bracket-state',event_data:{state:JSON.stringify(ARCHVIEW?LIVE_S:S),v:APP_V}}}}}))}catch(e){}},now===true?0:150)}
 setInterval(push,15000);
 $('obsPort').value=conn.port;$('obsPass').value=conn.pass;
 $('obsGo').onclick=()=>{conn.port=+$('obsPort').value||4455;conn.pass=$('obsPass').value;conn.auto=true;saveConn();connect()};

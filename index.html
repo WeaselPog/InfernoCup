@@ -574,7 +574,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796795829;/*APP_V*/
+const APP_V=1796795975;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 const OVMODE=/[?&]games\b/.test(location.search)?'games':/[?&]nowbox\b/.test(location.search)?'nowbox':/[?&]now\b/.test(location.search)?'now':/[?&]board\b/.test(location.search)?'board':'bracket';
@@ -973,7 +973,7 @@ function renderVeto(){if(!VE)return;const {ts}=VE,n=[nameOf(ts[0]),nameOf(ts[1])
   <h3 style="margin:10px 0 6px">Map veto</h3><div class="row" style="margin-bottom:10px">Start from:${[1,3,5].map(b=>`<button class="btn" data-vfmt="${b}">Bo${b}</button>`).join('')}</div>
   <div class="vte">${VE.steps.map((z,i)=>`<div class="vter" data-vi="${i}"><i>${i+1}</i><select class="inp" data-vk="a">${o('ban','Ban',z.a==='ban')+o('pick','Pick',z.a==='pick')+o('decider','Decider',z.a==='decider')}</select>
     <select class="inp" data-vk="by">${o('','\u2013',z.by==null)+o('0',n[0],z.by===0)+o('1',n[1],z.by===1)}</select>
-    <select class="inp" data-vk="map">${o('','Pick a map',!z.map)+(z.map&&!VPOOL.includes(z.map)?[z.map]:[]).concat(VPOOL).map(m=>o(m,m,z.map===m)).join('')}</select>
+    <select class="inp" data-vk="map">${o('','Pick a map',!z.map)+(z.map&&!VPOOL.includes(z.map)?[z.map]:[]).concat(VPOOL).filter(m=>m===z.map||!VE.steps.some((y,j)=>j!==i&&y.map===m)).map(m=>o(m,m,z.map===m)).join('')}</select>
     <select class="inp" data-vk="sby" title="Who starts on which side">${o('','No side pick',!z.side)+o('0',n[0]+' starts',z.side&&z.side.by===0)+o('1',n[1]+' starts',z.side&&z.side.by===1)}</select>
     <select class="inp" data-vk="ss">${o('atk','Attack',!z.side||z.side.s==='atk')+o('def','Defense',z.side&&z.side.s==='def')}</select></div>`).join('')}</div>
   <div class="row" style="margin-top:12px"><button class="btn pri" id="vSave">Save veto</button><button class="btn" id="vClear">Clear</button></div>
@@ -1504,6 +1504,7 @@ document.addEventListener('input',e=>{const el=e.target;
   if(el.dataset.name!=null){S.teams[+el.dataset.name].name=el.value;const tg=document.querySelector(`[data-tag="${el.dataset.name}"]`);if(tg)tg.placeholder=autoTag(el.value||'Team');schedule()}
   if(el.dataset.tag!=null){S.teams[+el.dataset.tag].tag=el.value.trim().toUpperCase().slice(0,5);schedule()}});
 document.addEventListener('change',e=>{const el=e.target;
+  if(VE&&el.closest&&el.closest('#vetoBox')&&el.dataset.vk){vetoRead();renderVeto();return}
   if(el.dataset.ffst!=null){const si=+el.dataset.ffst,id=el.dataset.mid,stg=S.stages[si];computeAll();const ts=teamsOf(MODELS[si],id);stg.ff=stg.ff||{};
     if(el.value===''){if(stg.ff[id]){delete stg.ff[id];delete stg.results[id]}}
     else{const k=+el.value;stg.ff[id]={t:ts,k};stg.results[id]=ts[1-k];delete stg.scores[id];delete stg.stats[id];if(S.now.si===si&&S.now.id===id){S.now.id='';S.now.si=-1}}

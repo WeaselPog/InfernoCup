@@ -176,7 +176,7 @@ nav .btn.ico{font-size:18px;line-height:1;padding:8px 12px}
 .m.done:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 0 2px var(--wn);z-index:5}
 .m.done:hover .s.win{background:var(--win2)}
 .ov .m.done:hover{transform:none;box-shadow:none}.ov .m.done:hover .s.win{background:var(--win)}
-.mt .mbo{color:var(--ink);letter-spacing:.06em;margin-right:6px}.mt .mbo.b3{color:color-mix(in srgb,var(--ac) 55%,var(--ink))}.mt .mbo.b5{color:var(--p1,#f5c542)}.mt{height:16px;line-height:15px;font-size:10px;font-weight:700;color:var(--mute);padding:0 8px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt{height:16px;line-height:15px;font-size:10px;font-weight:700;color:var(--mute);padding:0 8px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fb .mt{height:18px;line-height:17px;font-size:11px}
 .cols{display:flex;gap:var(--gx);align-items:flex-start}
 .col{display:flex;flex-direction:column;gap:var(--gy);width:var(--mw);flex:none}
@@ -599,7 +599,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796809574;/*APP_V*/
+const APP_V=1796809770;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 if(!OBS)document.body.classList.add('site');
@@ -806,7 +806,7 @@ function computeAll(){MODELS=[];let ent=Array.from({length:S.count},(_,i)=>i),kn
     if(ent.length<need)md={type:'msg',st,ent,complete:false,n:ent.length,expectedOut:0,
       msg:known?`${typeName(st.type)} needs at least ${need} teams. Only ${ent.length} get here.`:`Waiting for ${S.stages[i-1]?S.stages[i-1].name:'the previous stage'}.`};
     else md=k?elimModel(st,ent):st.type==='swiss'?swissModel(st,ent):rrModel(st,ent,i===S.stages.length-1);
-    md.i=i;md.known=known;md.showTm=!!S.theme.showTimes&&Object.values(st.times||{}).some(Boolean);md.showBo=!!k&&S.theme.showBo!==false;md.hasTimes=md.showTm||md.showBo;MODELS.push(md);
+    md.i=i;md.known=known;md.showTm=!!S.theme.showTimes&&Object.values(st.times||{}).some(Boolean);md.showBo=!!k&&S.theme.showBo!==false;md.hasTimes=md.showTm;MODELS.push(md);
     if(known&&md.complete&&md.advancers)ent=md.advancers;else{known=false;ent=Array.from({length:md.expectedOut||0},(_,j)=>-(j+1))}});
   MODELS.forEach(md=>{if(md.type==='msg'||!md.st.stats)return;for(const id in md.st.stats){const e=md.st.stats[id],mp=e&&e.maps&&e.maps[0];
     if(!mp||!mp.s||mp.s[0]===''||mp.s[1]===''||mp.s[0]==null||mp.s[1]==null||boOf(md,id)!==1)continue;
@@ -827,7 +827,7 @@ function renderMatch(md,id,ts,w,phs,byes,style){
   const ff=ffOf(st,id,ts);const scW=sc&&sc[0]!==''&&sc[1]!==''&&+sc[0]!==+sc[1]?ts[+sc[0]>+sc[1]?0:1]:null,bad=!ff&&!VIEWER&&!OBS&&ready&&w!=null&&scW!=null&&scW!==w;
   const live=!ff&&ready&&w==null&&((S.now&&S.now.si===md.i&&S.now.id===id)||(sc&&(sc[0]!==''||sc[1]!=='')));
   const stb=hs&&!VIEWER?`<button class="stb" data-sview="${md.i}" data-mid="${id}">Stats</button>`:'';
-  return `<div class="m${style?'':' mst'}${hs?' hasst':''}${live?' live':''}${w!=null&&ready?' done':''}${ff?' ffm':''}${bad?' bad':''}" data-st="${md.i}" data-m="${id}"${bad?' title="The score says the other team won. Fix the score or click the right winner."':''}${style?` style="${style}"`:''}>`+(md.hasTimes?`<div class="mt">${md.showBo?`<b class="mbo b${boOf(md,id)}">Bo${boOf(md,id)}</b>`:''}${md.showTm&&tm?`<span>${esc(fmtTime(tm))}</span>`:''}</div>`:'')+[0,1].map(k=>{const t=ts[k],real=ok(t);
+  return `<div class="m${style?'':' mst'}${hs?' hasst':''}${live?' live':''}${w!=null&&ready?' done':''}${ff?' ffm':''}${bad?' bad':''}" data-st="${md.i}" data-m="${id}"${bad?' title="The score says the other team won. Fix the score or click the right winner."':''}${style?` style="${style}"`:''}>`+(md.hasTimes?`<div class="mt">${tm?esc(fmtTime(tm)):''}</div>`:'')+[0,1].map(k=>{const t=ts[k],real=ok(t);
     let c=!real?'ph':(w==null?'':(w===t?'win':'lose'));if(byes&&byes[k]&&real&&w==null)c+=' bye';
     const pk=real&&md.places&&md.places._ms&&md.places._ms.has(id)&&!(md.places._lf===id&&w===t)?md.places[t]:0,label=t!=null?`${S.theme.seeds&&real?`<i>${md.ent.indexOf(t)+1}</i>`:''}${logoImg(t)}<span${pk?` class="metal pm${pk}"`:''}>${esc(nameOf(t))}</span>`:`<span>${esc(phs[k]||'')}</span>`;
     const box=S.showScores?`${VIEWER||OBS?`<span class="sc scv">${ff?(ff.k===k?'FF':'W'):sc?esc(sc[k]):''}</span>`:`<input class="sc" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Score" data-st="${md.i}" data-m="${id}" data-k="${k}" value="${ff?(ff.k===k?'FF':'W'):sc?esc(sc[k]):''}" ${ready?'':'disabled'} ${ff?'readonly tabindex="-1"':''}>`}`:'';
@@ -863,8 +863,9 @@ function tierHTML(ti){
     const x1=f.x+CW,y1=f.y+TH+RH+HD,x2=p.x,y2=p.y+TH+RH*k+RH/2+HD,mx=x2-GX/2;
     paths+=`<path d="M${x1} ${y1}H${mx}V${y2}H${x2}" stroke="${winner(M[s.m])!=null?'var(--bc)':'var(--line)'}"/>`}})}
   const l=L();
-  const heads=tr.rounds.map((_,r)=>{const fin=r===tr.rounds.length-1;
-    return `<div class="rh ${fin?'fin':''}" style="left:${r*(CW+GX)}px">${esc(fin?(CK===1?l.final:tr.name+' '+l.final):l.round+' '+(r+1))}</div>`}).join('')+ext.map((id,j)=>`<div class="rh fin" style="left:${(tr.rounds.length+j)*(CW+GX)}px">${esc(j?l.reset:l.gf)}</div>`).join('');
+  const boL=ids=>{if(!CMD.showBo||!ids||!ids.length)return '';const u=[...new Set(ids.map(id=>boOf(CMD,id)))].sort();return ` \u00b7 `+u.map(v=>'BO'+v).join('/')};
+  const heads=tr.rounds.map((ids,r)=>{const fin=r===tr.rounds.length-1;
+    return `<div class="rh ${fin?'fin':''}" style="left:${r*(CW+GX)}px">${esc((fin?(CK===1?l.final:tr.name+' '+l.final):l.round+' '+(r+1))+boL(ids))}</div>`}).join('')+ext.map((id,j)=>`<div class="rh fin" style="left:${(tr.rounds.length+j)*(CW+GX)}px">${esc((j?l.reset:l.gf)+boL([id]))}</div>`).join('');
   const boxes=Object.keys(pos).map(id=>matchHTML(M[id],`left:${pos[id].x}px;top:${pos[id].y+HD}px`)).join('');
   const n=tr.rounds.reduce((a,r)=>a+r.length,0)+ext.length;
   const bc=['var(--ac)','var(--t2)','var(--t3)'][ti];
@@ -1471,7 +1472,7 @@ const COLORS=[['accent','Accent (bracket and panel outlines)'],['liveC','Live ga
 const SHAPE=[['radiusPanel','Panel corner roundness',0,40,1,'px'],['radiusBox','Match box corner roundness',0,22,1,'px'],['borderW','Panel border width',0,6,.5,'px'],['lineW','Connector line width',1,5,.5,'px']];
 const SIZE=[['matchW','Match box width',130,300,5,'px'],['rowH','Row height',18,44,1,'px'],['nameSize','Team name size',10,22,1,'px'],['gapX','Space between rounds',20,110,2,'px'],['gapY','Space between matches',4,40,1,'px'],['winMix','Winner highlight strength',0,60,1,'%']];
 const OVR=[['obsMax','Maximum zoom',50,250,5,'%'],['obsPad','Edge padding',0,120,2,'px']];
-const SHOW=[['showTitle','Tournament name (website only)'],['showSub','Subtitle (website only)'],['showTimes','Match dates and times'],['showBo','Bo1 / Bo3 / Bo5 on playoff matches'],['seeds','Seed numbers'],['showLosses','Loss count on bracket panels'],['showCounts','Match count on bracket panels'],['showPlaces','Placings (1st, 2nd…)'],['showRoad','Roadmap strip (stage list)']];
+const SHOW=[['showTitle','Tournament name (website only)'],['showSub','Subtitle (website only)'],['showTimes','Match dates and times'],['showBo','Bo1 / Bo3 / Bo5 next to playoff round names'],['seeds','Seed numbers'],['showLosses','Loss count on bracket panels'],['showCounts','Match count on bracket panels'],['showPlaces','Placings (1st, 2nd…)'],['showRoad','Roadmap strip (stage list)']];
 const rangeF=([k,n,mi,ma,st,u])=>`<label class="f"><span>${n}<output data-o="${k}"></output></span><input type="range" data-th="${k}" min="${mi}" max="${ma}" step="${st}" data-u="${u}"></label>`;
 const selF=(k,n,opts)=>`<label class="f">${n}<select data-th="${k}">${opts.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('')}</select></label>`;
 $('presets').innerHTML=Object.keys(PRESETS).map(p=>`<button class="btn" data-preset="${p}"><i style="background:${PRESETS[p].accent};border:2px solid ${PRESETS[p].panel}"></i>${p==='Square'?'Square corners':p}</button>`).join('');

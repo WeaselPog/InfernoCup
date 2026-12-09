@@ -603,7 +603,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796814828;/*APP_V*/
+const APP_V=1796815857;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 if(!OBS)document.body.classList.add('site');
@@ -1181,7 +1181,7 @@ function renderPub(){if(OBS||!$('hero'))return;
   const md=MODELS[viewIndex()]||MODELS[0],card=heroCard();
   $('hero').innerHTML=`<div class="hin"><div class="hl"><img class="hlogo" src="${SITE_LOGO}" alt="" onerror="this.remove()"><div class="htx"><span class="hchip ${sk}"><i class="ldot"></i>${sl}</span><h1>${t}</h1><p>${esc(md?subText(md):'')}</p>
     <div class="hbtns">${L2.tw?`<a class="hb pri" href="${esc(L2.tw)}" target="_blank" rel="noopener">${ICO.tw}${sk==='live'?'Watch live':'Watch on Twitch'}</a>`:''}${L2.dc?`<a class="hb" href="${esc(L2.dc)}" target="_blank" rel="noopener">${ICO.dc}Join the Discord</a>`:''}</div></div></div>${card?`<div class="hcard">${card}</div>`:''}</div>`;
-  if($('pfoot'))$('pfoot').innerHTML=`<div class="pfin"><a class="pfb" href="#bracket"><img src="${SITE_LOGO}" alt="" onerror="this.remove()"><b>${t}</b></a><div class="pfl">${L2.tw?`<a href="${esc(L2.tw)}" target="_blank" rel="noopener">${ICO.tw}Twitch</a>`:''}${L2.dc?`<a href="${esc(L2.dc)}" target="_blank" rel="noopener">${ICO.dc}Discord</a>`:''}</div><small>${S.site.host?'Hosted by '+esc(S.site.host)+' · ':''}© ${new Date().getFullYear()}</small></div>`}
+  if($('pfoot'))$('pfoot').innerHTML=`<div class="pfin"><a class="pfb" href="#bracket"><img src="${SITE_LOGO}" alt="" onerror="this.remove()"><b>${t}</b></a><div class="pfl">${L2.tw?`<a href="${esc(L2.tw)}" target="_blank" rel="noopener">${ICO.tw}Twitch</a>`:''}${L2.dc?`<a href="${esc(L2.dc)}" target="_blank" rel="noopener">${ICO.dc}Discord</a>`:''}</div><small>${S.site.host?'Hosted by '+esc(S.site.host)+' · ':''}© ${new Date().getFullYear()}</small><p class="pleg">${esc(S.title||'This site')} isn’t endorsed by Riot Games and doesn’t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p></div>`}
 function viewerBar(){return (PUBLIC&&Date.now()<pubRawUntil?'<div class="vbar" style="color:var(--ac)">Live updates are paused for a few minutes (GitHub download limit). This page will catch up by itself.</div>':'')+`<div class="vbar"><span class="vb-d">Click an outlined match to see its player stats and map veto. Click a team name in the standings or leaderboard to see that team.</span><span class="vb-t">Tap an outlined match to see its player stats and map veto.</span></div>`}
 /* ---------- GitHub Pages viewer site ---------- */
 const GK='bracket-gh',GBR='bracket-data';let gh={repo:'',token:'',auto:true};try{Object.assign(gh,JSON.parse(localStorage.getItem(GK)||'{}'))}catch(e){}
@@ -1470,7 +1470,7 @@ function renderWatch(){const el=$('watch');if(!el)return;const e=PUBLIC&&!ARCHVI
   if(e.name==='Twitch'&&e.chan){el.innerHTML=`<div class="watch"><div class="wh"><h3>Watch live</h3><a href="${esc(e.link)}" target="_blank" rel="noopener">Open on Twitch</a></div><div class="wv"><div id="twp"></div><div class="woff" hidden></div></div></div>`;
     {let lo='1';try{lo=localStorage.getItem('tw-off')??'1'}catch(_){}if(lo!=='0')setOffline(true)}
     twLoad().then(()=>{if(watchSrc!==e.src)return;twP=new Twitch.Player('twp',{channel:e.chan,parent:[location.hostname||'localhost'],muted:true,width:'100%',height:'100%'});
-      twP.addEventListener(Twitch.Player.OFFLINE,()=>{try{localStorage.setItem('tw-off','1')}catch(_){}setOffline(true)});twP.addEventListener(Twitch.Player.ONLINE,()=>{try{localStorage.setItem('tw-off','0')}catch(_){}setOffline(false)});twP.addEventListener(Twitch.Player.PLAYING,()=>{if(twOff){try{localStorage.setItem('tw-off','0')}catch(_){}setOffline(false)}})}).catch(()=>{setOffline(false);el.querySelector('#twp').innerHTML=`<iframe src="${esc(e.src)}" allow="autoplay; fullscreen" allowfullscreen title="Live stream"></iframe>`});return}
+      twP.addEventListener(Twitch.Player.OFFLINE,()=>{try{localStorage.setItem('tw-off','1')}catch(_){}setOffline(true)});twP.addEventListener(Twitch.Player.ONLINE,()=>{try{localStorage.setItem('tw-off','0')}catch(_){}setOffline(false)});twP.addEventListener(Twitch.Player.PLAYING,()=>{if(twOff){try{localStorage.setItem('tw-off','0')}catch(_){}setOffline(false)}})}).catch(()=>{twOff=false;{const c=el.querySelector('.woff'),h=el.querySelector('.wh h3');if(c)c.hidden=true;if(h)h.textContent='Watch live';el.classList.remove('isoff')}el.querySelector('#twp').innerHTML=`<iframe src="${esc(e.src)}" allow="autoplay; fullscreen" allowfullscreen title="Live stream"></iframe>`});return}
   el.innerHTML=`<div class="watch"><div class="wh"><h3>Watch live</h3><a href="${esc(e.link)}" target="_blank" rel="noopener">Open on ${e.name}</a></div><div class="wv"><iframe src="${esc(e.src)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen title="Live stream"></iframe></div></div>`}
 function renderBoard(){if(!OBS&&(PUBREADY||!PUBLIC))setTimeout(renderPub);if(autoAdvance()){renderStreamCtl();renderStatsPage()}if(document.body.classList.contains('notyours'))return;computeAll();if(liveMode()&&OVMODE!=='bracket'&&renderOverlayMode()){renderPreview();return}$('stage').innerHTML=liveMode()?stageHTML(viewIndex(),true):(ARCHVIEW?'':VIEWER?viewerBar():nextNotice())+stageHTML(viewIndex(),false);fit();renderPreview();renderWatch()}
 let pend=false;
@@ -1828,7 +1828,7 @@ mqRaf=requestAnimationFrame(applyMarquee);setInterval(()=>{if(!mqRaf)mqRaf=reque
 .pfb img{width:30px;height:30px;object-fit:contain}
 .pfl{display:flex;gap:18px}
 .pfl a{display:inline-flex;align-items:center;gap:7px;color:var(--mute);text-decoration:none;font-weight:600;font-size:14px}.pfl a:hover{color:var(--ink)}
-.pfin small{margin-left:auto;color:var(--mute);font-size:13px}
+.pfin small{margin-left:auto;color:var(--mute);font-size:13px}.pleg{flex-basis:100%;margin:6px 0 0;font-size:11.5px;line-height:1.5;color:var(--mute);opacity:.8}
 nav.pbot{display:none}
 .skel{display:flex;flex-direction:column;gap:10px}
 .skel i{display:block;height:54px;border-radius:12px;background:linear-gradient(90deg,var(--panel) 0%,color-mix(in srgb,var(--line) 70%,var(--panel)) 50%,var(--panel) 100%) 0 0/200% 100%;animation:skel 1.3s linear infinite}

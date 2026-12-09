@@ -574,7 +574,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796795548;/*APP_V*/
+const APP_V=1796795829;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 const OVMODE=/[?&]games\b/.test(location.search)?'games':/[?&]nowbox\b/.test(location.search)?'nowbox':/[?&]now\b/.test(location.search)?'now':/[?&]board\b/.test(location.search)?'board':'bracket';
@@ -806,6 +806,7 @@ function renderMatch(md,id,ts,w,phs,byes,style){
     const box=S.showScores?`${VIEWER||OBS?`<span class="sc scv">${ff?(ff.k===k?'FF':'W'):sc?esc(sc[k]):''}</span>`:`<input class="sc" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Score" data-st="${md.i}" data-m="${id}" data-k="${k}" value="${ff?(ff.k===k?'FF':'W'):sc?esc(sc[k]):''}" ${ready?'':'disabled'} ${ff?'readonly tabindex="-1"':''}>`}`:'';
     return `<div class="s ${c}"><button class="n${VIEWER||OBS?' vw':''}" data-st="${md.i}" data-m="${id}" data-t="${real?t:''}" ${S.showScores||VIEWER||OBS?'tabindex="-1"':''} ${ready?'':'disabled'} title="${real?esc(nameOf(t)):''}">${label}</button>${box}</div>`}).join('')+stb+`</div>`}
 function ffOf(st,id,ts){const f=st.ff&&st.ff[id];return f&&ok(ts[0])&&ok(ts[1])&&f.t[0]===ts[0]&&f.t[1]===ts[1]?f:null}
+const VPOOL=['Abyss','Bind','Corrode','Haven','Lotus','Summit','Sunset'];
 const VMAPS=['Abyss','Bind','Corrode','Haven','Lotus','Summit','Sunset','Ascent','Split','Fracture','Breeze','Pearl','Icebox'];
 function vetoOf(st,id,ts){const v=st.veto&&st.veto[id];return v&&ok(ts[0])&&ok(ts[1])&&v.t[0]===ts[0]&&v.t[1]===ts[1]&&v.steps.some(z=>z.map)?v:null}
 const VIMG={Abyss:'224b0a95-48b9-f703-1bd8-67aca101a61f',Bind:'2c9d57ec-4431-9c5e-2939-8f9ef6dd5cba',Corrode:'1c18ab1f-420d-0d8b-71d0-77ad3c439115',Haven:'2bee0dc9-4ffe-519b-1cbd-7fbe763a6047',Lotus:'2fe4ed3a-450a-948b-6d6b-e89a78e680a9',Summit:'756da597-416b-c0f2-f47b-afbdf28670bc',Sunset:'92584fbe-486a-b1b2-9faa-39b0f486b498',Ascent:'7eaecc1b-4337-bbf6-6ab9-04b8f06b3319',Split:'d960549e-485c-e861-8d71-aa9d1aed12a2',Fracture:'b529448b-4d60-346e-e89e-00a4c527a405',Breeze:'2fb9a4fd-47b8-4e7d-a969-74b4046ebd53',Pearl:'fd267378-4d1d-484f-ff52-77821ed10dc2',Icebox:'e2ad5c54-4114-a870-9641-8ea21279579a'};
@@ -972,7 +973,7 @@ function renderVeto(){if(!VE)return;const {ts}=VE,n=[nameOf(ts[0]),nameOf(ts[1])
   <h3 style="margin:10px 0 6px">Map veto</h3><div class="row" style="margin-bottom:10px">Start from:${[1,3,5].map(b=>`<button class="btn" data-vfmt="${b}">Bo${b}</button>`).join('')}</div>
   <div class="vte">${VE.steps.map((z,i)=>`<div class="vter" data-vi="${i}"><i>${i+1}</i><select class="inp" data-vk="a">${o('ban','Ban',z.a==='ban')+o('pick','Pick',z.a==='pick')+o('decider','Decider',z.a==='decider')}</select>
     <select class="inp" data-vk="by">${o('','\u2013',z.by==null)+o('0',n[0],z.by===0)+o('1',n[1],z.by===1)}</select>
-    <select class="inp" data-vk="map">${o('','Pick a map',!z.map)+VMAPS.map(m=>o(m,m,z.map===m)).join('')}</select>
+    <select class="inp" data-vk="map">${o('','Pick a map',!z.map)+(z.map&&!VPOOL.includes(z.map)?[z.map]:[]).concat(VPOOL).map(m=>o(m,m,z.map===m)).join('')}</select>
     <select class="inp" data-vk="sby" title="Who starts on which side">${o('','No side pick',!z.side)+o('0',n[0]+' starts',z.side&&z.side.by===0)+o('1',n[1]+' starts',z.side&&z.side.by===1)}</select>
     <select class="inp" data-vk="ss">${o('atk','Attack',!z.side||z.side.s==='atk')+o('def','Defense',z.side&&z.side.s==='def')}</select></div>`).join('')}</div>
   <div class="row" style="margin-top:12px"><button class="btn pri" id="vSave">Save veto</button><button class="btn" id="vClear">Clear</button></div>

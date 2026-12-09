@@ -629,7 +629,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796856559;/*APP_V*/
+const APP_V=1796857664;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games|draft)\b/.test(location.search);
 if(!OBS)document.body.classList.add('site');
@@ -1234,12 +1234,13 @@ function draftHTML(big){const D=S.draft,pool=drPool();if(!pool.length&&!D.res)re
   const teams=D.res?D.res.teams:Array.from({length:Math.min(S.count,8)},(_,ti)=>({ti,keys:pool.filter(p=>info[p.k].cap===ti).map(p=>p.k).concat(pool.filter(p=>info[p.k].cap===ti&&info[p.k].pick).map(p=>info[p.k].pick)).slice(0,2)}));
   teams.forEach(t=>t.keys.forEach((k,i)=>{if(i<2||shown.has(k))placed[k]=t.ti}));
   const badge=k=>{const f=info[k];if(!f||f.rp==null)return '<span class="rpb">–</span>';const tr=tierOf(f.avg);return `<span class="rpb t-${tr[1]}" title="${tr[0]}">${f.rp} RP</span>`};
-  const row=p=>{const f=info[p.k],tk=placed[p.k]!=null;return `<div class="dpr${tk?' taken':''}"><b>${esc(nm(p.k))}</b>${badge(p.k)}<span class="dar">${f.avg?RANKS[f.avg-1]:'–'}</span>${tk?`<i class="dtg">${esc(tagOf(placed[p.k]))}</i>`:''}</div>`};
+  const rki=k=>{const f=info[k],n=f&&f.avg;return n?`<img class="rki" src="https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/${n+2}/smallicon.png" alt="" title="${RANKS[n-1]}" loading="lazy" onerror="this.remove()">`:''};
+  const row=p=>{const f=info[p.k],tk=placed[p.k]!=null;return `<div class="dpr${tk?' taken':''}"><b>${rki(p.k)}<span>${esc(nm(p.k))}</span></b>${badge(p.k)}<span class="dar">${f.avg?RANKS[f.avg-1]:'–'}</span>${tk?`<i class="dtg">${esc(tagOf(placed[p.k]))}</i>`:''}</div>`};
   const half=Math.ceil(pool.length/2),L=pool.slice(0,half),R=pool.slice(half);
   const head='<div class="dph"><span>Player</span><span>RP</span><span>Average rank</span></div>';
   const team=t=>{const ks=t.keys,rp=ks.reduce((a,k,i)=>a+((i<2||shown.has(k))&&info[k]&&info[k].rp||0),0);
     return `<div class="dtm"><div class="dth">${logoImg(t.ti)}<b>${esc(nameOf(t.ti))}</b></div>${Array.from({length:D.size},(_,i)=>{const on=i<ks.length&&(i<2||shown.has(ks[i]));
-      return `<div class="dsl ${i===0?'c':i===1?'p':'r'}${on?' on':''}">${i===0?'<em>Capt</em>':''}${on?`<b>${esc(nm(ks[i]))}</b>${info[ks[i]]&&info[ks[i]].rp!=null?`<span>${info[ks[i]].rp}</span>`:''}`:'<b class="q"></b>'}</div>`}).join('')}
+      return `<div class="dsl ${i===0?'c':i===1?'p':'r'}${on?' on':''}">${i===0?'<em>Capt</em>':''}${on?`<b>${rki(ks[i])}<span>${esc(nm(ks[i]))}</span></b>${info[ks[i]]&&info[ks[i]].rp!=null?`<span>${info[ks[i]].rp}</span>`:''}`:'<b class="q"></b>'}</div>`}).join('')}
       <div class="dtt"><span>Total RP</span><b class="${rp>D.cap?'over':''}">${rp} / ${D.cap} RP used</b></div></div>`};
   return `<div class="dboard${big?' big':''}"><div class="dpool">${head}${L.map(row).join('')}</div>
     <div class="dmid"><div class="dtitle">${esc(S.title||'Draft')} Draft</div><div class="dteams">${teams.map(team).join('')}</div></div>
@@ -2029,10 +2030,11 @@ body.nodr a[data-p=draft]{display:none!important}
 .viewer #p-draft .card,.viewer #p-draft>.pg>p.hint{display:none}
 .dboard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr);gap:18px;align-items:start;color:var(--ink)}
 .dpool{display:flex;flex-direction:column;gap:5px;min-width:0}
-.dph,.dpr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.15fr) minmax(0,.95fr);gap:6px;align-items:center}
+.dph,.dpr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.75fr) minmax(0,.95fr);gap:6px;align-items:center}
 .dph{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:0 8px 2px}
 .dpr{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 8px;min-height:36px;transition:opacity .3s}
 .dpr b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dar{font-size:12.5px;font-weight:600;color:var(--mute);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dpr b,.dsl b{display:flex;align-items:center;gap:7px;min-width:0}.dpr b span,.dsl b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dsl b span,.dboard.big .dsl b span{color:inherit;font-weight:inherit;font-size:inherit}.rki{width:22px;height:22px;flex:none;object-fit:contain}.dboard.big .rki{width:30px;height:30px}.dpr.taken .rki{opacity:.35;filter:grayscale(1)}
 .dpr.taken{background:#121217;border-color:#1f1f27}.dpr.taken b,.dpr.taken .dar{color:#5c5c6b}.dpr.taken .rpb{opacity:.35}#drView>.hint{margin-bottom:22px}.dpr.taken b{text-decoration:line-through}
 .dtg{position:absolute;right:-6px;top:-7px;font-style:normal;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;background:var(--ac);color:#fff}
 .rpb{display:block;text-align:center;font-size:11.5px;font-weight:800;padding:3px 6px;border-radius:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:color-mix(in srgb,var(--tc,#888) 22%,transparent);color:var(--tc,#bbb);border:1px solid color-mix(in srgb,var(--tc,#888) 45%,transparent)}

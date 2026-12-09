@@ -630,7 +630,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796858439;/*APP_V*/
+const APP_V=1796858770;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games|draft)\b/.test(location.search);
 if(!OBS)document.body.classList.add('site');
@@ -1247,7 +1247,7 @@ function draftHTML(big,edit){const D=S.draft,pool=drPool();if(!pool.length&&!D.r
   teams.forEach(t=>t.keys.forEach((k,i)=>{if(i<2||shown.has(k))placed[k]=t.ti}));
   const badge=k=>{const f=info[k];if(!f||f.rp==null)return '<span class="rpb">–</span>';const tr=tierOf(f.avg);return `<span class="rpb t-${tr[1]}" title="${tr[0]}">${f.rp} RP</span>`};
   const rki=k=>{const f=info[k],n=f&&f.avg;return n?`<img class="rki" src="https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/${n+2}/smallicon.png" alt="" title="${RANKS[n-1]}" loading="lazy" onerror="this.remove()">`:''};
-  const row=p=>{const f=info[p.k],tk=placed[p.k]!=null;return `<div class="dpr${tk?' taken':''}${edit&&!tk&&tu?' clk':''}"${edit?` data-dk="${esc(p.k)}"`:''}><b>${rki(p.k)}<span>${esc(nm(p.k))}</span></b>${badge(p.k)}<span class="dar">${f.avg?RANKS[f.avg-1]:'–'}</span>${tk?`<i class="dtg">${esc(tagOf(placed[p.k]))}</i>`:''}</div>`};
+  const row=p=>{const f=info[p.k],tk=placed[p.k]!=null;return `<div class="dpr${tk?' taken':''}${edit&&!tk&&tu?' clk':''}"${edit?` data-dk="${esc(p.k)}"`:''}><b>${rki(p.k)}<span>${esc(nm(p.k))}</span></b>${badge(p.k)}<span class="dar">${f.avg?RANKS[f.avg-1]:'–'}</span></div>`};
   const half=Math.ceil(pool.length/2),L=pool.slice(0,half),R=pool.slice(half);
   const head='<div class="dph"><span>Player</span><span>RP</span><span>Average rank</span></div>';
   const team=t=>{const ks=t.keys,rp=ks.reduce((a,k,i)=>a+((i<2||shown.has(k))&&info[k]&&info[k].rp||0),0);

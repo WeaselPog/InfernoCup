@@ -472,14 +472,14 @@ nav a{padding-left:10px;padding-right:10px}
 .sgh{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:6px}
 .sgh b{text-transform:uppercase;font-size:13px;letter-spacing:.05em;color:var(--mute)}
 .sgall{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mute);font-weight:600}
-.sm{display:grid;grid-template-columns:minmax(0,1fr) 230px auto;gap:8px;align-items:center;padding:4px 0}
+.sm{display:grid;grid-template-columns:minmax(0,1fr) 128px 230px auto;gap:8px;align-items:center;padding:4px 0}
 .sm span{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sm .inp,.sgall .inp{padding:7px 8px;font-size:15px;width:230px}
+.sm .inp,.sgall .inp{padding:7px 8px;font-size:15px;width:230px}.sm .inp.sbo{width:128px}
 .sm .btn{min-height:38px}
-@media(max-width:600px){.sm{grid-template-columns:minmax(0,1fr) auto}.sm span{grid-column:1/-1}.sm .inp{width:100%}}
+@media(max-width:600px){.sm{grid-template-columns:110px minmax(0,1fr) auto}.sm span{grid-column:1/-1}.sm .inp{width:100%}.sm .inp.sbo{width:110px}}
 </style>
 <section id="p-schedule" class="page chrome"><div class="pg">
-  <h2>Schedule</h2><p class="hint">Give any match a date and time; it shows on that match in the bracket and in OBS. Use "Set whole round" to time every match in a round at once. Turn times off under Style → Show or hide.</p>
+  <h2>Schedule</h2><p class="hint">Give any match a date and time and pick its format (Bo1, Bo3 or Bo5; "stage" uses the stage setting). The time shows on that match in the bracket and in OBS. Use "Set whole round" to time every match in a round at once. Turn times off under Style → Show or hide.</p>
   <div id="sched"></div>
 </div></section>
 
@@ -599,7 +599,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796808700;/*APP_V*/
+const APP_V=1796809078;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 if(!OBS)document.body.classList.add('site');
@@ -635,7 +635,7 @@ function cleanStage(x){const s=newStage('Stage','swiss');x=x&&typeof x==='object
   for(const k of ['wins','losses'])if(x[k]!=null)s[k]=Math.max(1,Math.min(5,Math.round(+x[k])||3));
   if(x.advance!=null)s.advance=Math.max(1,Math.min(64,Math.round(+x.advance)||4));
   s.third=x.third!=null?!!x.third:true;s.reset=!!x.reset;
-  s.bo=[1,3,5].includes(+x.bo)?+x.bo:1;s.ovAlign=x.ovAlign!=null&&[0,1,2].includes(+x.ovAlign)?+x.ovAlign:(['single','double','triple'].includes(s.type)?1:0);s.boFinal=[1,3,5].includes(+x.boFinal)?+x.boFinal:s.bo;
+  s.bo=[1,3,5].includes(+x.bo)?+x.bo:1;s.ovAlign=x.ovAlign!=null&&[0,1,2].includes(+x.ovAlign)?+x.ovAlign:(['single','double','triple'].includes(s.type)?1:0);s.boFinal=[1,3,5].includes(+x.boFinal)?+x.boFinal:s.bo;s.boX={};if(x.boX&&typeof x.boX==='object')for(const k in x.boX)if([1,3,5].includes(+x.boX[k]))s.boX[k]=+x.boX[k];
   s.times={};if(x.times&&typeof x.times==='object')for(const k in x.times)if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(x.times[k]))s.times[k]=x.times[k];
   s.stats={};if(x.stats&&typeof x.stats==='object')for(const k in x.stats){const e=x.stats[k];if(e&&Array.isArray(e.t)){const src=Array.isArray(e.maps)?e.maps:(Array.isArray(e.p)?[{map:e.map,s:['',''],p:e.p}]:[]);
     const maps=src.slice(0,5).filter(m=>m&&Array.isArray(m.p)&&m.p.length===2).map(m=>({map:String(m.map||'').slice(0,30),s:(Array.isArray(m.s)?m.s:['','']).slice(0,2).map(x=>String(x??'').replace(/\D/g,'').slice(0,3)),p:m.p.map(arr=>(Array.isArray(arr)?arr:[]).slice(0,10).map(cleanPlayer))}));
@@ -954,13 +954,13 @@ function renderSchedule(){if(!$('p-schedule').classList.contains('on'))return;co
     const note=md.type==='swiss'&&!md.complete?'<p class="hint">Swiss rounds show up here once the round before them is finished.</p>':'';
     return `<div class="card"><h3>${esc(md.st.name)} <span class="hint">\u00b7 ${esc(typeName(md.st.type))}${md.known?'':' \u00b7 teams decided by the earlier stage'}</span></h3>${note}`+
       schedGroups(md).map(g=>`<div class="sg"><div class="sgh"><b>${esc(g.label)}</b><label class="sgall">Set whole round<input type="datetime-local" class="inp" data-rt="${md.i}" data-ids="${g.ms.map(m=>m.id).join(',')}"></label></div>`+
-        g.ms.map(m=>{const v=md.st.times[m.id]||'';return `<div class="sm"><span title="${esc(m.name)}">${esc(m.name)}</span><input type="datetime-local" class="inp" aria-label="Date and time for ${esc(m.name)}" data-tm="${md.i}" data-mid="${m.id}" value="${esc(v)}">${v?`<button class="btn" data-tclr="${md.i}" data-mid="${m.id}">Clear</button>`:'<span></span>'}</div>`}).join('')+`</div>`).join('')+`</div>`}).join('')}
+        g.ms.map(m=>{const v=md.st.times[m.id]||'';const bx=(md.st.boX||{})[m.id],bd=isFinalMatch(md,m.id)?(md.st.boFinal||md.st.bo||1):(md.st.bo||1);return `<div class="sm"><span title="${esc(m.name)}">${esc(m.name)}</span><select class="inp sbo" aria-label="Format for ${esc(m.name)}" data-box="${md.i}" data-mid="${m.id}"><option value=""${bx?'':' selected'}>Bo${bd} (stage)</option>${[1,3,5].map(v=>`<option value="${v}"${bx===v?' selected':''}>Bo${v}</option>`).join('')}</select><input type="datetime-local" class="inp" aria-label="Date and time for ${esc(m.name)}" data-tm="${md.i}" data-mid="${m.id}" value="${esc(v)}">${v?`<button class="btn" data-tclr="${md.i}" data-mid="${m.id}">Clear</button>`:'<span></span>'}</div>`}).join('')+`</div>`).join('')+`</div>`}).join('')}
 
 /* ---------- series + stats ---------- */
 const BOS=[1,3,5];
 function isFinalMatch(md,id){if(md.type!=='elim')return false;useModel(md);const m=M[id];if(!m)return false;
   return m.tier==='F'||(CK===1&&m.tier===0&&m.round===T[0].rounds.length-1)}
-function boOf(md,id){const st=md.st;return isFinalMatch(md,id)?(st.boFinal||st.bo||1):(st.bo||1)}
+function boOf(md,id){const st=md.st,o=st.boX&&st.boX[id];if(o)return o;return isFinalMatch(md,id)?(st.boFinal||st.bo||1):(st.bo||1)}
 function seriesOf(maps,bo){const done=maps.filter(m=>m.s&&m.s[0]!==''&&m.s[1]!==''&&m.s[0]!=null&&m.s[1]!=null);
   if(!done.length)return null;if(bo===1){const m=done[0];return [String(m.s[0]),String(m.s[1])]}
   const w=[0,0];done.forEach(m=>{if(+m.s[0]>+m.s[1])w[0]++;else if(+m.s[1]>+m.s[0])w[1]++});return [String(w[0]),String(w[1])]}
@@ -1580,6 +1580,7 @@ document.addEventListener('change',e=>{const el=e.target;
   if(el.dataset.sopt!=null&&el.tagName==='SELECT'){S.stages[+el.dataset.sopt][el.dataset.key]=+el.value;computeAll();renderRoad();refreshAll();return}
   if(el.dataset.sopt!=null){const i=+el.dataset.sopt,k=el.dataset.key,stg=S.stages[i];
     stg[k]=el.type==='checkbox'?el.checked:Math.max(+el.min,Math.min(+el.max,Math.round(+el.value)||+el.min));roadChanged(i);return}
+  if(el.dataset.box!=null){const st=S.stages[+el.dataset.box];st.boX=st.boX||{};if(el.value)st.boX[el.dataset.mid]=+el.value;else delete st.boX[el.dataset.mid];refreshAll();renderSchedule();renderStatsPage();return}
   if(el.dataset.tm!=null){const t=S.stages[+el.dataset.tm].times;if(el.value)t[el.dataset.mid]=el.value;else delete t[el.dataset.mid];refreshAll();renderSchedule();return}
   if(el.dataset.rt!=null&&el.value){const t=S.stages[+el.dataset.rt].times;el.dataset.ids.split(',').forEach(id=>t[id]=el.value);refreshAll();renderSchedule();return}
   if(el.id==='npMatch'){const [a,b]=el.value.split('|');S.now.si=el.value?+a:-1;S.now.id=b||'';S.now.map=1;refreshAll();renderStreamCtl();return}

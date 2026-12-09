@@ -536,7 +536,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796791321;/*APP_V*/
+const APP_V=1796791555;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 const OVMODE=/[?&]games\b/.test(location.search)?'games':/[?&]nowbox\b/.test(location.search)?'nowbox':/[?&]now\b/.test(location.search)?'now':/[?&]board\b/.test(location.search)?'board':'bracket';
@@ -1584,9 +1584,9 @@ initGH();initCloud();
 /* long team names scroll to show the whole name, then jump back to the start */
 const MQSEL='.n>span:not(.tbd),.sr>span>span,.npt b,.npbt b';let mqRaf=0;
 function applyMarquee(){mqRaf=0;document.querySelectorAll(MQSEL).forEach(el=>{let mq=el.firstElementChild&&el.firstElementChild.classList.contains('mq')?el.firstElementChild:null;
-    if(!mq){if(el.scrollWidth<=el.clientWidth+1||!el.textContent.trim())return;mq=document.createElement('span');mq.className='mq';while(el.firstChild)mq.appendChild(el.firstChild);el.appendChild(mq);el.classList.add('mqon')}
-    const d=el.clientWidth-mq.offsetWidth;if(d>=-1){el.classList.remove('mqon');while(mq.firstChild)el.insertBefore(mq.firstChild,mq);mq.remove();return}
-    mq.style.setProperty('--mqd',(d-4)+'px');mq.style.setProperty('--mqt',Math.max(7,(-d/35)/0.42).toFixed(1)+'s')})}
+    if(!mq){if(!el.textContent.trim())return;const rg=document.createRange();rg.selectNodeContents(el);const tw=rg.getBoundingClientRect().width,bw=el.getBoundingClientRect().width;if(el.scrollWidth<=el.clientWidth&&tw<=bw+0.25)return;mq=document.createElement('span');mq.className='mq';while(el.firstChild)mq.appendChild(el.firstChild);el.appendChild(mq);el.classList.add('mqon')}
+    const sc=el.offsetWidth?el.getBoundingClientRect().width/el.offsetWidth:1,d=(el.getBoundingClientRect().width-mq.getBoundingClientRect().width)/(sc||1);if(d>=-0.25){el.classList.remove('mqon');while(mq.firstChild)el.insertBefore(mq.firstChild,mq);mq.remove();return}
+    mq.style.setProperty('--mqd',(Math.floor(d)-4)+'px');mq.style.setProperty('--mqt',Math.max(7,(-d/35)/0.42).toFixed(1)+'s')})}
 new MutationObserver(()=>{if(!mqRaf)mqRaf=requestAnimationFrame(applyMarquee)}).observe(document.body,{childList:true,subtree:true});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(!mqRaf)mqRaf=requestAnimationFrame(applyMarquee)});
 addEventListener('resize',()=>{if(!mqRaf)mqRaf=requestAnimationFrame(applyMarquee)});

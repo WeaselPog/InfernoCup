@@ -527,7 +527,7 @@ nav a{padding-left:10px;padding-right:10px}
         <p class="hint">In OBS: Tools → WebSocket Server Settings → enable the server, then Show Connect Info for the password. The main bracket overlay is this same file added as a Browser source (Local file, 1920×1080).</p>
       </div>
       <div class="card" id="npCard"><h3>"Now playing" overlay</h3>
-        <div class="grid"><label class="f">Match on stream<select id="npMatch"></select></label><label class="f">Current map<select id="npMap"></select></label>
+        <div class="grid"><label class="f">Match on stream<select id="npMatch"></select><button class="btn" id="npClear" type="button" style="margin-top:6px">No game live right now</button></label><label class="f">Current map<select id="npMap"></select></label>
         <label class="f">Position<select id="npPos"><option value="bottom">Bottom of screen</option><option value="top">Top of screen</option></select></label></div>
         <label class="chk" style="margin-top:8px"><input type="checkbox" id="npShow"> Show the overlays</label>
         <label class="chk" style="margin-top:6px"><input type="checkbox" id="npAuto"> When the game on stream finishes, switch to the next game automatically</label>
@@ -616,7 +616,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796852299;/*APP_V*/
+const APP_V=1796852790;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 if(!OBS)document.body.classList.add('site');
@@ -1548,7 +1548,7 @@ function boardSceneHTML(){const b=S.board,lab={r:'Rating',k:'Kills',fb:'First bl
 function obsUrl(q){return location.href.split(/[?#]/)[0]+'?'+q}
 function renderStreamCtl(){if(!$('p-stream').classList.contains('on')||VIEWER)return;computeAll();
   const opts=[];MODELS.forEach(md=>{if(md.type==='msg'||!md.known)return;matchesOf(md).forEach(m=>{if(ok(m.ts[0])&&ok(m.ts[1]))opts.push({v:md.i+'|'+m.id,t:`${md.st.name} \u00b7 ${nameOf(m.ts[0])} vs ${nameOf(m.ts[1])}${m.w!=null?' (finished)':''}`})})});
-  const cur=S.now.si+'|'+S.now.id;$('npMatch').innerHTML='<option value="">Pick a match</option>'+opts.map(o=>`<option value="${esc(o.v)}" ${o.v===cur?'selected':''}>${esc(o.t)}</option>`).join('');
+  const cur=S.now.si+'|'+S.now.id;$('npMatch').innerHTML='<option value="">No game live right now</option>'+opts.map(o=>`<option value="${esc(o.v)}" ${o.v===cur?'selected':''}>${esc(o.t)}</option>`).join('');
   const x=nowInfo(),bo=x?x.bo:1;$('npMap').innerHTML=Array.from({length:bo},(_,i)=>`<option value="${i+1}" ${i+1===(x?x.mi+1:1)?'selected':''}>Map ${i+1}${x&&x.md.st.stats[S.now.id]&&x.md.st.stats[S.now.id].maps[i]&&x.md.st.stats[S.now.id].maps[i].map?' \u00b7 '+esc(x.md.st.stats[S.now.id].maps[i].map):''}</option>`).join('');
   $('npPos').value=S.now.pos;$('npShow').checked=S.now.show!==false;$('npBoxBg').value=S.now.boxBg||'panel';if($('gpN'))$('gpN').value=String(S.now.games||2);if($('npAuto'))$('npAuto').checked=S.now.auto!==false;if($('gpPrev'))$('gpPrev').innerHTML=`<div style="position:relative;width:270px;height:360px;margin:8px auto"><div class="gpw" style="transform:scale(.75)">${gamesHTML()}</div></div>`;$('npPrev').innerHTML=nowHTML()||'<p class="hint" style="padding:12px;margin:0">Pick a match to preview the overlay.</p>';$('npBoxPrev').innerHTML=nowBoxHTML()||'<p class="hint" style="padding:12px;margin:0">Pick a match to preview the box.</p>';
   $('lbBy').value=S.board.by;$('lbN').value=String(S.board.n);$('lbMin').value=String(S.board.min);
@@ -1801,6 +1801,7 @@ $('soonMsg').addEventListener('input',e=>{S.soon.msg=e.target.value.slice(0,600)
 $('soonPass').addEventListener('input',e=>{try{localStorage.setItem('bracket-lockpass',e.target.value.slice(0,100))}catch(_){}soonStat();clearTimeout(window.__lpT);window.__lpT=setTimeout(()=>{ghLast='';relayLast='';scheduleGH();relayPush()},1200)});
 $('endMsg').addEventListener('input',e=>{S.endMsg=e.target.value.slice(0,600);schedule()});
 $('endDays').addEventListener('input',e=>{const v=Math.round(+e.target.value);if(!Number.isFinite(v))return;S.endDays=Math.max(0,Math.min(60,v));endStat();schedule()});
+$('npClear').addEventListener('click',()=>{S.now.si=-1;S.now.id='';S.now.map=1;nowOpenKey='';refreshAll();renderStreamCtl()});
 $('pkOn').addEventListener('change',e=>{S.pickems=e.target.checked;pkFeedLast='';schedule();$('pkStat').textContent=S.pickems?(relay.key?'On. The Pick\u2019ems page shows on the website.':'On, but instant updates need the publish key first.'):'Off.'});
 $('pkPlayers').addEventListener('click',pkAdminLoad);
 $('relayUrl').addEventListener('input',e=>{S.site.live=e.target.value.trim().slice(0,200);relayLast='';schedule()});

@@ -20,7 +20,8 @@ html,body{background:var(--bg)}
 body{margin:0;color:var(--ink);font:15px/1.45 var(--bf);overflow-x:clip}
 h1,h2,h3{font-family:var(--hf);font-weight:var(--hw);margin:0;text-transform:uppercase;line-height:1.02}
 button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+:focus-visible{outline:2px solid var(--mute);outline-offset:2px}
+.sc:focus,.sc:focus-visible{outline:0;box-shadow:inset 0 0 0 2px var(--mute);background:var(--box)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -562,7 +563,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796794732;/*APP_V*/
+const APP_V=1796794881;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 const OVMODE=/[?&]games\b/.test(location.search)?'games':/[?&]nowbox\b/.test(location.search)?'nowbox':/[?&]now\b/.test(location.search)?'now':/[?&]board\b/.test(location.search)?'board':'bracket';

@@ -588,7 +588,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796798329;/*APP_V*/
+const APP_V=1796798627;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 const OVMODE=/[?&]games\b/.test(location.search)?'games':/[?&]nowbox\b/.test(location.search)?'nowbox':/[?&]now\b/.test(location.search)?'now':/[?&]board\b/.test(location.search)?'board':'bracket';
@@ -984,15 +984,16 @@ function openVeto(si,id){computeAll();const md=MODELS[si],ts=teamsOf(md,id);if(!
   VE={si,id,ts,bo,steps:cur?JSON.parse(JSON.stringify(cur.steps)):vetoTemplate(bo)};openModal('<div id="vetoBox"></div>');renderVeto()}
 function vetoRead(){if(!VE)return;document.querySelectorAll('[data-vi]').forEach(r=>{const i=+r.dataset.vi,z=VE.steps[i];if(!z)return;
   z.a=r.querySelector('[data-vk=a]').value;z.map=r.querySelector('[data-vk=map]').value;const by=r.querySelector('[data-vk=by]').value;z.by=z.a==='decider'||by===''?null:+by;
-  const sb=r.querySelector('[data-vk=sby]').value,ss=r.querySelector('[data-vk=ss]').value;z.side=sb===''?null:{by:+sb,s:ss}})}
+  const se=r.querySelector('[data-vk=sby]'),sse=r.querySelector('[data-vk=ss]');
+  if(z.a==='ban')z.side=null;else if(!se)z.side={by:z.a==='decider'||z.by==null?0:1-z.by,s:'atk'};else z.side=se.value===''?null:{by:+se.value,s:sse.value}})}
 function renderVeto(){if(!VE)return;const {ts}=VE,n=[nameOf(ts[0]),nameOf(ts[1])],o=(v,t,sel)=>`<option value="${esc(v)}"${sel?' selected':''}>${esc(t)}</option>`;
   $('vetoBox').innerHTML=`<div class="svh"><div class="svt">${logoImg(ts[0])}${esc(n[0])}</div><b>vs</b><div class="svt">${esc(n[1])}${logoImg(ts[1])}</div></div>
   <h3 style="margin:10px 0 6px">Map veto</h3><div class="row" style="margin-bottom:10px">Start from:${[1,3,5].map(b=>`<button class="btn" data-vfmt="${b}">Bo${b}</button>`).join('')}</div>
   <div class="vte">${VE.steps.map((z,i)=>`<div class="vter" data-vi="${i}"><i>${i+1}</i><select class="inp" data-vk="a">${o('ban','Ban',z.a==='ban')+o('pick','Pick',z.a==='pick')+o('decider','Decider',z.a==='decider')}</select>
     <select class="inp" data-vk="by">${o('','\u2013',z.by==null)+o('0',n[0],z.by===0)+o('1',n[1],z.by===1)}</select>
     <select class="inp" data-vk="map">${o('','Pick a map',!z.map)+(z.map&&!VPOOL.includes(z.map)?[z.map]:[]).concat(VPOOL).filter(m=>m===z.map||!VE.steps.some((y,j)=>j!==i&&y.map===m)).map(m=>o(m,m,z.map===m)).join('')}</select>
-    <select class="inp" data-vk="sby" title="Who starts on which side">${o('','No side pick',!z.side)+o('0',n[0]+' starts',z.side&&z.side.by===0)+o('1',n[1]+' starts',z.side&&z.side.by===1)}</select>
-    <select class="inp" data-vk="ss">${o('atk','Attack',!z.side||z.side.s==='atk')+o('def','Defense',z.side&&z.side.s==='def')}</select></div>`).join('')}</div>
+    ${z.a==='ban'?'<span></span><span></span>':`<select class="inp" data-vk="sby" title="Who starts on which side">${o('','No side pick',!z.side)+o('0',n[0]+' starts',z.side&&z.side.by===0)+o('1',n[1]+' starts',z.side&&z.side.by===1)}</select>
+    <select class="inp" data-vk="ss">${o('atk','Attack',!z.side||z.side.s==='atk')+o('def','Defense',z.side&&z.side.s==='def')}</select>`}</div>`).join('')}</div>
   <div class="row" style="margin-top:12px"><button class="btn pri" id="vSave">Save veto</button><button class="btn" id="vClear">Clear</button></div>
   <p class="hint">Or send a screenshot of the finished veto to Claude and it gets filled in for you.</p>`}
 function openStatsView(si,id){computeAll();const h=statsViewHTML(si,id);if(h){openModal(h);SV={si,id};TV=null}}

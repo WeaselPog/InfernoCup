@@ -138,6 +138,7 @@ nav .btn.ico{font-size:18px;line-height:1;padding:8px 12px}
 @supports (color:color-mix(in srgb,red,blue)){
 .metal{background-image:linear-gradient(105deg,color-mix(in srgb,var(--pc) 60%,#000) 0%,var(--pc) 20%,color-mix(in srgb,var(--pc) 70%,#000) 36%,color-mix(in srgb,var(--pc) 45%,#fff) 45%,#fff 50%,color-mix(in srgb,var(--pc) 45%,#fff) 55%,color-mix(in srgb,var(--pc) 70%,#000) 64%,var(--pc) 80%,color-mix(in srgb,var(--pc) 60%,#000) 100%);background-size:250% 100%;background-position:50% 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .s.lose .metal{opacity:.8}
+.lbr .metal{background-image:linear-gradient(180deg,color-mix(in srgb,var(--pc) 40%,#fff) 0%,var(--pc) 48%,color-mix(in srgb,var(--pc) 62%,#000) 52%,color-mix(in srgb,var(--pc) 85%,#fff) 100%);background-size:100% 100%;background-position:0 0}
 }
 .mst{position:relative}
 @keyframes livepulse{from{background-color:var(--live1)}to{background-color:var(--live2)}}
@@ -577,7 +578,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796797433;/*APP_V*/
+const APP_V=1796797715;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games)\b/.test(location.search);
 const OVMODE=/[?&]games\b/.test(location.search)?'games':/[?&]nowbox\b/.test(location.search)?'nowbox':/[?&]now\b/.test(location.search)?'now':/[?&]board\b/.test(location.search)?'board':'bracket';
@@ -1321,7 +1322,7 @@ function leaders(){const P={};S.stages.forEach((st,si)=>{const md=MODELS[si];if(
 const LBCOLS=[['r','R'],['ps','PS'],['k','K'],['d','D'],['a','A'],['pm','+/\u2013'],['fb','FB']];
 function leaderRows(by,limit,min){const rows=leaders().filter(o=>o.maps>=min).sort((a,b)=>(by==='d'?a[by]-b[by]:b[by]-a[by])||b.r-a.r);return limit?rows.slice(0,limit):rows}
 function leaderTable(rows,by){if(!rows.length)return '<p class="hint" style="margin:0">No player stats yet. Add stats to matches on the Stats page.</p>';
-  return `<div class="lb"><div class="lbr lbh"><b>#</b><b style="text-align:left">Player</b><b>Maps</b>${LBCOLS.map(([k,lab])=>`<b>${lab}</b>`).join('')}</div>`+rows.map((o,i)=>`<div class="lbr"><span class="rk">${i+1}</span><span class="lbp">${logoImg(o.team)}<span><b>${esc(o.n)}</b><small class="tlink" data-team="${o.team}">${esc(nameOf(o.team))}</small></span></span><i>${o.maps}</i>`+
+  return `<div class="lb"><div class="lbr lbh"><b>#</b><b style="text-align:left">Player</b><b>Maps</b>${LBCOLS.map(([k,lab])=>`<b>${lab}</b>`).join('')}</div>`+rows.map((o,i)=>`<div class="lbr"><span class="rk${i<3?' metal pm'+(i+1):''}">${i+1}</span><span class="lbp">${logoImg(o.team)}<span><b${i<3?` class="metal pm${i+1}"`:''}>${esc(o.n)}</b><small class="tlink" data-team="${o.team}">${esc(nameOf(o.team))}</small></span></span><i>${o.maps}</i>`+
     LBCOLS.map(([k])=>{const v=k==='r'?o.r.toFixed(2):k==='pm'?(o.pm>0?'+':'')+o.pm:o[k];return `<i class="${k===by?'hl':''}${k==='pm'?(o.pm>0?' pos':o.pm<0?' neg':''):''}">${esc(v)}</i>`}).join('')+`</div>`).join('')+`</div>`}
 let lbBy='r';
 /* ---------- team pages ---------- */

@@ -632,7 +632,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796864444;/*APP_V*/
+const APP_V=1796864791;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games|draft)\b/.test(location.search);
 if(!OBS)document.body.classList.add('site');
@@ -921,18 +921,18 @@ function tierHTML(ti){
   const bc=['var(--ac)','var(--t2)','var(--t3)'][ti];
   const losses=CK===1?l.single:ti+' '+(ti===1?l.loss:l.losses);
   return `<section class="tier" style="--bc:${bc}"><div class="tl"><h2>${esc(tr.name)} ${esc(l.bracket)}</h2>${th.showLosses?`<b>${esc(losses)}</b>`:''}${th.showCounts?`<small>${n} ${esc(l.matches)}</small>`:''}</div>${tr.rounds.length>2?'<div class="swp">Swipe sideways for later rounds \u2192</div>':''}<div class="tb"><div class="cv" style="width:${W}px;height:${H+HD}px"><svg width="${W}" height="${H+HD}" fill="none" stroke-width="${th.lineW}">${paths}</svg>${heads}${boxes}</div></div></section>`}
-function place(n,t,fb){const k=n===L().p1?1:n===L().p2?2:n===L().p3?3:0;return `<div${k?` class="pc${k}"`:''}><b>${esc(n)}</b>${ok(t)?`<span>${logoImg(t)}<em class="${k&&CMD&&CMD.places&&CMD.places[t]===k?'solid pm'+k:''}">${esc(nameOf(t))}</em></span>`:`<span class="tbd">${esc(fb)}</span>`}</div>`}
+function place(n,t,fb){const k=n===L().p1?1:n===L().p2?2:n===L().p3?3:0;return `<div${k?` class="pc${k}"`:''}><b${k?` class="metal pm${k}"`:''}>${esc(n)}</b>${ok(t)?`<span>${logoImg(t)}<em class="${k&&CMD&&CMD.places&&CMD.places[t]===k?'solid pm'+k:''}">${esc(nameOf(t))}</em></span>`:'<span class="tbd"></span>'}</div>`}
 function topStatsHTML(){const rows=leaderRows('r',10,1);if(!rows.length)return '';
   return `<div class="fb tsb"><h3>${esc(L().topStats||'Stats leaders')}</h3><div class="tsl"><div class="tsr tsh"><i></i><span></span><b>Rating</b></div>${rows.map((o,i)=>{const m=i<3?` metal pm${i+1}`:'';
     return `<div class="tsr"><i class="${m.trim()}">${i+1}</i><span class="tlink" data-team="${o.team}">${logoImg(o.team)}<em title="${esc(o.n)}"><span class="${m.trim()}">${esc(o.n)}</span></em></span><b class="tsrt">${o.r.toFixed(2)}</b></div>`}).join('')}</div></div>`}
 function finalsHTML(){
   const k=CK,l=L(),pl=S.theme.showPlaces;let h='';
   if(k===1){const fm=FIN.lastM(0),champ=team(FIN.win[0]),ru=loserOf(fm),fw=`${l.final} ${l.winner}`;
-    h+=`<div class="fb grow"><h3>${esc(l.champion)}</h3><div class="vs">${ok(champ)?logoImg(champ)+`<em class="solid pm1">${esc(nameOf(champ))}</em>`:esc(fw)}</div>${pl?`<div class="pl">${place(l.p1,champ,fw)}${place(l.p2,ru,l.final+' loser')}${FIN.third?place(l.p3,winner(M[FIN.third]),l.thirdMatch+' '+l.winner):''}</div>`:''}</div>`;
+    h+=`<div class="fb grow"><h3>${esc(l.champion)}</h3><div class="vs">${ok(champ)?logoImg(champ)+`<em class="solid pm1">${esc(nameOf(champ))}</em>`:''}</div>${pl?`<div class="pl">${place(l.p1,champ,fw)}${place(l.p2,ru,l.final+' loser')}${FIN.third?place(l.p3,winner(M[FIN.third]),l.thirdMatch+' '+l.winner):''}</div>`:''}</div>`;
     if(FIN.third)h+=`<div class="fb"><h3>${esc(l.thirdMatch)}</h3>${matchHTML(M[FIN.third])}</div>`;
   }else{const g=M[FIN.gf],gw=winner(g),up=team(FIN.win[0]);let champ=null,ru=null;
     if(gw!=null){if(gw===up||!FIN.gf2){champ=gw;ru=loserOf(FIN.gf)}else{const w2=winner(M[FIN.gf2]);if(w2!=null){champ=w2;ru=loserOf(FIN.gf2)}}}
-    h+=`<div class="fb grow"><h3>${esc(l.champion)}</h3><div class="vs">${ok(champ)?logoImg(champ)+`<em class="solid pm1">${esc(nameOf(champ))}</em>`:esc(l.gf+' '+l.winner)}</div>`;
+    h+=`<div class="fb grow"><h3>${esc(l.champion)}</h3><div class="vs">${ok(champ)?logoImg(champ)+`<em class="solid pm1">${esc(nameOf(champ))}</em>`:''}</div>`;
     if(FIN.gf2&&!gf2Live()&&winner(g)==null)h+=`<div class="ifn">${esc(l.reset)}: only if the ${esc(T[1].name.toLowerCase())} winner takes game one</div>`;
     if(pl)h+=`<div class="pl">${place(l.p1,champ,(S.title||'')+' '+l.champion)}${place(l.p2,ru,l.gfLoser)}${k===2?place(l.p3,loserOf(FIN.lastM(1)),T[1].name+' '+l.final+' loser'):''}</div>`;
     h+=`</div>`;

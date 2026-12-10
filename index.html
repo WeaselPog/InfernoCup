@@ -632,7 +632,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796864791;/*APP_V*/
+const APP_V=1796865051;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games|draft)\b/.test(location.search);
 if(!OBS)document.body.classList.add('site');
@@ -1902,6 +1902,12 @@ $('shuffle').onclick=()=>{const a=S.teams.slice(0,S.count);for(let i=a.length-1;
 $('noLogos').onclick=()=>{S.teams.forEach(t=>t.logo='');renderTeams();refreshAll()};
 $('lbReset').onclick=()=>{S.labels=Object.assign({},LABELS0);syncControls();refreshAll()};
 async function imgData(src){try{const r=await fetch(src,{mode:'cors',cache:'force-cache'});if(!r.ok)throw 0;const b=await r.blob();return await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=()=>res(null);f.readAsDataURL(b)})}catch(e){return null}}
+let FONTCSS={k:'',v:''};
+async function fontCSS(){const hrefs=[...document.querySelectorAll('link[rel=stylesheet]')].map(l=>l.href).filter(h=>/^https:\/\/fonts\.googleapis\.com\//.test(h)),key=hrefs.join('|');if(FONTCSS.k===key&&FONTCSS.v)return FONTCSS.v;let out='';
+  for(const h of hrefs){try{const r=await fetch(h,{mode:'cors',cache:'force-cache'});if(!r.ok)continue;const css=await r.text();
+    for(const b of css.split(/(?=\/\*\s*[\w-]+\s*\*\/)/)){const m=/^\/\*\s*([\w-]+)\s*\*\//.exec(b);if(m&&!/^latin(-ext)?$/.test(m[1]))continue;
+      let bb=b;for(const u of new Set([...b.matchAll(/url\((https:[^)]+)\)/g)].map(x=>x[1]))){const d=await imgData(u);if(d)bb=bb.split(u).join(d)}out+=bb}}catch(e){}}
+  FONTCSS={k:key,v:out};return out}
 async function snapDownload(el,name,btn,fit){if(!el)return;const old=btn?btn.textContent:'';if(!window.htmlToImage){if(btn)btn.textContent='Could not make the image';return}
   if(btn){btn.disabled=true;btn.textContent='Making image\u2026'}const swap=[];
   try{for(const im of el.querySelectorAll('img')){const src=im.getAttribute('src')||'';if(!src||src.startsWith('data:'))continue;let d=await imgData(src);
@@ -1910,7 +1916,8 @@ async function snapDownload(el,name,btn,fit){if(!el)return;const old=btn?btn.tex
     await Promise.all([...el.querySelectorAll('img')].map(im=>im.decode?im.decode().catch(()=>{}):0));
     if(fit){const ow=el.style.width,od=el.style.display;el.style.width='max-content';el.style.display='inline-block';swap.push([null,ow,od,el])}
     const P=28,w=el.scrollWidth,h=el.scrollHeight,bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#121216';
-    const url=await htmlToImage.toPng(el,{pixelRatio:2,backgroundColor:bg,width:w+P*2,height:h+P*2,style:{margin:'0',padding:P+'px',boxSizing:'content-box',width:w+'px',height:h+'px',transform:'none'},imagePlaceholder:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='});
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;const fcss=await fontCSS();
+    const url=await htmlToImage.toPng(el,{...(fcss?{fontEmbedCSS:fcss}:{}),pixelRatio:2,backgroundColor:bg,width:w+P*2,height:h+P*2,style:{margin:'0',padding:P+'px',boxSizing:'content-box',width:w+'px',height:h+'px',transform:'none'},imagePlaceholder:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='});
     const a=document.createElement('a');a.href=url;a.download=(name.replace(/[^\w .-]+/g,'').replace(/\s+/g,' ').trim()||'image')+'.png';document.body.appendChild(a);a.click();a.remove();if(btn)btn.textContent='Downloaded'}
   catch(e){console.warn(e);if(btn)btn.textContent='Could not make the image'}
   finally{swap.forEach(([im,src,v,box])=>{if(!im){box.style.width=src;box.style.display=v;return}im.src=src;im.style.visibility=v});if(btn){btn.disabled=false;setTimeout(()=>{btn.textContent=old},2500)}}}

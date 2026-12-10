@@ -83,7 +83,7 @@ nav .btn.ico{font-size:18px;line-height:1;padding:8px 12px}
 <button class="btn gear" id="gear">Settings</button>
 <nav class="chrome" aria-label="Pages">
   <a href="#bracket" data-g="bracket" class="aonly">Bracket</a><a href="#setup" data-g="event" class="aonly">Event</a><a href="#stats" data-g="stats" class="aonly">Stats</a><a href="#style" data-g="style" class="aonly">Style</a><a href="#stream" data-g="stream" class="aonly">Stream</a><a href="#bracket" data-p="bracket">Bracket</a><a href="#setup" data-p="setup">Setup</a><a href="#teams" data-p="teams">Teams</a><a href="#draft" data-p="draft">Draft</a><a href="#style" data-p="style">Style</a><a href="#schedule" data-p="schedule">Schedule</a><a href="#stats" data-p="stats">Stats</a><a href="#squads" data-p="squads"><span class="vonly">Teams</span><span class="aonly">Team stats</span></a><a href="#leaders" data-p="leaders">Leaderboard</a><a href="#pickems" data-p="pickems">Pick'ems</a><a href="#events" data-p="events">Events</a><a href="#labels" data-p="labels">Labels</a><a href="#stream" data-p="stream">OBS</a><a href="#share" data-p="share">Share</a>
-  <span class="sp"></span><button class="btn ico" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button><button class="btn ico" id="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>↷</button><button class="btn aonly" id="dlBr" type="button" title="Save the bracket on screen as a picture">Download image</button><button class="btn" id="clear" title="Clears results and stats for the stage on screen and every stage after it">Clear results</button>
+  <span class="sp"></span><button class="btn ico" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button><button class="btn ico" id="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>↷</button><button class="btn aonly" id="dlBr" type="button" title="Save the bracket or draft as a picture">Save picture</button><button class="btn" id="clear" title="Clears results and stats for the stage on screen and every stage after it">Clear results</button>
 </nav>
 <div class="subnav chrome aonly" id="subnav"></div>
 <div class="awarn chrome" id="appWarn" hidden></div>
@@ -145,6 +145,9 @@ nav .btn.ico{font-size:18px;line-height:1;padding:8px 12px}
 .fblogo{width:92px;height:92px;object-fit:contain;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--ac) 55%,transparent))}
 .fprize{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}.fprize span{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}.fprize b{font-family:var(--hf);font-weight:var(--hw);font-size:30px;line-height:1}
 .fwatch{margin-top:12px;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--mute);text-decoration:none;flex-wrap:wrap}.fwatch svg{color:#a970ff;flex:none}.fwatch b{color:var(--ink);font-weight:700}
+.shotp{width:min(1240px,100%)}#shotDlg [hidden]{display:none!important}.shotg{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;margin-top:12px}.shotset{display:flex;flex-direction:column;gap:10px}.shsub{display:flex;flex-direction:column;gap:10px;padding-left:12px;border-left:2px solid var(--line)}
+.shotpv{background:repeating-conic-gradient(#202024 0 25%,#2a2a30 0 50%) 0 0/20px 20px;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;min-height:320px;padding:12px}#shPv{max-width:100%;max-height:72vh;object-fit:contain;box-shadow:0 6px 30px #0008}
+@media(max-width:860px){.shotg{grid-template-columns:1fr}.shotpv{order:-1;min-height:200px}}
 .snapw{background:var(--bg);color:var(--ink)}.snapw,.snapw *{animation:none!important;transition:none!important}.snaph{display:flex;align-items:center;gap:16px;padding:0 4px 20px;margin-bottom:22px;border-bottom:1px solid var(--line)}.snaph img{width:58px;height:58px;object-fit:contain}.snaph b{font-family:var(--hf);font-weight:var(--hw);font-size:34px;line-height:1;text-transform:uppercase;letter-spacing:.02em}.snaph span{margin-left:auto;font-size:18px;font-weight:700;color:var(--mute);text-align:right}
 .snapf{display:flex;justify-content:flex-end;padding:16px 4px 0;font-size:15px;font-weight:700;color:var(--mute);letter-spacing:.04em}
 .pl{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
@@ -303,7 +306,7 @@ body.obslive .chrome{display:none!important}
 body.obslive #p-bracket{display:block}
 body.obslive .wrap{padding:0}
 body.obslive{overflow:hidden}
-@media(max-width:900px){#stage:not(.ov) .board{flex-direction:column}#stage:not(.ov) .board>.fins{flex:1 1 auto}#stage:not(.ov) .fins{flex-direction:row;flex-wrap:wrap}#stage:not(.ov) .fb{flex:1 1 240px}}
+@media(max-width:900px){:is(#stage,#shotStage):not(.ov) .board{flex-direction:column}:is(#stage,#shotStage):not(.ov) .board>.fins{flex:1 1 auto}:is(#stage,#shotStage):not(.ov) .fins{flex-direction:row;flex-wrap:wrap}:is(#stage,#shotStage):not(.ov) .fb{flex:1 1 240px}}
 .vb-t,.swp{display:none}
 .vt{margin:12px 0 16px}.vt h3,.tvx .vt h3{font-family:var(--bf);font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--hd);text-transform:uppercase;margin:0 0 8px}
 .vtl{display:flex;flex-direction:column;gap:8px;overflow:hidden}
@@ -380,12 +383,12 @@ body.viewer .aonly,body:not(.viewer) .vonly{display:none}
 @media(max-width:600px){
 .wrap{padding:12px 10px 32px}
 .vbar{font-size:13px}
-#stage:not(.ov) .tl{padding:10px 12px}
-#stage:not(.ov) .tb{padding:12px 10px 14px;-webkit-overflow-scrolling:touch}
-#stage:not(.ov) .cols{flex-direction:column;gap:18px}
-#stage:not(.ov) .col{width:100%}
-#stage:not(.ov) .col .m{width:100%}
-#stage:not(.ov) .swp{display:block;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;padding:8px 12px 0}
+:is(#stage,#shotStage):not(.ov) .tl{padding:10px 12px}
+:is(#stage,#shotStage):not(.ov) .tb{padding:12px 10px 14px;-webkit-overflow-scrolling:touch}
+:is(#stage,#shotStage):not(.ov) .cols{flex-direction:column;gap:18px}
+:is(#stage,#shotStage):not(.ov) .col{width:100%}
+:is(#stage,#shotStage):not(.ov) .col .m{width:100%}
+:is(#stage,#shotStage):not(.ov) .swp{display:block;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;padding:8px 12px 0}
 .svbg{padding:0;place-items:end stretch}
 .svp{width:100%;max-height:88vh;border-radius:14px 14px 0 0;padding:14px 12px 18px}
 .svh{padding:4px 64px 2px 0;justify-content:flex-start;gap:6px 10px}
@@ -488,7 +491,7 @@ nav a{padding-left:10px;padding-right:10px}
 <section id="p-draft" class="page chrome"><div class="pg">
   <div id="drView"></div>
   <h2 class="aonly">Draft</h2><p class="hint aonly">The glowing team is up. Click a player to put them on that team: first every team gets its captain, then each captain gets one pick. Click a different team to pick for them instead. Click a name inside a team box to take it back. Everything shows on the overlay as you click.</p>
-  <div class="card aonly drbar"><div id="drTurn" class="drturn"></div><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="drAuto" type="button">Auto-fill the rest</button><button class="btn" id="drRev" type="button">Reveal next player</button><button class="btn" id="drRevAll" type="button">Reveal all</button><button class="btn" id="drRevNone" type="button">Hide all</button><button class="btn" id="drClear" type="button">Clear auto-fill</button><button class="btn" id="dlDr" type="button">Download image</button><span class="hint" id="drMsg" style="margin:0"></span><span class="hint" id="drRevMsg" style="margin:0"></span></div></div>
+  <div class="card aonly drbar"><div id="drTurn" class="drturn"></div><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="drAuto" type="button">Auto-fill the rest</button><button class="btn" id="drRev" type="button">Reveal next player</button><button class="btn" id="drRevAll" type="button">Reveal all</button><button class="btn" id="drRevNone" type="button">Hide all</button><button class="btn" id="drClear" type="button">Clear auto-fill</button><button class="btn" id="dlDr" type="button">Save picture</button><span class="hint" id="drMsg" style="margin:0"></span><span class="hint" id="drRevMsg" style="margin:0"></span></div></div>
   <div id="drPrev" class="aonly drboardw"></div>
   <div id="drResult" class="aonly"></div>
   <details class="card aonly drset"><summary><b>Settings and player ranks</b> <span class="hint" id="drCount"></span></summary>
@@ -628,6 +631,23 @@ nav a{padding-left:10px;padding-right:10px}
   </div>
 </div></section>
 </main>
+<div class="svbg" id="shotDlg" hidden><div class="svp shotp" role="dialog" aria-modal="true" aria-label="Save a picture"><button class="btn svx" id="shotClose" type="button">Close</button><h3 style="margin:0 0 4px">Save a picture</h3><p class="hint" style="margin:0">Change anything on the left. The preview on the right is exactly what gets downloaded.</p>
+<div class="shotg"><div class="shotset">
+ <div class="seg" id="shKind"><button type="button" data-k="bracket">Bracket</button><button type="button" data-k="draft">Draft</button></div>
+ <label class="f" id="shStageF">Stage<select id="shStage"></select></label>
+ <label class="chk"><input type="checkbox" id="shTitle"> Title bar at the top</label>
+ <div class="shsub" id="shTitleOpts"><label class="f">Title<input type="text" id="shTitleText" maxlength="60"></label>
+ <label class="chk"><input type="checkbox" id="shLogo"> Logo</label>
+ <label class="chk"><input type="checkbox" id="shWhen"> Dates and time</label>
+ <label class="f" id="shWhenF">Dates and time<input type="text" id="shWhenText" maxlength="80" placeholder="Sat Jan 2 – Sun Jan 3 · 12 PM PST"></label></div>
+ <label class="chk"><input type="checkbox" id="shFoot"> Text in the bottom right</label>
+ <label class="f" id="shFootF">Bottom right text<input type="text" id="shFootText" maxlength="60" placeholder="infernocup.stream"></label>
+ <label class="f">Background<select id="shBg"><option value="theme">Same as the app</option><option value="clear">Transparent</option><option value="color">Custom color</option></select></label>
+ <label class="f" id="shBgcF">Color<input type="color" id="shBgc"></label>
+ <label class="f">Space around the edges <span class="hint" id="shPadV" style="margin:0"></span><input type="range" id="shPad" min="0" max="120" step="4"></label>
+ <label class="f">Size<select id="shScale"><option value="1">Normal</option><option value="2">2× (sharp, best for Discord)</option><option value="3">3× (extra sharp)</option></select></label>
+ <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><button class="btn pri" id="shDl" type="button">Download</button><span class="hint" id="shMsg" style="margin:0"></span></div>
+</div><div class="shotpv"><img id="shPv" alt="Preview" hidden><div class="hint" id="shPvMsg">Making preview…</div></div></div></div></div>
 <div class="svbg" id="sv" hidden><div class="svp" role="dialog" aria-modal="true" aria-label="Match stats"><button class="btn svx" id="svClose">Close</button><div id="svc"></div></div></div>
 
 <script>
@@ -638,7 +658,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796865836;/*APP_V*/
+const APP_V=1796866274;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const OBS=!!window.obsstudio||/[?&](obs|now|nowbox|board|games|draft)\b/.test(location.search);
 if(!OBS)document.body.classList.add('site');
@@ -695,6 +715,7 @@ function normalize(d){
   s.pickems=!!d.pickems;s.evId=typeof d.evId==='string'&&/^[a-z0-9]{4,40}$/.test(d.evId)?d.evId:newEvId();
   {const o=d.soon&&typeof d.soon==='object'?d.soon:{};s.soon={on:!!o.on,msg:typeof o.msg==='string'?o.msg.slice(0,600):'The next Inferno Cup is coming soon. Have the password? Enter it below.'}}
   {const o=d.site&&typeof d.site==='object'?d.site:{};const st=(v,dv)=>typeof v==='string'?v.trim().slice(0,200):dv;s.site={discord:st(o.discord,'https://discord.gg/CraTPZDzb'),host:st(o.host,'WeaselPog'),live:st(o.live,'https://infernocup.stream'),when:st(o.when,'')}}
+  {const o=d.shot&&typeof d.shot==='object'?d.shot:{};s.shot={title:o.title!==false,titleText:typeof o.titleText==='string'?o.titleText.slice(0,60):'',logo:o.logo!==false,when:o.when!==false,footer:!!o.footer,footerText:typeof o.footerText==='string'?o.footerText.slice(0,60):'',bg:['theme','clear','color'].includes(o.bg)?o.bg:'theme',bgc:/^#[0-9a-f]{6}$/i.test(o.bgc||'')?o.bgc:'#121216',pad:Number.isFinite(+o.pad)?Math.max(0,Math.min(120,Math.round(+o.pad))):28,scale:[1,2,3].includes(+o.scale)?+o.scale:2}}
   {const o=d.offline&&typeof d.offline==='object'?d.offline:{};s.offline={msg:typeof o.msg==='string'?o.msg.slice(0,300):'',img:typeof o.img==='string'&&/^data:image\//.test(o.img)?o.img:'',next:o.next!==false}}
   s.roster=Array.isArray(d.roster)?d.roster.slice(0,400).filter(r=>r&&typeof r==='object').map(r=>{const o={team:String(r.team||'').slice(0,40),riot:String(r.riot||'').slice(0,40),name:String(r.name||'').slice(0,40)};if(Array.isArray(r.rk))o.rk=r.rk.slice(0,3).map(x=>String(x||'').slice(0,20));if(r.ts!=null&&r.ts!=='')o.ts=String(r.ts).slice(0,12);return o}).filter(r=>r.riot||r.name):[];
   for(const k of ['now','board'])if(d[k]&&typeof d[k]==='object')Object.assign(s[k],d[k]);
@@ -1917,27 +1938,47 @@ async function fontCSS(){const hrefs=[...document.querySelectorAll('link[rel=sty
     for(const b of css.split(/(?=\/\*\s*[\w-]+\s*\*\/)/)){const m=/^\/\*\s*([\w-]+)\s*\*\//.exec(b);if(m&&!/^latin(-ext)?$/.test(m[1]))continue;
       let bb=b;for(const u of new Set([...b.matchAll(/url\((https:[^)]+)\)/g)].map(x=>x[1]))){const d=await imgData(u);if(d)bb=bb.split(u).join(d)}out+=bb}}catch(e){}}
   FONTCSS={k:key,v:out};return out}
-async function snapDownload(el,name,btn,fit){if(!el)return;const old=btn?btn.textContent:'';if(!window.htmlToImage){if(btn)btn.textContent='Could not make the image';return}
-  if(btn){btn.disabled=true;btn.textContent='Making image\u2026'}const swap=[];
-  try{for(const im of el.querySelectorAll('img')){const src=im.getAttribute('src')||'';if(!src||src.startsWith('data:'))continue;let d=await imgData(src);
-      if(!d){const m=/competitivetiers\/[^/]+\/(\d+)\/smallicon/.exec(src);if(m)d=await imgData(((S.site&&S.site.live)||'https://infernocup.stream')+'/live/img?t='+m[1])}
-      swap.push([im,src,im.style.visibility]);if(d)im.src=d;else im.style.visibility='hidden'}
-    await Promise.all([...el.querySelectorAll('img')].map(im=>im.decode?im.decode().catch(()=>{}):0));
-    const W0=el.getBoundingClientRect().width;if(fit){const ow=el.style.width,od=el.style.display;el.style.width='max-content';el.style.display='inline-block';swap.push([null,ow,od,el])}
-    const wrap=document.createElement('div');wrap.className='snapw';const host=((S.site&&S.site.live)||'https://infernocup.stream').replace(/^https?:\/\//,'').replace(/\/$/,'');
-    wrap.innerHTML=`<div class="snaph"><img src="${SITE_LOGO}" alt=""><b>${esc(S.title||'Tournament')}</b>${S.site&&S.site.when?`<span>${esc(S.site.when)}</span>`:''}</div>`;
-    const ft=document.createElement('div');ft.className='snapf';ft.textContent=host;
-    el.parentNode.insertBefore(wrap,el);wrap.appendChild(el);wrap.appendChild(ft);wrap.style.cssText=fit?'display:inline-block;width:max-content;min-width:640px':'width:'+W0+'px';
-    const orig=el;swap.push([null,null,null,null,()=>{wrap.parentNode.insertBefore(orig,wrap);wrap.remove()}]);
-    el=wrap;
-    const P=28,w=el.scrollWidth,h=el.scrollHeight,bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#121216';
-    if(document.fonts&&document.fonts.ready)await document.fonts.ready;const fcss=await fontCSS();
-    const url=await htmlToImage.toPng(el,{...(fcss?{fontEmbedCSS:fcss}:{}),pixelRatio:2,backgroundColor:bg,width:w+P*2,height:h+P*2,style:{margin:'0',padding:P+'px',boxSizing:'content-box',width:w+'px',height:h+'px',transform:'none'},imagePlaceholder:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='});
-    const a=document.createElement('a');a.href=url;a.download=(name.replace(/[^\w .-]+/g,'').replace(/\s+/g,' ').trim()||'image')+'.png';document.body.appendChild(a);a.click();a.remove();if(btn)btn.textContent='Downloaded'}
-  catch(e){console.warn(e);if(btn)btn.textContent='Could not make the image'}
-  finally{swap.slice().reverse().forEach(([im,src,v,box,fn])=>{if(fn){fn();return}if(!im){box.style.width=src;box.style.display=v;return}im.src=src;im.style.visibility=v});if(btn){btn.disabled=false;setTimeout(()=>{btn.textContent=old},2500)}}}
-$('dlBr').onclick=()=>{const st=S.stages[viewIdx!=null?viewIdx:CURI];snapDownload($('stage'),(S.title||'Bracket')+' - '+(st&&st.name||'Bracket'),$('dlBr'),true)};
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#dlDr');if(!b)return;e.stopPropagation();snapDownload(document.querySelector('#drPrev .dboard'),(S.title||'Draft')+' - Draft',b)},true);
+const IMGC=new Map();async function imgCached(src){if(!IMGC.has(src)){let d=await imgData(src);if(!d){const m=/competitivetiers\/[^/]+\/(\d+)\/smallicon/.exec(src);if(m)d=await imgData(((S.site&&S.site.live)||'https://infernocup.stream')+'/live/img?t='+m[1])}IMGC.set(src,d)}return IMGC.get(src)}
+let SHOT={kind:'bracket',si:0,req:0,t:0};
+function shotHost(){return ((S.site&&S.site.live)||'https://infernocup.stream').replace(/^https?:\/\//,'').replace(/\/$/,'')}
+async function shotPng(scale){const C=S.shot,K=SHOT.kind;let body='';
+  if(K==='draft')body=draftHTML(false);else{computeAll();const md=MODELS[SHOT.si];body=md?stageHTML(SHOT.si,false):''}
+  if(!body)throw new Error(K==='draft'?'There is no draft to show yet. Add players first.':'Nothing to show for this stage yet.');
+  const host=document.createElement('div');host.style.cssText='position:fixed;left:-100000px;top:0;pointer-events:none';
+  const wrap=document.createElement('div');wrap.className='snapw';wrap.style.cssText='display:inline-block;width:max-content;padding:'+C.pad+'px;background:'+(C.bg==='clear'?'transparent':C.bg==='color'?C.bgc:'var(--bg)');
+  const ttl=C.titleText||S.title||'Tournament';
+  if(C.title)wrap.insertAdjacentHTML('beforeend',`<div class="snaph">${C.logo?`<img src="${SITE_LOGO}" alt="">`:''}<b>${esc(ttl)}</b>${C.when&&S.site.when?`<span>${esc(S.site.when)}</span>`:''}</div>`);
+  const inner=document.createElement('div');if(K==='draft'){inner.style.width='1280px'}else{inner.id='shotStage';inner.style.cssText='display:inline-block;width:max-content;min-width:520px'}inner.innerHTML=body;wrap.appendChild(inner);
+  if(C.footer)wrap.insertAdjacentHTML('beforeend',`<div class="snapf">${esc(C.footerText||shotHost())}</div>`);
+  inner.querySelectorAll('.stb,input.sc').forEach(x=>{if(x.tagName==='INPUT'){const sp=document.createElement('span');sp.className='sc scv';sp.textContent=x.value;x.replaceWith(sp)}else x.remove()});
+  host.appendChild(wrap);document.body.appendChild(host);
+  try{for(const im of wrap.querySelectorAll('img')){im.loading='eager';const src=im.getAttribute('src')||'';if(!src||src.startsWith('data:'))continue;const d=await imgCached(src);if(d)im.src=d;else im.remove()}
+    await Promise.race([Promise.all([...wrap.querySelectorAll('img')].map(im=>im.decode?im.decode().catch(()=>{}):0)),new Promise(r=>setTimeout(r,3000))]);
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;const fcss=await fontCSS();const w=wrap.offsetWidth,h=wrap.offsetHeight;
+    return await htmlToImage.toPng(wrap,{...(fcss?{fontEmbedCSS:fcss}:{}),pixelRatio:scale,width:w,height:h,...(C.bg==='clear'?{}:{backgroundColor:C.bg==='color'?C.bgc:(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#121216')}),imagePlaceholder:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='})}
+  finally{host.remove()}}
+function shotSync(){const C=S.shot;document.querySelectorAll('#shKind button').forEach(b=>b.classList.toggle('on',b.dataset.k===SHOT.kind));
+  $('shStageF').hidden=SHOT.kind!=='bracket';computeAll();$('shStage').innerHTML=MODELS.map((m,i)=>m.type==='msg'?'':`<option value="${i}" ${i===SHOT.si?'selected':''}>${esc(m.st.name||('Stage '+(i+1)))}</option>`).join('');
+  $('shTitle').checked=C.title;$('shTitleOpts').hidden=!C.title;$('shTitleText').value=C.titleText;$('shTitleText').placeholder=S.title||'Tournament';$('shLogo').checked=C.logo;$('shWhen').checked=C.when;$('shWhenF').hidden=!C.when;$('shWhenText').value=S.site.when||'';
+  $('shFoot').checked=C.footer;$('shFootF').hidden=!C.footer;$('shFootText').value=C.footerText;$('shFootText').placeholder=shotHost();$('shBg').value=C.bg;$('shBgcF').hidden=C.bg!=='color';$('shBgc').value=C.bgc;$('shPad').value=C.pad;$('shPadV').textContent=C.pad+' px';$('shScale').value=String(C.scale)}
+function shotPreview(){clearTimeout(SHOT.t);SHOT.t=setTimeout(async()=>{const id=++SHOT.req;$('shPvMsg').textContent='Making preview…';
+  try{const u=await shotPng(1);if(id!==SHOT.req)return;$('shPv').src=u;$('shPv').hidden=false;$('shPvMsg').textContent=''}catch(e){if(id!==SHOT.req)return;$('shPv').hidden=true;$('shPvMsg').textContent=e&&e.message&&!/^\[object/.test(e.message)?e.message:'Could not make the preview.'}},250)}
+function openShot(kind){if(!window.htmlToImage)return;SHOT.kind=kind;SHOT.si=viewIdx!=null?viewIdx:CURI;$('shMsg').textContent='';shotSync();$('shotDlg').hidden=false;$('shotClose').focus();shotPreview()}
+$('shotClose').onclick=()=>{$('shotDlg').hidden=true;SHOT.req++};
+$('shotDlg').addEventListener('click',e=>{if(e.target.id==='shotDlg'){$('shotDlg').hidden=true;SHOT.req++}});
+$('shotDlg').addEventListener('click',e=>{const b=e.target.closest('#shKind button');if(!b)return;SHOT.kind=b.dataset.k;shotSync();shotPreview()});
+$('shotDlg').addEventListener('input',e=>{const t=e.target,C=S.shot;if(!t.id||!t.id.startsWith('sh'))return;
+  if(t.id==='shStage')SHOT.si=+t.value;else if(t.id==='shTitle')C.title=t.checked;else if(t.id==='shTitleText')C.titleText=t.value.slice(0,60);else if(t.id==='shLogo')C.logo=t.checked;else if(t.id==='shWhen')C.when=t.checked;
+  else if(t.id==='shWhenText'){S.site.when=t.value.slice(0,80);if($('siteWhen'))$('siteWhen').value=S.site.when}else if(t.id==='shFoot')C.footer=t.checked;else if(t.id==='shFootText')C.footerText=t.value.slice(0,60);
+  else if(t.id==='shBg')C.bg=t.value;else if(t.id==='shBgc')C.bgc=t.value;else if(t.id==='shPad')C.pad=+t.value;else if(t.id==='shScale')C.scale=+t.value;else return;
+  if(t.type!=='text')shotSync();else{$('shTitleOpts').hidden=!C.title}schedule();shotPreview()});
+$('shDl').onclick=async()=>{const b=$('shDl');b.disabled=true;$('shMsg').textContent='Making picture…';
+  try{const u=await shotPng(S.shot.scale);const st=MODELS[SHOT.si]&&MODELS[SHOT.si].st;const nm=((S.shot.titleText||S.title||'Tournament')+' - '+(SHOT.kind==='draft'?'Draft':(st&&st.name||'Bracket'))).replace(/[^\w .-]+/g,'').replace(/\s+/g,' ').trim()||'picture';
+    const a=document.createElement('a');a.href=u;a.download=nm+'.png';document.body.appendChild(a);a.click();a.remove();$('shMsg').textContent='Saved to your Downloads folder.'}
+  catch(e){$('shMsg').textContent=e&&e.message&&!/^\[object/.test(e.message)?e.message:'Could not make the picture.'}finally{b.disabled=false}};
+$('dlBr').onclick=()=>openShot('bracket');
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#dlDr');if(!b)return;e.stopPropagation();openShot('draft')},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('shotDlg').hidden){$('shotDlg').hidden=true;SHOT.req++}});
 let clearT=0;$('clear').onclick=()=>{const b=$('clear');if(Date.now()-clearT>4000){clearT=Date.now();b.textContent='Click again to clear';b.classList.add('pri');setTimeout(()=>{b.textContent='Clear results';b.classList.remove('pri')},4000);return}
   clearT=0;b.textContent='Clear results';b.classList.remove('pri');computeAll();clearFrom(viewIndex(false));refreshAll();renderRoad();push(true)};
 const FMAPS=['Ascent','Bind','Haven','Lotus','Sunset','Split','Icebox','Abyss','Pearl','Breeze','Fracture','Corrode'];

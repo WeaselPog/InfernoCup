@@ -27,6 +27,14 @@ export default {
     const url = new URL(req.url);
     if (!url.pathname.startsWith("/live/")) return env.ASSETS.fetch(req);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+    if (url.pathname === "/live/img") {
+      // Rank icon passthrough so the app can save draft pictures (fixed host and path only).
+      const t = Number(url.searchParams.get("t"));
+      if (!Number.isInteger(t) || t < 3 || t > 27) return new Response("bad tier", { status: 400, headers: CORS });
+      const r = await fetch(`https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/${t}/smallicon.png`, { cf: { cacheTtl: 86400, cacheEverything: true } });
+      if (!r.ok) return new Response("not found", { status: 502, headers: CORS });
+      return new Response(r.body, { headers: { ...CORS, "Content-Type": "image/png", "Cache-Control": "public, max-age=86400" } });
+    }
     const stub = env.LIVE.get(env.LIVE.idFromName("main"));
 
     if (url.pathname === "/live/publish") {

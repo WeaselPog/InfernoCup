@@ -145,6 +145,7 @@ nav .btn.ico{font-size:18px;line-height:1;padding:8px 12px}
 .fblogo{width:92px;height:92px;object-fit:contain;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--ac) 55%,transparent))}
 .fprize{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}.fprize span{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}.fprize b{font-family:var(--hf);font-weight:var(--hw);font-size:30px;line-height:1}
 .fwatch{margin-top:12px;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--mute);text-decoration:none;flex-wrap:wrap}.fwatch svg{color:#a970ff;flex:none}.fwatch b{color:var(--ink);font-weight:700}
+.syncbar{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:60;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:min(760px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--ac);border-radius:12px;padding:12px 14px;box-shadow:0 10px 40px #000a;font-size:14px}.syncbar span{flex:1;min-width:220px}
 .shotp{width:min(1240px,100%)}#shotDlg [hidden]{display:none!important}.shotg{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;margin-top:12px}.shotset{display:flex;flex-direction:column;gap:10px}.shsub{display:flex;flex-direction:column;gap:10px;padding-left:12px;border-left:2px solid var(--line)}
 .shotpv{background:repeating-conic-gradient(#202024 0 25%,#2a2a30 0 50%) 0 0/20px 20px;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;min-height:320px;padding:12px}#shPv{max-width:100%;max-height:72vh;object-fit:contain;box-shadow:0 6px 30px #0008}
 @media(max-width:860px){.shotg{grid-template-columns:1fr}.shotpv{order:-1;min-height:200px}}
@@ -665,7 +666,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1796979279;/*APP_V*/
+const APP_V=1796980046;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const DOCK=/[?&]dock\b/.test(location.search)&&!/[?&](obs|now|nowbox|board|games|draft)\b/.test(location.search);
 const OBS=!DOCK&&(!!window.obsstudio||/[?&](obs|now|nowbox|board|games|draft)\b/.test(location.search));if(DOCK)document.documentElement.classList.add('dock');
@@ -743,7 +744,7 @@ let S;try{S=normalize(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){S=
 function newEvId(){return (Math.random().toString(36).slice(2,10)+Date.now().toString(36)).replace(/[^a-z0-9]/g,'')}
 function markDone(){const ms=(typeof MODELS!=='undefined'?MODELS:[]).filter(m=>m.type!=='msg');const d=ms.length>0&&ms.every(m=>m.complete);if(d&&!S.doneAt){S.doneAt=Date.now();endStat()}else if(!d&&S.doneAt){S.doneAt=0;endStat()}}
 function endedNow(){return !!S.doneAt&&Date.now()>S.doneAt+(S.endDays??5)*864e5}
-const save=c=>{if(VIEWER)return;if(!OBS)markDone();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!OBS)track(c===true);if(!OBS){push();scheduleGH();relayPush()}};
+const save=c=>{if(VIEWER)return;if(!OBS)markDone();try{localStorage.setItem(KEY,JSON.stringify(S));if(c===true&&!OBS)localStorage.setItem('bracket-editAt',String(Date.now()))}catch(e){}if(!OBS)track(c===true);if(!OBS){push();scheduleGH();relayPush()}};
 const autoTag=n=>{const w=String(n||'').trim().split(/[\s_-]+/).filter(Boolean);return (w.length>1?w.map(x=>x[0]).join('').slice(0,4):(w[0]||'').slice(0,3)).toUpperCase()};
 const tagOf=i=>!ok(i)?'TBD':((S.teams[i]&&S.teams[i].tag)||'').trim().toUpperCase()||autoTag(nameOf(i));
 const nameOf=i=>i<0?S.labels.seed+' '+(-i):((S.teams[i]&&S.teams[i].name)||'').trim()||'Team '+(i+1);
@@ -1653,6 +1654,12 @@ function applyBackupText(txt){const d=JSON.parse(txt),st=d&&d.state?d.state:d;if
   if(Array.isArray(d.archive)){ARCHIVE=d.archive.filter(e=>e&&e.id&&e.state);saveArchive();archDirty=true}
   S=normalize(st);viewIdx=null;syncControls();refreshAll();renderRoad();renderEvents();schedule()}
 function loadBackup(file){const r=new FileReader();r.onload=()=>{try{applyBackupText(r.result);bkNote('Backup loaded (Undo puts things back if that was a mistake).')}catch(e){$('bkMsg').textContent='That file is not a bracket backup.'}};r.readAsText(file)}
+async function syncCheck(){if(OBS||VIEWER||PUBLIC)return;try{const base=((S.site&&S.site.live)||'https://infernocup.stream').replace(/\/$/,'');const r=await fetch(base+'/live/state',{cache:'no-store'});if(!r.ok)return;const t=await r.text();if(!t||t==='{}')return;
+  let o=JSON.parse(t);const at=+o._at||0;if(o.locked){const st=await lkOpen(o,lockPass());if(!st)return;o=st}if(!o||!(o.stages||o.fmt))return;
+  const mine=+localStorage.getItem('bracket-editAt')||0;if(!at||at<=mine+5000)return;const clean=Object.assign({},o);delete clean._at;if(JSON.stringify(normalize(clean))===JSON.stringify(S))return;
+  const bar=document.createElement('div');bar.className='syncbar';bar.innerHTML=`<span><b>Newer changes found.</b> Your other copy of the app (${DOCK?'in Chrome':'inside OBS'}) saved changes at ${new Date(at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}, after the last change here.</span><button class="btn pri" type="button">Load them</button><button class="btn" type="button">Keep this copy</button>`;
+  const [ld,kp]=bar.querySelectorAll('button');ld.onclick=()=>{S=normalize(clean);viewIdx=null;syncControls();refreshAll();renderRoad();renderEvents();schedule();bar.remove()};kp.onclick=()=>{try{localStorage.setItem('bracket-editAt',String(at))}catch(e){}bar.remove()};document.body.appendChild(bar)}catch(e){}}
+setTimeout(syncCheck,1500);
 function dockUrl(){const u=location.href.split(/[?#]/)[0];return u+'?dock'}
 function moveSync(){if(!$('mvUrl'))return;$('mvUrl').value=dockUrl();$('mvOut').hidden=DOCK;$('mvIn').hidden=!DOCK&&!$('mvShowIn').checked}
 $('mvCopyUrl')&&($('mvCopyUrl').onclick=()=>{navigator.clipboard.writeText(dockUrl()).then(()=>$('mvMsg').textContent='Address copied.',()=>{$('mvUrl').select();$('mvMsg').textContent='Press Ctrl+C to copy the address.'})});
@@ -1842,8 +1849,13 @@ function setCount(n){viewIdx=null;n=Math.max(2,Math.min(64,Math.round(+n)||2));
 
 /* ---------- routing ---------- */
 const NAVG=[['bracket','Bracket',[['bracket','Bracket']]],['event','Event',[['setup','Format'],['teams','Teams'],['draft','Draft'],['schedule','Schedule'],['events','Past events']]],['stats','Stats',[['stats','Match stats'],['squads','Team stats'],['leaders','Leaderboard']]],['style','Style',[['style','Style'],['labels','Labels']]],['stream','Stream',[['stream','OBS'],['share','Website']]]];
+const DOCKP=['bracket','draft','stats','stream'];
+if(DOCK){NAVG.splice(0,NAVG.length,['bracket','Bracket',[['bracket','Bracket']]],['draft','Draft',[['draft','Draft']]],['stats','Stats',[['stats','Stats']]],['stream','OBS',[['stream','OBS']]]);
+  const nav=document.querySelector('nav.chrome');if(nav){nav.querySelectorAll('a[data-g]').forEach(a=>a.remove());const first=nav.querySelector('a[data-p]');NAVG.forEach(g=>{const a=document.createElement('a');a.href='#'+g[2][0][0];a.dataset.g=g[0];a.className='aonly';a.textContent=g[1];nav.insertBefore(a,first)})}
+  const pg=$('p-stream').querySelector('.pg'),hd=document.createElement('div');hd.innerHTML='<h2 style="margin:30px 0 4px">Website connection</h2><p class="hint" style="margin-top:0">Fill these in once so the website updates while you run everything from OBS. Change the rest of the website settings in the full app.</p>';pg.appendChild(hd);
+  [...document.querySelectorAll('.card h3')].filter(h=>/^(Public viewer site|Instant updates|Close the website)/.test(h.textContent)).map(h=>h.closest('.card')).filter(c=>c.id!=='ghOff').forEach(c=>pg.appendChild(c));const mv=$('mvCard');if(mv)pg.appendChild(mv)}
 const PAGES=['bracket','setup','teams','draft','schedule','stats','squads','leaders','pickems','events','style','labels','stream','share'];
-function route(){const h=location.hash.slice(1),p=VIEWER?(['leaders','events','squads'].includes(h)||(h==='pickems'&&S.pickems)||(h==='draft'&&S.draft&&S.draft.pub)?h:'bracket'):(PAGES.includes(h)?h:'bracket');
+function route(){const h=location.hash.slice(1),p=VIEWER?(['leaders','events','squads'].includes(h)||(h==='pickems'&&S.pickems)||(h==='draft'&&S.draft&&S.draft.pub)?h:'bracket'):DOCK?(DOCKP.includes(h)?h:'bracket'):(PAGES.includes(h)?h:'bracket');
   PAGES.forEach(x=>$('p-'+x).classList.toggle('on',x===p));
   document.querySelectorAll('nav a[data-p]').forEach(a=>a.classList.toggle('on',a.dataset.p===p));
   const g=NAVG.find(x=>x[2].some(y=>y[0]===p))||NAVG[0];document.querySelectorAll('nav a[data-g]').forEach(a=>a.classList.toggle('on',a.dataset.g===g[0]));

@@ -666,7 +666,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1797488354;/*APP_V*/
+const APP_V=1797488865;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const DOCK=/[?&]dock\b/.test(location.search)&&!/[?&](obs|now|nowbox|board|games|draft)\b/.test(location.search);
 const OBS=!DOCK&&(!!window.obsstudio||/[?&](obs|now|nowbox|board|games|draft)\b/.test(location.search));if(DOCK)document.documentElement.classList.add('dock');
@@ -1452,7 +1452,7 @@ function renderPub(){if(OBS||!$('hero'))return;document.body.classList.toggle('n
   const tw=$('pTw'),dc=$('pDc');if(tw){tw.hidden=!L2.tw;tw.href=L2.tw||'#';tw.querySelector('span').textContent=sk==='live'?'Live':'Watch';dc.hidden=!L2.dc;dc.href=L2.dc||'#'}
   const md=MODELS[viewIndex()]||MODELS[0],card=S.theme.showHeroCard===false?'':heroCard();
   heroFrame();$('heroL').innerHTML=`<img class="hlogo" src="${SITE_LOGO}" alt="" onerror="this.remove()"><div class="htx"><span class="hchip ${sk}"><i class="ldot"></i>${sl}</span><h1>${t}</h1><p>${esc(md?subText(md):'')}</p>
-    <div class="hbtns">${L2.tw?`<a class="hb pri" href="${esc(L2.tw)}" target="_blank" rel="noopener">${ICO.tw}${sk==='live'?'Watch live':'Watch on Twitch'}</a>`:''}${L2.dc?`<a class="hb" href="${esc(L2.dc)}" target="_blank" rel="noopener">${ICO.dc}Join the Discord</a>`:''}</div></div>`;{const hc=$('heroCard');hc.innerHTML=card;hc.hidden=!card}
+    </div>`;{const hc=$('heroCard');hc.innerHTML=card;hc.hidden=!card}
   if($('pfoot'))$('pfoot').innerHTML=`<div class="pfin"><a class="pfb" href="#bracket"><img src="${SITE_LOGO}" alt="" onerror="this.remove()"><b>${t}</b></a><div class="pfl">${L2.tw?`<a href="${esc(L2.tw)}" target="_blank" rel="noopener">${ICO.tw}Twitch</a>`:''}${L2.dc?`<a href="${esc(L2.dc)}" target="_blank" rel="noopener">${ICO.dc}Discord</a>`:''}</div><small>${S.site.host?'Hosted by '+esc(S.site.host)+' · ':''}© ${new Date().getFullYear()}</small><p class="pleg">${esc(S.title||'This site')} isn’t endorsed by Riot Games and doesn’t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p></div>`}
 function viewerBar(){return (PUBLIC&&!liveOn&&Date.now()<pubRawUntil?'<div class="vbar" style="color:var(--ac)">Live updates are paused for a few minutes (GitHub download limit). This page will catch up by itself.</div>':'')+`<div class="vbar"><span class="vb-d">Click an outlined match to see its player stats and map veto. Click a team name in the standings or leaderboard to see that team.</span><span class="vb-t">Tap an outlined match to see its player stats and map veto.</span></div>`}
 /* ---------- GitHub Pages viewer site ---------- */

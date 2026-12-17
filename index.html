@@ -94,7 +94,7 @@ nav .btn.ico{font-size:18px;line-height:1;padding:8px 12px}
 .sh{padding:4px 2px 16px}
 .sh h1{font-size:clamp(28px,4vw,46px)}
 .sh p{margin:6px 0 0;color:var(--mute)}
-.board{display:flex;gap:14px;align-items:stretch}.board>.tiers{flex:0 1 auto;min-width:0}.board>.fins{flex:0 0 280px}
+.board{display:flex;gap:14px;align-items:stretch}.board>.tiers{flex:0 1 auto;min-width:0;display:flex;flex-direction:column}.board>.tiers>.tierset{flex:1 1 auto}.board>.fins{flex:0 0 280px}
 .tiers{display:flex;flex-direction:column;gap:14px}
 .tier{display:grid;grid-template-columns:minmax(0,1fr);border:var(--bw) solid var(--bc);background:var(--panel);border-radius:var(--rp);overflow:hidden}
 .tl{padding:10px 18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
@@ -666,7 +666,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1797488865;/*APP_V*/
+const APP_V=1797489115;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const DOCK=/[?&]dock\b/.test(location.search)&&!/[?&](obs|now|nowbox|board|games|draft)\b/.test(location.search);
 const OBS=!DOCK&&(!!window.obsstudio||/[?&](obs|now|nowbox|board|games|draft)\b/.test(location.search));if(DOCK)document.documentElement.classList.add('dock');
@@ -1761,6 +1761,10 @@ function fitStage(el,W,H){fitTs();const t=S.theme,p=+t.obsPad;el.style.transform
   const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)return;
   const s=Math.min(t.obsMax/100,(W-2*p)/w,(H-2*p)/h);const al=+((S.stages[viewIndex()]||{}).ovAlign)||0,x=al===1?p:al===2?Math.max(p,W-w*s-p):Math.max(p,(W-w*s)/2),y=Math.max(p,(H-h*s)/2);
   el.style.transform=`translate(${x}px,${y}px) scale(${s})`}
+function fitSite(){if(OBS)return;const st=$('stage');if(!st)return;const W=st.clientWidth;
+  st.querySelectorAll('.board').forEach(b=>{b.style.zoom='';if(innerWidth<900)return;const t=b.querySelector(':scope>.tiers'),f=b.querySelector(':scope>.fins');if(!t)return;
+    const nat=t.getBoundingClientRect().width+(f?f.getBoundingClientRect().width+14:0);if(!nat)return;const z=Math.min(1.6,(W-2)/nat);if(z>1.03)b.style.zoom=z.toFixed(3)})}
+{let fq=0;const q=()=>{cancelAnimationFrame(fq);fq=requestAnimationFrame(fitSite)};addEventListener('resize',q);const so=$('stage');if(so)new MutationObserver(q).observe(so,{childList:true})}
 function fit(){if(!liveMode())return;if(OVMODE==='now'||OVMODE==='nowbox'||OVMODE==='games'){$('stage').style.transform='';renderOverlayMode();return}fitStage($('stage'),innerWidth,innerHeight)}
 function renderPreview(){if(!MODELS.length)return;
   document.querySelectorAll('[data-pv]').forEach(pv=>{if(!pv.offsetParent)return;

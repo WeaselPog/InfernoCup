@@ -506,7 +506,7 @@ nav a{padding-left:10px;padding-right:10px}
     <div class="grid" style="margin-top:10px"><label class="f">RP cap per team<input type="number" id="drCap" min="1" max="60" step="1"><span class="chk" style="margin-top:6px;font-size:13px"><input type="checkbox" id="drAutoCap"> Set it automatically (fairest split)</span></label><label class="f">Players per team<input type="number" id="drSize" min="2" max="10" step="1"></label><label class="f">Total prize pool (shown on the draft board)<input type="text" id="drPrize" maxlength="20" placeholder="$110"></label></div>
     <div id="drPotSet" style="margin-top:10px"></div><label class="chk" style="margin-top:8px"><input type="checkbox" id="drPub"> Show the draft board on the website</label>
     <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><input class="inp" id="drAddName" placeholder="Add a player (Riot ID or name)" style="max-width:280px"><button class="btn" id="drAdd" type="button">Add player</button></div>
-    <p class="hint">Auto-fill uses pots by rank: everyone except captains goes into a pot by rank, and each team gets one player per pot. Players who don't get placed in their pot move down to the next pot. Then it keeps RP totals as close as possible, covers all 4 roles on each team when it can, and uses tracker score to break ties.</p><p class="hint">Ranks and tracker scores come from your Google Sheet. Change one here only to fix a mistake.</p>
+    <p class="hint">Ranks and tracker scores come from your Google Sheet. Change one here only to fix a mistake.</p>
     <div class="drtw"><table class="drt" id="drTable"></table></div>
     <div class="obsurl" data-ov="draft"></div></details>
 </div></section>
@@ -666,7 +666,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1797797556;/*APP_V*/
+const APP_V=1797798913;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const DOCK=/[?&]dock\b/.test(location.search)&&!/[?&](obs|now|nowbox|board|games|draft)\b/.test(location.search);
 const OBS=!DOCK&&(!!window.obsstudio||/[?&](obs|now|nowbox|board|games|draft)\b/.test(location.search));if(DOCK)document.documentElement.classList.add('dock');
@@ -720,7 +720,7 @@ function normalize(d){
     for(const k in pp){const v=pp[k]||{};if(Object.keys(P).length>300)break;P[String(k).slice(0,60)]={r:Array.isArray(v.r)?v.r.slice(0,3).map(x=>Number.isInteger(x)&&x>=1&&x<=25?x:0):[0,0,0],ts:typeof v.ts==='string'?v.ts.slice(0,12):'',cap:Number.isInteger(v.cap)?v.cap:-1,pick:typeof v.pick==='string'?v.pick.slice(0,60):''}}
     const ex=Array.isArray(o.extra)?o.extra.filter(x=>x&&typeof x.name==='string').slice(0,100).map(x=>({name:x.name.slice(0,40)})):[];
     let res=null;if(o.res&&Array.isArray(o.res.teams)){res={teams:o.res.teams.slice(0,32).map(t=>({ti:Number.isInteger(t.ti)?t.ti:0,keys:Array.isArray(t.keys)?t.keys.slice(0,12).map(String):[]})),order:Array.isArray(o.res.order)?o.res.order.slice(0,300).map(String):[],warn:typeof o.res.warn==='string'?o.res.warn.slice(0,300):'',note:typeof o.res.note==='string'?o.res.note.slice(0,300):'',pot:o.res.pot&&typeof o.res.pot==='object'?Object.fromEntries(Object.entries(o.res.pot).slice(0,300).filter(([k,v])=>Number.isInteger(v)&&v>0&&v<20)):{},own:o.res.own&&typeof o.res.own==='object'?Object.fromEntries(Object.entries(o.res.own).slice(0,300).filter(([k,v])=>Number.isInteger(v)&&v>0&&v<20)):{}}}
-    s.draft={p:P,extra:ex,cap:Number.isFinite(+o.cap)&&+o.cap>0?Math.min(60,Math.round(+o.cap)):18,size:Number.isFinite(+o.size)&&+o.size>=2?Math.min(10,Math.round(+o.size)):5,res,rev:Number.isInteger(o.rev)&&o.rev>=0?o.rev:0,prize:typeof o.prize==='string'?o.prize.slice(0,20):'',pub:!!o.pub,autoCap:o.autoCap!==false,potMin:Array.isArray(o.potMin)?o.potMin.slice(0,9).filter(v=>Number.isInteger(v)&&v>=1&&v<=7):[],act:Number.isInteger(o.act)?o.act:-1,asg:o.asg&&typeof o.asg==='object'?Object.fromEntries(Object.entries(o.asg).slice(0,300).filter(([k,v])=>Number.isInteger(v))):{}}}
+    s.draft={p:P,extra:ex,cap:Number.isFinite(+o.cap)&&+o.cap>0?Math.min(60,Math.round(+o.cap)):18,size:Number.isFinite(+o.size)&&+o.size>=2?Math.min(10,Math.round(+o.size)):5,res,rev:Number.isInteger(o.rev)&&o.rev>=0?o.rev:0,prize:typeof o.prize==='string'?o.prize.slice(0,20):'',pub:!!o.pub,autoCap:o.autoCap!==false,mode:o.mode==='pots'?'pots':'rp',potMin:Array.isArray(o.potMin)?o.potMin.slice(0,9).filter(v=>Number.isInteger(v)&&v>=1&&v<=7):[],act:Number.isInteger(o.act)?o.act:-1,asg:o.asg&&typeof o.asg==='object'?Object.fromEntries(Object.entries(o.asg).slice(0,300).filter(([k,v])=>Number.isInteger(v))):{}}}
   s.pickems=!!d.pickems;s.evId=typeof d.evId==='string'&&/^[a-z0-9]{4,40}$/.test(d.evId)?d.evId:newEvId();
   {const o=d.soon&&typeof d.soon==='object'?d.soon:{};s.soon={on:!!o.on,msg:typeof o.msg==='string'?o.msg.slice(0,600):'The next Inferno Cup is coming soon. Have the password? Enter it below.'}}
   {const o=d.site&&typeof d.site==='object'?d.site:{};const st=(v,dv)=>typeof v==='string'?v.trim().slice(0,200):dv;s.site={discord:st(o.discord,'https://discord.gg/CraTPZDzb'),host:st(o.host,'WeaselPog'),live:st(o.live,'https://infernocup.stream'),when:st(o.when,'')}}
@@ -1263,7 +1263,7 @@ function drPotMins(){const D=S.draft,m=Math.max(1,D.size-1),def=Array.from({leng
 function drPotLabel(r){const mn=drPotMins(),m=mn.length+1,nm=v=>RPNAME[v];if(m===1)return 'Everyone';
   if(r===1)return mn[0]>=7?'Radiant':nm(mn[0])+'+';if(r===m){const top=mn[m-2]-1;return top<=0?'Iron/Bronze':nm(top)+' and below'}
   const lo=mn[r-1],hi=mn[r-2]-1;return hi<lo?'Moved up':lo===hi?nm(lo):nm(lo)+'–'+nm(hi)}
-function drPots(){const D=S.draft,pool=drPool();if(!pool.length)return null;const info=Object.fromEntries(pool.map(p=>[p.k,drInfo(p)]));
+function drPots(){const D=S.draft,pool=drPool();if(!pool.length||D.mode!=='pots')return null;const info=Object.fromEntries(pool.map(p=>[p.k,drInfo(p)]));
   if(D.res&&D.res.pot&&Object.keys(D.res.pot).length){const slot=D.res.pot,own=D.res.own&&Object.keys(D.res.own).length?D.res.own:slot,capKeys=D.res.teams.map(t=>t.keys[0]);
     const mx=Math.max(1,...Object.values(own)),pots=Array.from({length:mx},()=>[]);Object.entries(own).forEach(([k,v])=>{if(info[k])pots[v-1].push(k)});
     const inS=new Set([...capKeys,...Object.keys(slot)]);return {pots,own,slot,caps:capKeys,bench:pool.filter(p=>!inS.has(p.k)&&!capKeys.includes(p.k)).map(p=>p.k)}}
@@ -1284,7 +1284,7 @@ function drAuto(){const pool=drPool(),D=S.draft,info=Object.fromEntries(pool.map
   const size=D.size,cap=drCapEff(),rp=k=>info[k].rp,n=teams.length;let warn='';
   // Tier pots: everyone except captains, strongest first, cut into pots of one player per team
   const byK=Object.fromEntries(pool.map(p=>[p.k,p]));
-  const PP=drPots(),own=PP.own,m=PP.pots.length,others=Object.keys(own);
+  const POTS=D.mode==='pots',PP=POTS?drPots():{pots:[],own:Object.fromEntries(pool.filter(p=>!caps.some(c=>c.k===p.k)).map(p=>[p.k,1]))},own=PP.own,m=POTS?PP.pots.length:Math.max(1,size-1),others=Object.keys(own);
   const known=pool.filter(p=>info[p.k].ts!=null),avgAll=known.length?known.reduce((a,p)=>a+info[p.k].ts,0)/known.length:0;
   const tsOf=k=>{if(info[k].ts!=null)return info[k].ts;const same=known.filter(p=>rp(p.k)===rp(k));return same.length?same.reduce((a,p)=>a+info[p.k].ts,0)/same.length:avgAll};
   const CORE=['duelist','initiator','controller','sentinel'],hasRoles=pool.some(p=>p.role&&p.role.length),rmC=new Map();
@@ -1296,8 +1296,9 @@ function drAuto(){const pool=drPool(),D=S.draft,info=Object.fromEntries(pool.map
   const score=asg=>{const tk=asg.map((row,t)=>[teams[t].keys[0],...row.filter(Boolean)]),used=new Set(tk.flat());
     const sums=tk.map(ks=>ks.reduce((a,k)=>a+rp(k),0)),tss=tk.map(ks=>ks.reduce((a,k)=>a+tsOf(k),0));
     const over=sums.reduce((a,v)=>a+Math.max(0,v-cap),0),spread=Math.max(...sums)-Math.min(...sums),mean=sums.reduce((a,b)=>a+b,0)/n;
-    const benchPen=others.reduce((a,k)=>a+(used.has(k)?0:m+1-own[k]),0);
-    return [over,spread,benchPen,tk.reduce((a,ks)=>a+roleMiss(ks),0),sums.reduce((a,v)=>a+(v-mean)**2,0),Math.max(...tss)-Math.min(...tss)]};
+    const benchPen=others.reduce((a,k)=>a+(used.has(k)?0:POTS?m+1-own[k]:rp(k)+1),0);
+    const rm=tk.reduce((a,ks)=>a+roleMiss(ks),0),vr=sums.reduce((a,v)=>a+(v-mean)**2,0),td=Math.max(...tss)-Math.min(...tss);
+    return POTS?[over,spread,benchPen,rm,vr,td]:[benchPen,over,spread,rm,vr,td]};
   const better=(x,y)=>{for(let i=0;i<x.length;i++){if(x[i]<y[i]-1e-9)return true;if(x[i]>y[i]+1e-9)return false}return false};
   const fixedSlot=(ti,r)=>pkSlot[ti]===r;
   const start=rand=>{const asg=teams.map(()=>Array(m).fill(null)),used=new Set(pkOf.filter(Boolean));teams.forEach((t,ti)=>{if(pkSlot[ti]>=0)asg[ti][pkSlot[ti]]=pkOf[ti]});
@@ -1316,13 +1317,13 @@ function drAuto(){const pool=drPool(),D=S.draft,info=Object.fromEntries(pool.map
   for(let r=0,R=n<=4?30:10;r<R;r++){const g=start(true),sc=climb(g);if(better(sc,bestSc)){best=g;bestSc=sc}}
   teams.forEach((t,ti)=>{t.keys=[t.keys[0],...(pkOf[ti]?[pkOf[ti]]:[]),...best[ti].filter(k=>k&&k!==pkOf[ti])]});
   const usedF=new Set(best.flat().filter(Boolean)),bench=others.filter(k=>!usedF.has(k)).map(k=>byK[k].name);
-  if(bestSc[0]>0)warn='A team is over the '+cap+' RP cap even with the best split the pots allow. Usually a strong captain picked a strong player. Check the captains and picks.';
+  if((POTS?bestSc[0]:bestSc[1])>0)warn='A team is over the '+cap+' RP cap even with the best split the pots allow. Usually a strong captain picked a strong player. Check the captains and picks.';
   if(bench.length)warn=(warn?warn+' ':'')+'No room for: '+bench.join(', ')+'. Raise Players per team or add a captain.';
   const slotOf={},ownOf={};best.forEach(row=>row.forEach((k,r)=>{if(k){slotOf[k]=r+1;ownOf[k]=own[k]}}));others.forEach(k=>{if(!ownOf[k])ownOf[k]=own[k]});
   const order=[];for(let r=0;r<m;r++)teams.forEach((t,ti)=>{const k=best[ti][r];if(k&&k!==pkOf[ti])order.push(k)});
   const moved=Object.keys(slotOf).filter(k=>slotOf[k]>own[k]).length;
-  const note=`Pots by rank: ${PP.pots.map((pk,i)=>'Pot '+(i+1)+' '+drPotLabel(i+1)).join(', ')}.`+(moved?` ${moved} player${moved>1?'s':''} moved down a pot.`:'')+(hasRoles?` Role gaps: ${bestSc[3]?bestSc[3]+' across all teams':'none, every team has all 4 roles covered'}.`:'');
-  D.res={teams,order,warn,note,pot:slotOf,own:ownOf};D.rev=0;return ''}
+  const note=!POTS?(hasRoles?`Role gaps: ${(POTS?bestSc[3]:bestSc[3])?bestSc[3]+' across all teams':'none, every team has all 4 roles covered'}.`:''):`Pots by rank: ${PP.pots.map((pk,i)=>'Pot '+(i+1)+' '+drPotLabel(i+1)).join(', ')}.`+(moved?` ${moved} player${moved>1?'s':''} moved down a pot.`:'')+(hasRoles?` Role gaps: ${(POTS?bestSc[3]:bestSc[3])?bestSc[3]+' across all teams':'none, every team has all 4 roles covered'}.`:'');
+  D.res=POTS?{teams,order,warn,note,pot:slotOf,own:ownOf}:{teams,order,warn,note,pot:{},own:{}};D.rev=0;return ''}
 function drSeeds(){const D=S.draft;if(!D.res)return [];const pool=drPool(),info=Object.fromEntries(pool.map(p=>[p.k,drInfo(p)]));
   return D.res.teams.map(t=>({ti:t.ti,keys:t.keys,rp:t.keys.reduce((a,k)=>a+(info[k]?info[k].rp||0:0),0),ts:t.keys.reduce((a,k)=>a+(info[k]&&info[k].ts||0),0),noTs:t.keys.filter(k=>!info[k]||info[k].ts==null).length})).sort((a,b)=>b.ts-a.ts||b.rp-a.rp)}
 function drApply(){const D=S.draft;if(!D.res)return 'Run Auto-fill first.';if(S.stages.some(st=>Object.keys(st.results||{}).length))return 'The bracket already has results. Clear results first, so teams don’t get mixed up.';
@@ -1346,7 +1347,7 @@ function drUnclick(k){const D=S.draft;if(D.res)return 'Clear the auto-fill first
 function draftHTML(big,edit){const D=S.draft,pool=drPool();if(!pool.length&&!D.res)return '';const info=Object.fromEntries(pool.map(p=>[p.k,drInfo(p)])),nm=k=>{const p=pool.find(q=>q.k===k);return p?(dispName(p.riot||p.name)||p.name):k};
   const capE=drCapEff(),tu=drTurn(),shown=new Set(D.res?D.res.order.slice(0,D.rev):[]),vis=(t,i)=>t&&(i<2||shown.has(t.keys[i])),placed={};
   const teams=D.res?D.res.teams:Array.from({length:Math.min(S.count,8)},(_,ti)=>({ti,keys:pool.filter(p=>info[p.k].cap===ti).map(p=>p.k).concat(pool.filter(p=>info[p.k].cap===ti&&info[p.k].pick).map(p=>info[p.k].pick)).slice(0,2)}));
-  const isPk=(t,k)=>!!k&&!!info[t.keys[0]]&&info[t.keys[0]].pick===k;teams.forEach(t=>t.keys.forEach((k,i)=>{if(i===0||(D.res&&D.res.pot&&Object.keys(D.res.pot).length?isPk(t,k):i<2)||shown.has(k))placed[k]=t.ti}));
+  const isPk=(t,k)=>!!k&&!!info[t.keys[0]]&&info[t.keys[0]].pick===k;teams.forEach(t=>t.keys.forEach((k,i)=>{if(i===0||(D.res?isPk(t,k):i<2)||shown.has(k))placed[k]=t.ti}));
   const badge=k=>{const f=info[k];if(!f||f.rp==null)return '<span class="rpb">–</span>';const tr=tierOf(f.avg);return `<span class="rpb t-${tr[1]}" title="${tr[0]}">${f.rp} RP</span>`};
   const rki=k=>{const f=info[k],n=f&&f.avg;return n?`<img class="rki" src="https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/${n+2}/smallicon.png" alt="" title="${RANKS[n-1]}" loading="lazy" onerror="this.remove()">`:''};
   const row=p=>{const f=info[p.k],tk=placed[p.k]!=null;return `<div class="dpr${tk?' taken':''}${edit&&!tk&&tu?' clk':''}"${edit?` data-dk="${esc(p.k)}"`:''}><b>${rki(p.k)}<span>${esc(nm(p.k))}</span>${p.role&&p.role.length?`<span class="rlz">${roleIcons(p.role)}</span>`:''}</b>${badge(p.k)}<span class="dar">${f.avg?RANKS[f.avg-1]:'–'}</span></div>`};
@@ -1358,18 +1359,18 @@ function draftHTML(big,edit){const D=S.draft,pool=drPool();if(!pool.length&&!D.r
   const head='<div class="dph"><span>Player</span><span>RP</span><span>Average rank</span></div>';
   const team=t=>{let ks=t.keys;const cls=[];if(PT){const pk=t.keys[1]&&info[t.keys[0]]&&info[t.keys[0]].pick===t.keys[1]?t.keys[1]:'';const sl=[t.keys[0]];for(let i=1;i<D.size;i++)sl.push(t.keys.slice(1).find(k=>PT.slot?PT.slot[k]===i:k===pk&&PT.own[k]===i)||'');ks=sl;
       sl.forEach((k,i)=>cls[i]=i===0?'c':k&&k===pk?'p':'r')}
-    const vis2=(k,i)=>k&&(i===0||(cls[i]?cls[i]==='p':i<2)||shown.has(k));
+    const vis2=(k,i)=>k&&(i===0||(cls[i]?cls[i]==='p':i===1&&(!D.res||isPk(t,k)))||shown.has(k));
     const rp=ks.reduce((a,k,i)=>a+(vis2(k,i)&&info[k]&&info[k].rp||0),0);
-    return `<div class="dtm${tu&&tu.ti===t.ti?' act':''}${edit&&!D.res?' clk':''}"${edit?` data-dt="${t.ti}"`:''}>${tu&&tu.ti===t.ti?`<div class="donc">${tu.need==='cap'?'Picking captain':'Captain\u2019s pick'}</div>`:''}<div class="dth">${logoImg(t.ti)}<b>${esc(nameOf(t.ti))}</b></div>${Array.from({length:D.size},(_,i)=>{const on=i<ks.length&&vis2(ks[i],i),c=cls[i]||(i===0?'c':i===1?'p':'r');
+    return `<div class="dtm${tu&&tu.ti===t.ti?' act':''}${edit&&!D.res?' clk':''}"${edit?` data-dt="${t.ti}"`:''}>${tu&&tu.ti===t.ti?`<div class="donc">${tu.need==='cap'?'Picking captain':'Captain\u2019s pick'}</div>`:''}<div class="dth">${logoImg(t.ti)}<b>${esc(nameOf(t.ti))}</b></div>${Array.from({length:D.size},(_,i)=>{const on=i<ks.length&&vis2(ks[i],i),c=cls[i]||(i===0?'c':i===1&&(!D.res||isPk(t,ks[1]))?'p':'r');
       return `<div class="dsl ${c}${on?' on':''}"${edit&&on&&(c==='c'||c==='p')&&!D.res?` data-du="${esc(ks[i])}" title="Click to take off the team"`:''}>${i===0?'<em>Capt</em>':PT?`<em>Pot ${i}</em>`:''}${on&&PT&&PT.own[ks[i]]&&PT.own[ks[i]]<i?`<i class="dwn" title="Moved down from Pot ${PT.own[ks[i]]}">↓P${PT.own[ks[i]]}</i>`:''}${on?`<b>${rki(ks[i])}<span>${esc(nm(ks[i]))}</span>${(()=>{const q=pool.find(z=>z.k===ks[i]);return q&&q.role&&q.role.length?`<span class="rlz">${roleIcons(q.role)}</span>`:''})()}</b>${info[ks[i]]&&info[ks[i]].rp!=null?`<span>${info[ks[i]].rp}</span>`:''}`:'<b class="q"></b>'}</div>`}).join('')}
       <div class="dtt"><span>Total RP</span><b class="${rp>capE?'over':''}">${rp} / ${capE} RP used</b></div></div>`};
   return `<div class="dboard${big?' big':''}"><div class="dpool">${head}${PT?secL:L.map(row).join('')}</div>
     <div class="dmid"><div class="dtitle">${esc(S.title||'Draft')} Draft</div><div class="dteams">${teams.map(team).join('')}</div></div>
     <div class="dpool">${head}${PT?secR:R.map(row).join('')}<div class="dside">${D.prize?`<div class="dprize"><span>Total prize pool</span><b>${esc(D.prize)}</b></div>`:''}<div class="dleg"><div><i class="c"></i>Captain</div><div><i class="p"></i>Captain's choice</div><div><i class="r"></i>${PT?'Pot pick':'Placed by RP'}</div></div></div></div></div>`}
 
-function renderDraft(){if(!$('p-draft')||!$('p-draft').classList.contains('on'))return;if(VIEWER){$('drView').innerHTML=S.draft.pub?`<h2>Draft</h2><p class="hint">Captains pick one player each. Everyone else is split into pots by rank, and every team gets one player from each pot. Players not placed in their pot move down to the next one. Teams are kept as close in RP as possible (cap ${drCapEff()} RP), with all four roles covered when possible.</p>${draftHTML(false)||'<p class="hint">The draft hasn\u2019t started yet.</p>'}`:'';return}const D=S.draft,pool=drPool(),teamsOpt=i=>Array.from({length:S.count},(_,t)=>`<option value="${t}" ${t===i?'selected':''}>${esc(nameOf(t))}</option>`).join('');
+function renderDraft(){if(!$('p-draft')||!$('p-draft').classList.contains('on'))return;if(VIEWER){$('drView').innerHTML=S.draft.pub?`<h2>Draft</h2><p class="hint">Captains pick one player each. ${S.draft.mode==='pots'?'Everyone else is split into pots by rank, and every team gets one player from each pot. Players not placed in their pot move down to the next one. ':'Everyone else is placed automatically. '}Teams are kept as close in RP as possible (cap ${drCapEff()} RP), with all four roles covered when possible.</p>${draftHTML(false)||'<p class="hint">The draft hasn\u2019t started yet.</p>'}`:'';return}const D=S.draft,pool=drPool(),teamsOpt=i=>Array.from({length:S.count},(_,t)=>`<option value="${t}" ${t===i?'selected':''}>${esc(nameOf(t))}</option>`).join('');
   {const mn=drPotMins(),opts=v=>[7,6,5,4,3,2,1].map(x=>`<option value="${x}"${x===v?' selected':''}>${RPNAME[x]}</option>`).join('');
-    $('drPotSet').innerHTML=`<div class="hint" style="margin:0 0 6px"><b>Pots by rank.</b> Players who don't get placed in their pot move down to the next one.</div><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">${mn.map((v,i)=>`<label class="f" style="min-width:150px">Pot ${i+1} starts at<select class="inp" data-potmin="${i}"${D.res?' disabled':''}>${opts(v)}</select></label>`).join('')}<span class="hint" style="margin:0">Pot ${mn.length+1}: ${drPotLabel(mn.length+1)}</span></div>`}
+    $('drPotSet').innerHTML=`<label class="f" style="max-width:340px">Draft style<select class="inp" id="drMode"${D.res?' disabled title="Clear the auto-fill first"':''}><option value="rp"${D.mode!=='pots'?' selected':''}>Standard: balance by RP</option><option value="pots"${D.mode==='pots'?' selected':''}>Pots by rank</option></select></label>`+(D.mode!=='pots'?`<p class="hint" style="margin:6px 0 0">Auto-fill places everyone to keep team RP as even as possible, covers all 4 roles when it can, and uses tracker score to break ties.</p>`:`<div class="hint" style="margin:8px 0 6px">Players who don't get placed in their pot move down to the next one.</div><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">${mn.map((v,i)=>`<label class="f" style="min-width:150px">Pot ${i+1} starts at<select class="inp" data-potmin="${i}"${D.res?' disabled':''}>${opts(v)}</select></label>`).join('')}<span class="hint" style="margin:0">Pot ${mn.length+1}: ${drPotLabel(mn.length+1)}</span></div>`)}
   $('drAutoCap').checked=!!D.autoCap;$('drCap').disabled=!!D.autoCap;$('drCap').value=drCapEff();$('drSize').value=D.size;$('drPrize').value=D.prize||'';$('drPub').checked=!!D.pub;$('drCount').textContent=pool.length?'· '+pool.length+' players':'';
   const capKeys=pool.filter(p=>drInfo(p).cap>=0).map(p=>p.k);
   $('drTable').innerHTML=pool.length?`<tr><th>Player</th><th>Act 1</th><th>Act 2</th><th>Act 3</th><th>RP</th><th>Tracker score</th><th>Captain of</th><th>Captain's pick</th></tr>`+pool.map(p=>{const f=drInfo(p);
@@ -1392,6 +1393,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.closest||!el.clo
   else if(el.dataset.drc!=null){drSet(el.dataset.drc,{cap:+el.value,pick:+el.value<0?'':(S.draft.p[el.dataset.drc]||{}).pick||''})}
   else if(el.dataset.drp!=null)drSet(el.dataset.drp,{pick:el.value});
   else if(el.dataset.drt!=null)drSet(el.dataset.drt,{ts:el.value.trim().slice(0,12)});
+  else if(el.id==='drMode'){S.draft.mode=el.value==='pots'?'pots':'rp'}
   else if(el.dataset.potmin!=null){const a=drPotMins();a[+el.dataset.potmin]=+el.value;S.draft.potMin=a.sort((x,y)=>y-x)}
   else if(el.id==='drPub'){S.draft.pub=el.checked}
   else if(el.id==='drAutoCap'){const c=drCapEff();S.draft.autoCap=el.checked;if(!el.checked)S.draft.cap=c}
@@ -1405,7 +1407,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest
   if(t.id==='drAdd'){const v=$('drAddName').value.trim().slice(0,40);if(!v)return;D.extra.push({name:v});$('drAddName').value='';schedule();renderDraft()}
   else if(t.dataset.drx){D.extra=D.extra.filter(x=>normN(x.name)!==t.dataset.drx);delete D.p[t.dataset.drx];schedule();renderDraft()}
   else if(t.id==='drAuto'){const err=drAuto();$('drMsg').textContent=err||'';if(!err){schedule();renderDraft()}}
-  else if(t.id==='drClear'){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Click again to clear';return}D.res=null;D.rev=0;D.asg={};t.dataset.sure='';t.textContent='Clear result';schedule();refreshAll();renderDraft()}
+  else if(t.id==='drClear'){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Click again to clear';return}D.res=null;D.rev=0;D.asg={};t.dataset.sure='';t.textContent='Clear auto-fill';schedule();refreshAll();renderDraft()}
   else if(t.id==='drRev'){if(D.res&&D.rev<D.res.order.length){D.rev++;schedule();renderDraft()}}
   else if(t.id==='drRevAll'){if(D.res){D.rev=D.res.order.length;schedule();renderDraft()}}
   else if(t.id==='drRevNone'){D.rev=0;schedule();renderDraft()}});

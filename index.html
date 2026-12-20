@@ -506,7 +506,7 @@ nav a{padding-left:10px;padding-right:10px}
     <div class="grid" style="margin-top:10px"><label class="f">RP cap per team<input type="number" id="drCap" min="1" max="60" step="1"><span class="chk" style="margin-top:6px;font-size:13px"><input type="checkbox" id="drAutoCap"> Set it automatically (fairest split)</span></label><label class="f">Players per team<input type="number" id="drSize" min="2" max="10" step="1"></label><label class="f">Total prize pool (shown on the draft board)<input type="text" id="drPrize" maxlength="20" placeholder="$110"></label></div>
     <label class="chk" style="margin-top:8px"><input type="checkbox" id="drPub"> Show the draft board on the website</label>
     <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><input class="inp" id="drAddName" placeholder="Add a player (Riot ID or name)" style="max-width:280px"><button class="btn" id="drAdd" type="button">Add player</button></div>
-    <p class="hint">Ranks and tracker scores come from your Google Sheet. Change one here only to fix a mistake.</p>
+    <p class="hint">Auto-fill uses tier pots: everyone except captains is sorted by RP and split into pots, one player per team in each pot. Then it keeps RP totals as close as possible, covers all 4 roles on each team when it can, and uses tracker score to break ties.</p><p class="hint">Ranks and tracker scores come from your Google Sheet. Change one here only to fix a mistake.</p>
     <div class="drtw"><table class="drt" id="drTable"></table></div>
     <div class="obsurl" data-ov="draft"></div></details>
 </div></section>
@@ -666,7 +666,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1797794554;/*APP_V*/
+const APP_V=1797796337;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const DOCK=/[?&]dock\b/.test(location.search)&&!/[?&](obs|now|nowbox|board|games|draft)\b/.test(location.search);
 const OBS=!DOCK&&(!!window.obsstudio||/[?&](obs|now|nowbox|board|games|draft)\b/.test(location.search));if(DOCK)document.documentElement.classList.add('dock');
@@ -719,7 +719,7 @@ function normalize(d){
   {const o=d.draft&&typeof d.draft==='object'?d.draft:{},P={};const pp=o.p&&typeof o.p==='object'?o.p:{};
     for(const k in pp){const v=pp[k]||{};if(Object.keys(P).length>300)break;P[String(k).slice(0,60)]={r:Array.isArray(v.r)?v.r.slice(0,3).map(x=>Number.isInteger(x)&&x>=1&&x<=25?x:0):[0,0,0],ts:typeof v.ts==='string'?v.ts.slice(0,12):'',cap:Number.isInteger(v.cap)?v.cap:-1,pick:typeof v.pick==='string'?v.pick.slice(0,60):''}}
     const ex=Array.isArray(o.extra)?o.extra.filter(x=>x&&typeof x.name==='string').slice(0,100).map(x=>({name:x.name.slice(0,40)})):[];
-    let res=null;if(o.res&&Array.isArray(o.res.teams)){res={teams:o.res.teams.slice(0,32).map(t=>({ti:Number.isInteger(t.ti)?t.ti:0,keys:Array.isArray(t.keys)?t.keys.slice(0,12).map(String):[]})),order:Array.isArray(o.res.order)?o.res.order.slice(0,300).map(String):[],warn:typeof o.res.warn==='string'?o.res.warn.slice(0,300):''}}
+    let res=null;if(o.res&&Array.isArray(o.res.teams)){res={teams:o.res.teams.slice(0,32).map(t=>({ti:Number.isInteger(t.ti)?t.ti:0,keys:Array.isArray(t.keys)?t.keys.slice(0,12).map(String):[]})),order:Array.isArray(o.res.order)?o.res.order.slice(0,300).map(String):[],warn:typeof o.res.warn==='string'?o.res.warn.slice(0,300):'',note:typeof o.res.note==='string'?o.res.note.slice(0,300):'',pot:o.res.pot&&typeof o.res.pot==='object'?Object.fromEntries(Object.entries(o.res.pot).slice(0,300).filter(([k,v])=>Number.isInteger(v)&&v>0&&v<20)):{}}}
     s.draft={p:P,extra:ex,cap:Number.isFinite(+o.cap)&&+o.cap>0?Math.min(60,Math.round(+o.cap)):18,size:Number.isFinite(+o.size)&&+o.size>=2?Math.min(10,Math.round(+o.size)):5,res,rev:Number.isInteger(o.rev)&&o.rev>=0?o.rev:0,prize:typeof o.prize==='string'?o.prize.slice(0,20):'',pub:!!o.pub,autoCap:o.autoCap!==false,act:Number.isInteger(o.act)?o.act:-1,asg:o.asg&&typeof o.asg==='object'?Object.fromEntries(Object.entries(o.asg).slice(0,300).filter(([k,v])=>Number.isInteger(v))):{}}}
   s.pickems=!!d.pickems;s.evId=typeof d.evId==='string'&&/^[a-z0-9]{4,40}$/.test(d.evId)?d.evId:newEvId();
   {const o=d.soon&&typeof d.soon==='object'?d.soon:{};s.soon={on:!!o.on,msg:typeof o.msg==='string'?o.msg.slice(0,600):'The next Inferno Cup is coming soon. Have the password? Enter it below.'}}
@@ -1263,22 +1263,48 @@ function drAuto(){const pool=drPool(),D=S.draft,info=Object.fromEntries(pool.map
   const missing=pool.filter(p=>info[p.k].rp==null).map(p=>p.name);if(missing.length)return 'These players need at least one rank: '+missing.slice(0,8).join(', ')+(missing.length>8?'…':'');
   const used=new Set(),teams=caps.map(c=>{used.add(c.k);return {ti:info[c.k].cap,keys:[c.k]}});
   for(const c of caps){const pk=info[c.k].pick;if(!pk)continue;if(used.has(pk))return 'Two captains picked the same player, or a captain picked another captain.';used.add(pk);teams.find(t=>t.keys[0]===c.k).keys.push(pk)}
-  const size=D.size,cap=drCapEff(),rp=k=>info[k].rp,sum=t=>t.keys.reduce((a,k)=>a+rp(k),0);let warn='';
-  const rest=pool.filter(p=>!used.has(p.k)).sort((a,b)=>rp(b.k)-rp(a.k)||(info[b.k].ts||0)-(info[a.k].ts||0)),fixed=new Set(used),bench=[];
-  for(const p of rest){const open=teams.filter(t=>t.keys.length<size);if(!open.length){bench.push(p.name);continue}
-    const fit=open.filter(t=>sum(t)+rp(p.k)<=cap),pool2=fit.length?fit:open;if(!fit.length)warn='Some teams had to go over the '+cap+' RP cap to fit everyone.';
-    pool2.sort((a,b)=>sum(a)-sum(b)||a.keys.length-b.keys.length)[0].keys.push(p.k)}
-  // improve balance with swaps of auto-placed players
-  const spread=()=>{const v=teams.map(sum);return Math.max(...v)-Math.min(...v)};
-  for(let it=0;it<300;it++){let best=null,bs=spread();
-    for(let a=0;a<teams.length;a++)for(let b=a+1;b<teams.length;b++)for(const ka of teams[a].keys)for(const kb of teams[b].keys){if(fixed.has(ka)||fixed.has(kb)||rp(ka)===rp(kb))continue;
-      const sa=sum(teams[a])-rp(ka)+rp(kb),sb=sum(teams[b])-rp(kb)+rp(ka);if(sa>cap||sb>cap)continue;
-      const ta=teams[a].keys,tb=teams[b].keys,ia=ta.indexOf(ka),ib=tb.indexOf(kb);ta[ia]=kb;tb[ib]=ka;const sp=spread();ta[ia]=ka;tb[ib]=kb;if(sp<bs){bs=sp;best=[a,b,ka,kb]}}
-    if(!best)break;const [a,b,ka,kb]=best;const ta=teams[a].keys,tb=teams[b].keys;ta[ta.indexOf(ka)]=kb;tb[tb.indexOf(kb)]=ka}
-  if(teams.some(t=>sum(t)>cap))warn=warn||'A team is over the '+cap+' RP cap. Check the captains and picks.';
+  const size=D.size,cap=drCapEff(),rp=k=>info[k].rp,n=teams.length;let warn='';
+  // Tier pots: everyone except captains, strongest first, cut into pots of one player per team
+  const byK=Object.fromEntries(pool.map(p=>[p.k,p]));
+  const others=pool.filter(p=>!caps.some(c=>c.k===p.k)).sort((a,b)=>rp(b.k)-rp(a.k)||(info[b.k].ts||0)-(info[a.k].ts||0));
+  const slots=n*Math.max(0,size-1),picks=new Set(teams.map(t=>t.keys[1]).filter(Boolean));
+  let inPlay=others.slice(0,slots);const bench=[];
+  others.slice(slots).forEach(p=>{if(picks.has(p.k)){const drop=[...inPlay].reverse().find(q=>!picks.has(q.k));if(drop){inPlay=inPlay.filter(q=>q!==drop);bench.push(drop.name)}inPlay.push(p)}else bench.push(p.name)});
+  inPlay.sort((a,b)=>rp(b.k)-rp(a.k)||(info[b.k].ts||0)-(info[a.k].ts||0));
+  const pots=[];for(let i=0;i<inPlay.length;i+=n)pots.push(inPlay.slice(i,i+n).map(p=>p.k));
+  const potOf={};pots.forEach((pk,i)=>pk.forEach(k=>potOf[k]=i));
+  // tracker score per player (missing = average of known players with the same RP, else everyone)
+  const known=pool.filter(p=>info[p.k].ts!=null),avgAll=known.length?known.reduce((a,p)=>a+info[p.k].ts,0)/known.length:0;
+  const tsOf=k=>{if(info[k].ts!=null)return info[k].ts;const same=known.filter(p=>rp(p.k)===rp(k));return same.length?same.reduce((a,p)=>a+info[p.k].ts,0)/same.length:avgAll};
+  const CORE=['duelist','initiator','controller','sentinel'],hasRoles=pool.some(p=>p.role&&p.role.length);
+  const roleMiss=keys=>{if(!hasRoles)return 0;const ps=keys.map(k=>(byK[k]&&byK[k].role)||[]);let best=0;
+    const go=(i,got,flex)=>{if(i===ps.length){best=Math.max(best,Math.min(4,got.size+flex));return}const r=ps[i];let any=false;
+      r.forEach(x=>{if(x==='flex'){any=true;go(i+1,got,flex+1)}else if(CORE.includes(x)&&!got.has(x)){any=true;const g=new Set(got);g.add(x);go(i+1,g,flex)}});go(i+1,got,flex)};
+    go(0,new Set(),0);return 4-best};
+  // assignment: asg[team][pot]=key
+  const score=asg=>{const tk=asg.map((row,t)=>[teams[t].keys[0],...row.filter(Boolean)]);
+    const sums=tk.map(ks=>ks.reduce((a,k)=>a+rp(k),0)),tss=tk.map(ks=>ks.reduce((a,k)=>a+tsOf(k),0));
+    const over=sums.reduce((a,v)=>a+Math.max(0,v-cap),0),spread=Math.max(...sums)-Math.min(...sums),mean=sums.reduce((a,b)=>a+b,0)/n;
+    return [over,spread,tk.reduce((a,ks)=>a+roleMiss(ks),0),sums.reduce((a,v)=>a+(v-mean)**2,0),Math.max(...tss)-Math.min(...tss)]};
+  const better=(x,y)=>{for(let i=0;i<x.length;i++){if(x[i]<y[i]-1e-9)return true;if(x[i]>y[i]+1e-9)return false}return false};
+  const fixedAt=teams.map(t=>t.keys[1]&&potOf[t.keys[1]]!=null?potOf[t.keys[1]]:-1);
+  const start=rand=>{const asg=teams.map(()=>pots.map(()=>null));teams.forEach((t,ti)=>{if(fixedAt[ti]>=0)asg[ti][fixedAt[ti]]=t.keys[1]});
+    pots.forEach((pk,pi)=>{const free=pk.filter(k=>!picks.has(k));const need=teams.map((t,ti)=>ti).filter(ti=>!asg[ti][pi]);
+      if(rand)free.sort(()=>Math.random()-.5);
+      free.forEach(k=>{if(!need.length)return;const tot=ti=>rp(teams[ti].keys[0])+asg[ti].reduce((a,x)=>a+(x?rp(x):0),0);
+        need.sort((a,b)=>tot(a)-tot(b)||(rand?Math.random()-.5:0));asg[need.shift()][pi]=k})});return asg};
+  const climb=asg=>{let cur=score(asg),moved=true,guard=0;while(moved&&guard++<400){moved=false;
+    for(let pi=0;pi<pots.length&&!moved;pi++)for(let a=0;a<n&&!moved;a++)for(let b=a+1;b<n&&!moved;b++){if(fixedAt[a]===pi||fixedAt[b]===pi)continue;
+      const x=asg[a][pi],y=asg[b][pi];if(x===y)continue;asg[a][pi]=y;asg[b][pi]=x;const sc=score(asg);if(better(sc,cur)){cur=sc;moved=true}else{asg[a][pi]=x;asg[b][pi]=y}}}return cur};
+  let best=start(false),bestSc=climb(best);
+  for(let r=0,R=n<=4?60:20;r<R;r++){const g=start(true),sc=climb(g);if(better(sc,bestSc)){best=g;bestSc=sc}}
+  teams.forEach((t,ti)=>{t.keys=[t.keys[0],...(t.keys[1]?[t.keys[1]]:[]),...best[ti].filter(k=>k&&k!==t.keys[1])]});
+  if(bestSc[0]>0)warn='A team is over the '+cap+' RP cap even with the weakest player from each pot. Usually a strong captain picked a strong player. Check the captains and picks.';
   if(bench.length)warn=(warn?warn+' ':'')+'No room for: '+bench.join(', ')+'. Raise Players per team or add a captain.';
-  const order=[];const mx=Math.max(...teams.map(t=>t.keys.length));for(let i=2;i<mx;i++)teams.forEach(t=>{if(t.keys[i])order.push(t.keys[i])});
-  D.res={teams,order,warn};D.rev=0;return ''}
+  const potNum={};pots.forEach((pk,i)=>pk.forEach(k=>potNum[k]=i+1));
+  const order=[];pots.forEach((pk,pi)=>teams.forEach((t,ti)=>{const k=best[ti][pi];if(k&&k!==t.keys[1])order.push(k)}));
+  const note=pots.length?`Tier pots: ${pots.length} pots of ${n}. Every team got one player from each pot.`+(hasRoles?` Role gaps: ${bestSc[2]?bestSc[2]+' across all teams':'none, every team has all 4 roles covered'}.`:''):'';
+  D.res={teams,order,warn,note,pot:potNum};D.rev=0;return ''}
 function drSeeds(){const D=S.draft;if(!D.res)return [];const pool=drPool(),info=Object.fromEntries(pool.map(p=>[p.k,drInfo(p)]));
   return D.res.teams.map(t=>({ti:t.ti,keys:t.keys,rp:t.keys.reduce((a,k)=>a+(info[k]?info[k].rp||0:0),0),ts:t.keys.reduce((a,k)=>a+(info[k]&&info[k].ts||0),0),noTs:t.keys.filter(k=>!info[k]||info[k].ts==null).length})).sort((a,b)=>b.ts-a.ts||b.rp-a.rp)}
 function drApply(){const D=S.draft;if(!D.res)return 'Run Auto-fill first.';if(S.stages.some(st=>Object.keys(st.results||{}).length))return 'The bracket already has results. Clear results first, so teams don’t get mixed up.';
@@ -1325,7 +1351,7 @@ function renderDraft(){if(!$('p-draft')||!$('p-draft').classList.contains('on'))
     return `<tr><td><b>${esc(p.name)}</b>${p.riot&&p.riot!==p.name?`<small>${esc(p.riot)}</small>`:''}${p.extra?` <button class="btn sm" data-drx="${esc(p.k)}" type="button">Remove</button>`:''}</td>${rs}<td class="n"><b>${f.rp==null?'–':f.rp}</b></td><td><input class="inp" data-drt="${esc(p.k)}" value="${esc(f.tsTxt)}" inputmode="decimal" placeholder="0"></td><td><select class="inp" data-drc="${esc(p.k)}"><option value="-1">–</option>${teamsOpt(f.cap)}</select></td><td>${pk}</td></tr>`}).join('')
     :'<tr><td class="hint">No players yet. Connect your Google Sheet on the Teams page, or add players above.</td></tr>';
   const seeds=drSeeds(),info=Object.fromEntries(pool.map(p=>[p.k,drInfo(p)]));
-  $('drResult').innerHTML=D.res?`${D.res.warn?`<p class="pkmsg">${esc(D.res.warn)}</p>`:''}<div class="drres">${seeds.map((t,i)=>`<div class="card"><div class="drh">${logoImg(t.ti)}<b>${esc(nameOf(t.ti))}</b><span>Seed ${i+1}</span></div>${t.keys.map((k,j)=>{const p=pool.find(q=>q.k===k);return `<div class="drl"><span>${j===0?'<i>C</i> ':j===1?'<i>P</i> ':''}${esc(p?p.name:k)}</span><em>${info[k]&&info[k].rp!=null?info[k].rp+' RP':''}</em></div>`}).join('')}<div class="drl tot"><span>Total</span><em>${t.rp} / ${drCapEff()} RP · tracker ${Math.round(t.ts)}${t.noTs?' ('+t.noTs+' missing)':''}</em></div></div>`).join('')}</div>
+  $('drResult').innerHTML=D.res?`${D.res.warn?`<p class="pkmsg">${esc(D.res.warn)}</p>`:''}${D.res.note?`<p class="hint">${esc(D.res.note)}</p>`:''}<div class="drres">${seeds.map((t,i)=>`<div class="card"><div class="drh">${logoImg(t.ti)}<b>${esc(nameOf(t.ti))}</b><span>Seed ${i+1}</span></div>${t.keys.map((k,j)=>{const p=pool.find(q=>q.k===k);return `<div class="drl"><span>${j===0?'<i>C</i> ':j===1&&info[t.keys[0]]&&info[t.keys[0]].pick===k?'<i>P</i> ':''}${j>0&&D.res.pot&&D.res.pot[k]?`<i class="potb">Pot ${D.res.pot[k]}</i> `:''}${esc(p?p.name:k)}${p&&p.role&&p.role.length?` <span class="rlz">${roleIcons(p.role)}</span>`:''}</span><em>${info[k]&&info[k].rp!=null?info[k].rp+' RP':''}</em></div>`}).join('')}<div class="drl tot"><span>Total</span><em>${t.rp} / ${drCapEff()} RP · tracker ${Math.round(t.ts)}${t.noTs?' ('+t.noTs+' missing)':''}</em></div></div>`).join('')}</div>
     <p class="hint">Seeds come from each team's total tracker score: Seed 1 plays Seed ${seeds.length}, Seed 2 plays Seed ${seeds.length-1}.</p><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><button class="btn pri" id="drApply" type="button">Apply teams and seeding to the bracket</button><span class="hint" id="drApplyMsg" style="margin:0">${Object.keys(D.asg||{}).length?'Applied. Rosters on the Teams page and website follow the draft.':''}</span></div>`:'';
   $('drRevMsg').textContent=D.res?`${Math.min(D.rev,D.res.order.length)} of ${D.res.order.length} revealed on stream.`:'';
   $('drPrev').innerHTML=pool.length?draftHTML(false,true):'<p class="hint">No players yet. Connect your Google Sheet on the Teams page.</p>';
@@ -2193,7 +2219,7 @@ body.nodr a[data-p=draft]{display:none!important}
 .donc{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--ac);color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 10px;border-radius:999px;white-space:nowrap}.dboard.big .donc{font-size:14px;top:-13px}
 .dsl[data-du]{cursor:pointer}.dsl[data-du]:hover{outline:2px solid #ff6b6b;outline-offset:-2px}
 .drboardw{margin:4px 0 18px}.drset summary{cursor:pointer;font-size:15px}
-.rlz{display:inline-flex!important;gap:3px;align-items:center;flex:none!important;margin-left:2px;overflow:visible!important}.rli{width:16px;height:16px;object-fit:contain;opacity:.9}.dboard.big .rli{width:22px;height:22px}.rlf{font-style:normal;font-size:9px;font-weight:800;letter-spacing:.04em;padding:1px 4px;border-radius:4px;background:#ffffff1f;color:var(--mute);line-height:1.3}.dboard.big .rlf{font-size:12px}.dpr.taken .rlz{opacity:.35}
+.potb{font-style:normal;font-size:10px;font-weight:800;padding:1px 5px;border-radius:5px;background:#7f77dd33;color:#cecbf6;margin-right:2px}.rlz{display:inline-flex!important;gap:3px;align-items:center;flex:none!important;margin-left:2px;overflow:visible!important}.rli{width:16px;height:16px;object-fit:contain;opacity:.9}.dboard.big .rli{width:22px;height:22px}.rlf{font-style:normal;font-size:9px;font-weight:800;letter-spacing:.04em;padding:1px 4px;border-radius:4px;background:#ffffff1f;color:var(--mute);line-height:1.3}.dboard.big .rlf{font-size:12px}.dpr.taken .rlz{opacity:.35}
 .dpr.taken{background:#121217;border-color:#1f1f27}.dpr.taken b,.dpr.taken .dar{color:#5c5c6b}.dpr.taken .rpb{opacity:.35}#drView>.hint{margin-bottom:22px}.dpr.taken b{text-decoration:line-through}
 .dtg{position:absolute;right:-6px;top:-7px;font-style:normal;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;background:var(--ac);color:#fff}
 .rpb{display:block;text-align:center;font-size:11.5px;font-weight:800;padding:3px 6px;border-radius:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:color-mix(in srgb,var(--tc,#888) 22%,transparent);color:var(--tc,#bbb);border:1px solid color-mix(in srgb,var(--tc,#888) 45%,transparent)}

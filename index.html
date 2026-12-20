@@ -459,7 +459,7 @@ nav a{padding-left:10px;padding-right:10px}
 @media(max-width:600px){.tr{grid-template-columns:24px 52px minmax(0,1fr) 64px}.tbtn{grid-column:2/-1}}
 </style>
 <section id="p-teams" class="page chrome"><div class="pg">
-  <h2>Teams</h2><p class="hint">Seed 1 is the top seed. Click a logo box (or drop an image on a row) to add a logo; images are shrunk to a small square so they load instantly in OBS. Reordering seeds clears results.</p>
+  <h2>Teams</h2><label class="chk card" style="margin:8px 0 10px;padding:10px 12px"><input type="checkbox" id="teamsPub"> <b>Show the Teams tab on the website</b></label><p class="hint">Seed 1 is the top seed. Click a logo box (or drop an image on a row) to add a logo; images are shrunk to a small square so they load instantly in OBS. Reordering seeds clears results.</p>
   <div class="row" style="margin-top:12px"><button class="btn" id="shuffle">Shuffle seeds</button><button class="btn" id="noLogos">Remove all logos</button></div>
   <div class="card" id="teamList"></div>
   <div class="card" id="sheetCard"><h3>Player sheet (Google Sheets)</h3>
@@ -499,12 +499,12 @@ nav a{padding-left:10px;padding-right:10px}
 <section id="p-draft" class="page chrome"><div class="pg">
   <div id="drView"></div>
   <h2 class="aonly">Draft</h2><p class="hint aonly">The glowing team is up. Click a player to put them on that team: first every team gets its captain, then each captain gets one pick. Click a different team to pick for them instead. Click a name inside a team box to take it back. Everything shows on the overlay as you click.</p>
-  <div class="card aonly drbar"><div id="drTurn" class="drturn"></div><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="drAuto" type="button">Auto-fill the rest</button><button class="btn" id="drRev" type="button">Reveal next player</button><button class="btn" id="drRevAll" type="button">Reveal all</button><button class="btn" id="drRevNone" type="button">Hide all</button><button class="btn" id="drClear" type="button">Clear auto-fill</button><button class="btn" id="dlDr" type="button">Save picture</button><span class="hint" id="drMsg" style="margin:0"></span><span class="hint" id="drRevMsg" style="margin:0"></span></div></div>
+  <div class="card aonly drbar"><div id="drTurn" class="drturn"></div><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="drAuto" type="button">Auto-fill the rest</button><button class="btn" id="drRev" type="button">Reveal next player</button><button class="btn" id="drRevAll" type="button">Reveal all</button><button class="btn" id="drRevNone" type="button">Hide all</button><button class="btn" id="drClear" type="button">Clear auto-fill</button><button class="btn" id="dlDr" type="button">Save picture</button><label class="chk" style="margin:0 0 0 6px;font-size:13px"><input type="checkbox" id="drPub2"> Show the Draft tab on the website</label><span class="hint" id="drMsg" style="margin:0"></span><span class="hint" id="drRevMsg" style="margin:0"></span></div></div>
   <div id="drPrev" class="aonly drboardw"></div>
   <div id="drResult" class="aonly"></div>
   <details class="card aonly drset"><summary><b>Settings and player ranks</b> <span class="hint" id="drCount"></span></summary>
     <div class="grid" style="margin-top:10px"><label class="f">RP cap per team<input type="number" id="drCap" min="1" max="60" step="1"><span class="chk" style="margin-top:6px;font-size:13px"><input type="checkbox" id="drAutoCap"> Set it automatically (fairest split)</span></label><label class="f">Players per team<input type="number" id="drSize" min="2" max="10" step="1"></label><label class="f">Total prize pool (shown on the draft board)<input type="text" id="drPrize" maxlength="20" placeholder="$110"></label></div>
-    <div id="drPotSet" style="margin-top:10px"></div><label class="chk" style="margin-top:8px"><input type="checkbox" id="drPub"> Show the draft board on the website</label>
+    <div id="drPotSet" style="margin-top:10px"></div><label class="chk" style="margin-top:8px"><input type="checkbox" id="drPub"> Show the Draft tab on the website</label>
     <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><input class="inp" id="drAddName" placeholder="Add a player (Riot ID or name)" style="max-width:280px"><button class="btn" id="drAdd" type="button">Add player</button></div>
     <p class="hint">Ranks and tracker scores come from your Google Sheet. Change one here only to fix a mistake.</p>
     <div class="drtw"><table class="drt" id="drTable"></table></div>
@@ -666,7 +666,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1797798913;/*APP_V*/
+const APP_V=1797799868;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const DOCK=/[?&]dock\b/.test(location.search)&&!/[?&](obs|now|nowbox|board|games|draft)\b/.test(location.search);
 const OBS=!DOCK&&(!!window.obsstudio||/[?&](obs|now|nowbox|board|games|draft)\b/.test(location.search));if(DOCK)document.documentElement.classList.add('dock');
@@ -721,7 +721,7 @@ function normalize(d){
     const ex=Array.isArray(o.extra)?o.extra.filter(x=>x&&typeof x.name==='string').slice(0,100).map(x=>({name:x.name.slice(0,40)})):[];
     let res=null;if(o.res&&Array.isArray(o.res.teams)){res={teams:o.res.teams.slice(0,32).map(t=>({ti:Number.isInteger(t.ti)?t.ti:0,keys:Array.isArray(t.keys)?t.keys.slice(0,12).map(String):[]})),order:Array.isArray(o.res.order)?o.res.order.slice(0,300).map(String):[],warn:typeof o.res.warn==='string'?o.res.warn.slice(0,300):'',note:typeof o.res.note==='string'?o.res.note.slice(0,300):'',pot:o.res.pot&&typeof o.res.pot==='object'?Object.fromEntries(Object.entries(o.res.pot).slice(0,300).filter(([k,v])=>Number.isInteger(v)&&v>0&&v<20)):{},own:o.res.own&&typeof o.res.own==='object'?Object.fromEntries(Object.entries(o.res.own).slice(0,300).filter(([k,v])=>Number.isInteger(v)&&v>0&&v<20)):{}}}
     s.draft={p:P,extra:ex,cap:Number.isFinite(+o.cap)&&+o.cap>0?Math.min(60,Math.round(+o.cap)):18,size:Number.isFinite(+o.size)&&+o.size>=2?Math.min(10,Math.round(+o.size)):5,res,rev:Number.isInteger(o.rev)&&o.rev>=0?o.rev:0,prize:typeof o.prize==='string'?o.prize.slice(0,20):'',pub:!!o.pub,autoCap:o.autoCap!==false,mode:o.mode==='pots'?'pots':'rp',potMin:Array.isArray(o.potMin)?o.potMin.slice(0,9).filter(v=>Number.isInteger(v)&&v>=1&&v<=7):[],act:Number.isInteger(o.act)?o.act:-1,asg:o.asg&&typeof o.asg==='object'?Object.fromEntries(Object.entries(o.asg).slice(0,300).filter(([k,v])=>Number.isInteger(v))):{}}}
-  s.pickems=!!d.pickems;s.evId=typeof d.evId==='string'&&/^[a-z0-9]{4,40}$/.test(d.evId)?d.evId:newEvId();
+  s.pickems=!!d.pickems;s.teamsPub=!!d.teamsPub;s.evId=typeof d.evId==='string'&&/^[a-z0-9]{4,40}$/.test(d.evId)?d.evId:newEvId();
   {const o=d.soon&&typeof d.soon==='object'?d.soon:{};s.soon={on:!!o.on,msg:typeof o.msg==='string'?o.msg.slice(0,600):'The next Inferno Cup is coming soon. Have the password? Enter it below.'}}
   {const o=d.site&&typeof d.site==='object'?d.site:{};const st=(v,dv)=>typeof v==='string'?v.trim().slice(0,200):dv;s.site={discord:st(o.discord,'https://discord.gg/CraTPZDzb'),host:st(o.host,'WeaselPog'),live:st(o.live,'https://infernocup.stream'),when:st(o.when,'')}}
   s.tz=typeof d.tz==='string'&&/^[A-Za-z_]+(\/[A-Za-z0-9_+-]+)*$/.test(d.tz)&&d.tz.length<64?d.tz:'';
@@ -1371,7 +1371,7 @@ function draftHTML(big,edit){const D=S.draft,pool=drPool();if(!pool.length&&!D.r
 function renderDraft(){if(!$('p-draft')||!$('p-draft').classList.contains('on'))return;if(VIEWER){$('drView').innerHTML=S.draft.pub?`<h2>Draft</h2><p class="hint">Captains pick one player each. ${S.draft.mode==='pots'?'Everyone else is split into pots by rank, and every team gets one player from each pot. Players not placed in their pot move down to the next one. ':'Everyone else is placed automatically. '}Teams are kept as close in RP as possible (cap ${drCapEff()} RP), with all four roles covered when possible.</p>${draftHTML(false)||'<p class="hint">The draft hasn\u2019t started yet.</p>'}`:'';return}const D=S.draft,pool=drPool(),teamsOpt=i=>Array.from({length:S.count},(_,t)=>`<option value="${t}" ${t===i?'selected':''}>${esc(nameOf(t))}</option>`).join('');
   {const mn=drPotMins(),opts=v=>[7,6,5,4,3,2,1].map(x=>`<option value="${x}"${x===v?' selected':''}>${RPNAME[x]}</option>`).join('');
     $('drPotSet').innerHTML=`<label class="f" style="max-width:340px">Draft style<select class="inp" id="drMode"${D.res?' disabled title="Clear the auto-fill first"':''}><option value="rp"${D.mode!=='pots'?' selected':''}>Standard: balance by RP</option><option value="pots"${D.mode==='pots'?' selected':''}>Pots by rank</option></select></label>`+(D.mode!=='pots'?`<p class="hint" style="margin:6px 0 0">Auto-fill places everyone to keep team RP as even as possible, covers all 4 roles when it can, and uses tracker score to break ties.</p>`:`<div class="hint" style="margin:8px 0 6px">Players who don't get placed in their pot move down to the next one.</div><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">${mn.map((v,i)=>`<label class="f" style="min-width:150px">Pot ${i+1} starts at<select class="inp" data-potmin="${i}"${D.res?' disabled':''}>${opts(v)}</select></label>`).join('')}<span class="hint" style="margin:0">Pot ${mn.length+1}: ${drPotLabel(mn.length+1)}</span></div>`)}
-  $('drAutoCap').checked=!!D.autoCap;$('drCap').disabled=!!D.autoCap;$('drCap').value=drCapEff();$('drSize').value=D.size;$('drPrize').value=D.prize||'';$('drPub').checked=!!D.pub;$('drCount').textContent=pool.length?'· '+pool.length+' players':'';
+  $('drAutoCap').checked=!!D.autoCap;$('drCap').disabled=!!D.autoCap;$('drCap').value=drCapEff();$('drSize').value=D.size;$('drPrize').value=D.prize||'';$('drPub').checked=!!D.pub;$('drPub2').checked=!!D.pub;$('drCount').textContent=pool.length?'· '+pool.length+' players':'';
   const capKeys=pool.filter(p=>drInfo(p).cap>=0).map(p=>p.k);
   $('drTable').innerHTML=pool.length?`<tr><th>Player</th><th>Act 1</th><th>Act 2</th><th>Act 3</th><th>RP</th><th>Tracker score</th><th>Captain of</th><th>Captain's pick</th></tr>`+pool.map(p=>{const f=drInfo(p);
     const rs=[0,1,2].map(i=>`<td><select class="inp" data-drr="${esc(p.k)}" data-i="${i}"><option value="0">–</option>${RANKS.map((n,j)=>`<option value="${j+1}" ${f.r[i]===j+1?'selected':''}>${n}</option>`).join('')}</select></td>`).join('');
@@ -1388,6 +1388,7 @@ function renderDraft(){if(!$('p-draft')||!$('p-draft').classList.contains('on'))
   const ap=$('drApply');if(ap)ap.onclick=()=>{if(ap.dataset.sure!=='1'){ap.dataset.sure='1';ap.textContent='Click again to apply (reorders your teams by seed)';return}const e=drApply();if(e){$('drApplyMsg').textContent=e;ap.dataset.sure='';ap.textContent='Apply teams and seeding to the bracket';return}schedule();renderDraft()};
   if(OBS)return;document.querySelectorAll('#p-draft .obsurl').forEach(el=>{const q=el.dataset.ov;el.innerHTML=location.protocol==='file:'?`<p class="hint" style="margin:6px 0">In OBS add a Browser source, <b>uncheck Local file</b>, paste this into URL and set the size to <b>1920×1080</b>.</p><code>${esc(obsUrl(q))}</code><button class="btn" data-copyurl="${q}" style="margin-top:6px">Copy OBS address</button>`:''})}
 document.addEventListener('input',e=>{const el=e.target;if(el.id==='drPrize'){S.draft.prize=el.value.slice(0,20);schedule();const pv=$('drPrev');if(pv)pv.innerHTML=draftHTML(false,true)}});
+document.addEventListener('change',e=>{if(e.target.id==='teamsPub'){S.teamsPub=e.target.checked;schedule();renderPub&&renderPub()}});
 document.addEventListener('change',e=>{const el=e.target;if(!el.closest||!el.closest('#p-draft'))return;
   if(el.dataset.drr!=null){const k=el.dataset.drr,o=S.draft.p[k]||{r:[0,0,0]},r=(o.r||[0,0,0]).slice();r[+el.dataset.i]=+el.value;drSet(k,{r})}
   else if(el.dataset.drc!=null){drSet(el.dataset.drc,{cap:+el.value,pick:+el.value<0?'':(S.draft.p[el.dataset.drc]||{}).pick||''})}
@@ -1395,7 +1396,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.closest||!el.clo
   else if(el.dataset.drt!=null)drSet(el.dataset.drt,{ts:el.value.trim().slice(0,12)});
   else if(el.id==='drMode'){S.draft.mode=el.value==='pots'?'pots':'rp'}
   else if(el.dataset.potmin!=null){const a=drPotMins();a[+el.dataset.potmin]=+el.value;S.draft.potMin=a.sort((x,y)=>y-x)}
-  else if(el.id==='drPub'){S.draft.pub=el.checked}
+  else if(el.id==='drPub'||el.id==='drPub2'){S.draft.pub=el.checked}
   else if(el.id==='drAutoCap'){const c=drCapEff();S.draft.autoCap=el.checked;if(!el.checked)S.draft.cap=c}
   else if(el.id==='drCap'){const v=Math.round(+el.value);if(v>0)S.draft.cap=Math.min(60,v)}
   else if(el.id==='drSize'){const v=Math.round(+el.value);if(v>=2)S.draft.size=Math.min(10,v)}
@@ -1504,7 +1505,7 @@ function heroCard(){computeAll();const nw=nowInfo();
   if(fe){useModel(fe);const c=champOf();computeAll();if(ok(c))return `<div class="hcl">Champion</div><div class="hcc">${logoImg(c)}<b class="metal pm1">${esc(nameOf(c))}</b></div><div class="hcf">${esc(S.title||'')}</div>`}
   return ''}
 function heroFrame(){const h=$('hero');if(!h||$('heroL'))return;h.innerHTML='<div class="hin"><div class="hl" id="heroL"></div><div class="hside"><div class="hcard" id="heroCard" hidden></div><div id="watchSlot"></div></div></div>';const w=$('watch');if(w&&PUBLIC)$('watchSlot').appendChild(w)}
-function renderPub(){if(OBS||!$('hero'))return;document.body.classList.toggle('nopk',!S.pickems);document.body.classList.toggle('nodr',!(S.draft&&S.draft.pub));if(PUBLIC&&location.hash==='#draft'&&!!(S.draft&&S.draft.pub)!==$('p-draft').classList.contains('on'))route();if(PUBLIC&&location.hash==='#pickems'&&S.pickems!==$('p-pickems').classList.contains('on'))route();
+function renderPub(){if(OBS||!$('hero'))return;document.body.classList.toggle('nopk',!S.pickems);document.body.classList.toggle('nodr',!(S.draft&&S.draft.pub));document.body.classList.toggle('nosq',!S.teamsPub);if(PUBLIC&&location.hash==='#draft'&&!!(S.draft&&S.draft.pub)!==$('p-draft').classList.contains('on'))route();if(PUBLIC&&location.hash==='#pickems'&&S.pickems!==$('p-pickems').classList.contains('on'))route();
   const eb=$('endBox');if(eb){const on=PUBREADY&&!ARCHVIEW&&endedNow();document.body.classList.toggle('ended',on);eb.hidden=!on;
     if(on){const L3=pubLinks();eb.innerHTML=`<img src="${SITE_LOGO}" alt=""><h1>${esc(S.title||'Tournament')}</h1><p>${esc(S.endMsg||'').replace(/\n/g,'<br>')}</p><div class="hbtns">${L3.tw?`<a class="hb pri" href="${esc(L3.tw)}" target="_blank" rel="noopener">${ICO.tw}Follow on Twitch</a>`:''}${L3.dc?`<a class="hb" href="${esc(L3.dc)}" target="_blank" rel="noopener">${ICO.dc}Join the Discord</a>`:''}</div>`}}const L2=pubLinks(),t=esc(S.title||'Tournament'),[sk,sl]=pubStatus();
   $('brandName').textContent=S.title||'Tournament';
@@ -1639,7 +1640,7 @@ function liveConnect(){const b=liveBase();if(!b||typeof WebSocket==='undefined')
   ws.onclose=()=>{if(liveWs!==ws)return;liveOn=false;clearTimeout(pubTimer);pubTimer=setTimeout(publicPoll,3000);clearInterval(livePing);setTimeout(liveConnect,liveRetry);liveRetry=Math.min(liveRetry*2,30000)}}
 document.addEventListener('visibilitychange',()=>{if(PUBLIC&&!document.hidden)publicPoll()});setInterval(()=>{if(PUBLIC)renderPub()},60000);
 
-async function initCloud(){if(PUBLIC){VIEWER=true;document.body.classList.add('viewer','public');const ea=document.querySelector('nav a[data-p=events]');if(ea)ea.textContent='Past events';route();
+async function initCloud(){if(PUBLIC){VIEWER=true;document.body.classList.add('viewer','public','nodr','nosq','nopk');const ea=document.querySelector('nav a[data-p=events]');if(ea)ea.textContent='Past events';route();
     $('stage').innerHTML='<div class="skel big"><i></i><i></i><i></i></div>';pubChrome();
     try{const c=localStorage.getItem('pub-cache');const cj=c&&JSON.parse(c);if(cj&&!cj.locked){S=normalize(cj);pubLast=c;PUBREADY=true;document.title=(S.title||'Tournament')+' \u00b7 Bracket';applyTheme();renderBoard();renderLeaders();renderSquads();renderPub()}}catch(_){}
     liveConnect();liveFetch().then(ok=>{if(ok){document.documentElement.classList.remove('boot');pubTimer=setTimeout(publicPoll,300000)}else publicPoll()});return}
@@ -1881,7 +1882,7 @@ $('g-show').innerHTML=SHOW.map(([k,n])=>`<label class="chk"><input type="checkbo
 $('g-ov').innerHTML=selF('obsBg','Overlay background',[['clear','Transparent'],['theme','Theme background'],['color','Custom color (chroma key)']])+`<label class="f">Custom background color<input type="color" data-th="obsBgColor"></label>`+OVR.map(rangeF).join('');
 $('g-labels').innerHTML=LSPEC.map(([k,n])=>`<label class="f">${n}<input type="text" data-lb="${k}" maxlength="40"></label>`).join('');
 
-function renderTeams(){
+function renderTeams(){if($('teamsPub'))$('teamsPub').checked=!!S.teamsPub;
   $('teamList').innerHTML=Array.from({length:S.count},(_,i)=>{const t=S.teams[i];
     return `<div class="tr" data-row="${i}"><span class="sd">${i+1}</span>
       <label class="lgb" title="Upload logo">${t.logo?`<img alt="" src="${esc(t.logo)}">`:'+ Logo'}<input type="file" accept="image/*" data-logo="${i}" hidden></label>
@@ -1922,7 +1923,7 @@ if(DOCK){NAVG.splice(0,NAVG.length,['bracket','Bracket',[['bracket','Bracket']]]
   const pg=$('p-stream').querySelector('.pg'),hd=document.createElement('div');hd.innerHTML='<h2 style="margin:30px 0 4px">Website connection</h2><p class="hint" style="margin-top:0">Fill these in once so the website updates while you run everything from OBS. Change the rest of the website settings in the full app.</p>';pg.appendChild(hd);
   [...document.querySelectorAll('.card h3')].filter(h=>/^(Public viewer site|Instant updates|Close the website)/.test(h.textContent)).map(h=>h.closest('.card')).filter(c=>c.id!=='ghOff').forEach(c=>pg.appendChild(c));const mv=$('mvCard');if(mv)pg.appendChild(mv)}
 const PAGES=['bracket','setup','teams','draft','schedule','stats','squads','leaders','pickems','events','style','labels','stream','share'];
-function route(){const h=location.hash.slice(1),p=VIEWER?(['leaders','events','squads'].includes(h)||(h==='pickems'&&S.pickems)||(h==='draft'&&S.draft&&S.draft.pub)?h:'bracket'):DOCK?(DOCKP.includes(h)?h:'bracket'):(PAGES.includes(h)?h:'bracket');
+function route(){const h=location.hash.slice(1),p=VIEWER?(['leaders','events'].includes(h)||(h==='squads'&&S.teamsPub)||(h==='pickems'&&S.pickems)||(h==='draft'&&S.draft&&S.draft.pub)?h:'bracket'):DOCK?(DOCKP.includes(h)?h:'bracket'):(PAGES.includes(h)?h:'bracket');
   PAGES.forEach(x=>$('p-'+x).classList.toggle('on',x===p));
   document.querySelectorAll('nav a[data-p]').forEach(a=>a.classList.toggle('on',a.dataset.p===p));
   const g=NAVG.find(x=>x[2].some(y=>y[0]===p))||NAVG[0];document.querySelectorAll('nav a[data-g]').forEach(a=>a.classList.toggle('on',a.dataset.g===g[0]));
@@ -2234,7 +2235,7 @@ mqRaf=requestAnimationFrame(applyMarquee);setInterval(()=>{if(!mqRaf)mqRaf=reque
 
 
 /* draft board */
-body.nodr a[data-p=draft]{display:none!important}
+body.nodr a[data-p=draft]{display:none!important}.public.nosq a[data-p=squads],.viewer.nosq a[data-p=squads]{display:none!important}
 .viewer #p-draft .card,.viewer #p-draft>.pg>p.hint{display:none}
 .dboard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr);gap:18px;align-items:start;color:var(--ink)}
 .dpool{display:flex;flex-direction:column;gap:5px;min-width:0}

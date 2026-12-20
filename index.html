@@ -666,7 +666,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1797489115;/*APP_V*/
+const APP_V=1797794554;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const DOCK=/[?&]dock\b/.test(location.search)&&!/[?&](obs|now|nowbox|board|games|draft)\b/.test(location.search);
 const OBS=!DOCK&&(!!window.obsstudio||/[?&](obs|now|nowbox|board|games|draft)\b/.test(location.search));if(DOCK)document.documentElement.classList.add('dock');
@@ -727,7 +727,7 @@ function normalize(d){
   s.tz=typeof d.tz==='string'&&/^[A-Za-z_]+(\/[A-Za-z0-9_+-]+)*$/.test(d.tz)&&d.tz.length<64?d.tz:'';
   {const o=d.shot&&typeof d.shot==='object'?d.shot:{};s.shot={title:o.title!==false,titleText:typeof o.titleText==='string'?o.titleText.slice(0,60):'',logo:o.logo!==false,when:o.when!==false,footer:!!o.footer,footerText:typeof o.footerText==='string'?o.footerText.slice(0,60):'',bg:['theme','clear','color'].includes(o.bg)?o.bg:'theme',bgc:/^#[0-9a-f]{6}$/i.test(o.bgc||'')?o.bgc:'#121216',pad:Number.isFinite(+o.pad)?Math.max(0,Math.min(120,Math.round(+o.pad))):28,scale:[1,2,3].includes(+o.scale)?+o.scale:2}}
   {const o=d.offline&&typeof d.offline==='object'?d.offline:{};s.offline={msg:typeof o.msg==='string'?o.msg.slice(0,300):'',img:typeof o.img==='string'&&/^data:image\//.test(o.img)?o.img:'',next:o.next!==false}}
-  s.roster=Array.isArray(d.roster)?d.roster.slice(0,400).filter(r=>r&&typeof r==='object').map(r=>{const o={team:String(r.team||'').slice(0,40),riot:String(r.riot||'').slice(0,40),name:String(r.name||'').slice(0,40)};if(Array.isArray(r.rk))o.rk=r.rk.slice(0,3).map(x=>String(x||'').slice(0,20));if(r.ts!=null&&r.ts!=='')o.ts=String(r.ts).slice(0,12);return o}).filter(r=>r.riot||r.name):[];
+  s.roster=Array.isArray(d.roster)?d.roster.slice(0,400).filter(r=>r&&typeof r==='object').map(r=>{const o={team:String(r.team||'').slice(0,40),riot:String(r.riot||'').slice(0,40),name:String(r.name||'').slice(0,40)};if(Array.isArray(r.rk))o.rk=r.rk.slice(0,3).map(x=>String(x||'').slice(0,20));if(r.ts!=null&&r.ts!=='')o.ts=String(r.ts).slice(0,12);if(Array.isArray(r.role)){const rl=r.role.filter(x=>['duelist','initiator','controller','sentinel','flex'].includes(x)).slice(0,5);if(rl.length)o.role=rl}return o}).filter(r=>r.riot||r.name):[];
   for(const k of ['now','board'])if(d[k]&&typeof d[k]==='object')Object.assign(s[k],d[k]);
   Object.assign(s.theme,d.theme||{});['liveC','winC','headC','gpC'].forEach(k=>{if(!/^#[0-9a-f]{6}$/i.test(s.theme[k]||''))s.theme[k]=s.theme.accent});['gpVsC','gpLbC'].forEach(k=>{if(!/^#[0-9a-f]{6}$/i.test(s.theme[k]||''))s.theme[k]=s.theme.liveC});if(!s.theme.hc1){s.theme.showLosses=false;s.theme.showCounts=false;s.theme.hc1=1}Object.assign(s.labels,d.labels||{});
   if(!d.theme&&d.accent)s.theme.accent=d.accent;
@@ -1244,7 +1244,10 @@ function parseRank(t){t=String(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(
   const m=/^(iron|ir|i|bronze|br|b|silver|silv|s|gold|g|platinum|plat|p|diamond|dia|d|ascendant|asc|a|immortal|imm|im)(\d)$/.exec(t);if(!m)return 0;const n=+m[2];if(n<1||n>3)return 0;
   const tier={iron:0,ir:0,i:0,bronze:1,br:1,b:1,silver:2,silv:2,s:2,gold:3,g:3,platinum:4,plat:4,p:4,diamond:5,dia:5,d:5,ascendant:6,asc:6,a:6,immortal:7,imm:7,im:7}[m[1]];return tier*3+n}
 function drKey(r){return normN(r.riot||r.name||'')}
-function drPool(){const seen=new Set(),out=[];(S.roster||[]).forEach(r=>{const k=drKey(r);if(!k||seen.has(k))return;seen.add(k);out.push({k,name:r.name||r.riot,riot:r.riot||'',rk:r.rk||[],ts:r.ts||''})});
+const ROLEK=['duelist','initiator','controller','sentinel','flex'],ROLEID={duelist:'dbe8757e-9e92-4ed4-b39f-9dfc589691d4',initiator:'1b47567f-8f7b-444b-aae3-b0c634622d10',controller:'4ee40330-ecdd-4f2f-98a8-eb1243428373',sentinel:'5fc02f99-4091-4486-a531-98459a3e95e9'};
+function parseRoles(v){const out=[];String(v||'').toLowerCase().split(/[,;/|&]+|\band\b/).forEach(t=>{t=t.trim();const k=ROLEK.find(r=>t.startsWith(r.slice(0,4)));if(k&&!out.includes(k))out.push(k)});return out}
+function roleIcons(rs){return (rs||[]).map(r=>ROLEID[r]?`<img class="rli" src="https://media.valorant-api.com/agents/roles/${ROLEID[r]}/displayicon.png" alt="${r}" title="${r[0].toUpperCase()+r.slice(1)}" loading="lazy" onerror="this.remove()">`:`<i class="rlf" title="Flex">FLEX</i>`).join('')}
+function drPool(){const seen=new Set(),out=[];(S.roster||[]).forEach(r=>{const k=drKey(r);if(!k||seen.has(k))return;seen.add(k);out.push({k,name:r.name||r.riot,riot:r.riot||'',rk:r.rk||[],ts:r.ts||'',role:r.role||[]})});
   (S.draft.extra||[]).forEach(x=>{const k=normN(x.name);if(!k||seen.has(k))return;seen.add(k);out.push({k,name:x.name,riot:'',rk:[],ts:'',extra:true})});return out}
 function drInfo(pl){const o=S.draft.p[pl.k]||{};const r=[0,1,2].map(i=>(o.r&&o.r[i])||parseRank(pl.rk[i]));const got=r.filter(Boolean);const avg=got.length?Math.round(got.reduce((a,b)=>a+b,0)/got.length):0;
   const tsTxt=o.ts!==undefined&&o.ts!==''?o.ts:pl.ts;const ts=parseFloat(String(tsTxt).replace(/,/g,''));return {r,avg,rp:rpOfRank(avg),ts:isFinite(ts)?ts:null,tsTxt:tsTxt||'',cap:Number.isInteger(o.cap)?o.cap:-1,pick:o.pick||''}}
@@ -1302,12 +1305,12 @@ function draftHTML(big,edit){const D=S.draft,pool=drPool();if(!pool.length&&!D.r
   teams.forEach(t=>t.keys.forEach((k,i)=>{if(i<2||shown.has(k))placed[k]=t.ti}));
   const badge=k=>{const f=info[k];if(!f||f.rp==null)return '<span class="rpb">–</span>';const tr=tierOf(f.avg);return `<span class="rpb t-${tr[1]}" title="${tr[0]}">${f.rp} RP</span>`};
   const rki=k=>{const f=info[k],n=f&&f.avg;return n?`<img class="rki" src="https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/${n+2}/smallicon.png" alt="" title="${RANKS[n-1]}" loading="lazy" onerror="this.remove()">`:''};
-  const row=p=>{const f=info[p.k],tk=placed[p.k]!=null;return `<div class="dpr${tk?' taken':''}${edit&&!tk&&tu?' clk':''}"${edit?` data-dk="${esc(p.k)}"`:''}><b>${rki(p.k)}<span>${esc(nm(p.k))}</span></b>${badge(p.k)}<span class="dar">${f.avg?RANKS[f.avg-1]:'–'}</span></div>`};
+  const row=p=>{const f=info[p.k],tk=placed[p.k]!=null;return `<div class="dpr${tk?' taken':''}${edit&&!tk&&tu?' clk':''}"${edit?` data-dk="${esc(p.k)}"`:''}><b>${rki(p.k)}<span>${esc(nm(p.k))}</span>${p.role&&p.role.length?`<span class="rlz">${roleIcons(p.role)}</span>`:''}</b>${badge(p.k)}<span class="dar">${f.avg?RANKS[f.avg-1]:'–'}</span></div>`};
   const half=Math.ceil(pool.length/2),L=pool.slice(0,half),R=pool.slice(half);
   const head='<div class="dph"><span>Player</span><span>RP</span><span>Average rank</span></div>';
   const team=t=>{const ks=t.keys,rp=ks.reduce((a,k,i)=>a+((i<2||shown.has(k))&&info[k]&&info[k].rp||0),0);
     return `<div class="dtm${tu&&tu.ti===t.ti?' act':''}${edit&&!D.res?' clk':''}"${edit?` data-dt="${t.ti}"`:''}>${tu&&tu.ti===t.ti?`<div class="donc">${tu.need==='cap'?'Picking captain':'Captain\u2019s pick'}</div>`:''}<div class="dth">${logoImg(t.ti)}<b>${esc(nameOf(t.ti))}</b></div>${Array.from({length:D.size},(_,i)=>{const on=i<ks.length&&(i<2||shown.has(ks[i]));
-      return `<div class="dsl ${i===0?'c':i===1?'p':'r'}${on?' on':''}"${edit&&on&&i<2&&!D.res?` data-du="${esc(ks[i])}" title="Click to take off the team"`:''}>${i===0?'<em>Capt</em>':''}${on?`<b>${rki(ks[i])}<span>${esc(nm(ks[i]))}</span></b>${info[ks[i]]&&info[ks[i]].rp!=null?`<span>${info[ks[i]].rp}</span>`:''}`:'<b class="q"></b>'}</div>`}).join('')}
+      return `<div class="dsl ${i===0?'c':i===1?'p':'r'}${on?' on':''}"${edit&&on&&i<2&&!D.res?` data-du="${esc(ks[i])}" title="Click to take off the team"`:''}>${i===0?'<em>Capt</em>':''}${on?`<b>${rki(ks[i])}<span>${esc(nm(ks[i]))}</span>${(()=>{const q=pool.find(z=>z.k===ks[i]);return q&&q.role&&q.role.length?`<span class="rlz">${roleIcons(q.role)}</span>`:''})()}</b>${info[ks[i]]&&info[ks[i]].rp!=null?`<span>${info[ks[i]].rp}</span>`:''}`:'<b class="q"></b>'}</div>`}).join('')}
       <div class="dtt"><span>Total RP</span><b class="${rp>capE?'over':''}">${rp} / ${capE} RP used</b></div></div>`};
   return `<div class="dboard${big?' big':''}"><div class="dpool">${head}${L.map(row).join('')}</div>
     <div class="dmid"><div class="dtitle">${esc(S.title||'Draft')} Draft</div><div class="dteams">${teams.map(team).join('')}</div></div>
@@ -2102,8 +2105,9 @@ async function sheetSync(manual){clearTimeout(sheetT);if(VIEWER||OBS||!sheetUrl)
     const h=rows[0].map(x=>x.trim().toLowerCase());let ti=h.findIndex(x=>/team/.test(x)),ri=h.findIndex(x=>/riot|valorant|tag|ign/.test(x)),ni=h.findIndex((x,i)=>i!==ti&&i!==ri&&/stream|go as|display|prefer|call|name|alias/.test(x));
     if(ti<0&&rows[0].length>=3&&ri!==2&&ni!==2&&!h[2])ti=2;
     let body=rows.slice(1);if(ri<0&&ni<0){ri=0;ni=1;ti=rows[0].length>2?2:-1;body=rows}
-    const rk=h.map((x,i)=>/rank|peak|\bact\b|v\d+a\d/.test(x)&&i!==ti&&i!==ri&&i!==ni?i:-1).filter(i=>i>=0).slice(0,3),tsi=h.findIndex((x,i)=>/tracker.*score|trn|\bscore\b/.test(x)&&i!==ti&&i!==ri&&i!==ni&&!rk.includes(i));
-    const list=body.map(x=>{const o={team:ti>=0?(x[ti]||'').trim():'',riot:ri>=0?(x[ri]||'').trim().replace(/\s*#\s*/,'#'):'',name:ni>=0?(x[ni]||'').trim():''};if(rk.length)o.rk=rk.map(i=>(x[i]||'').trim().slice(0,20));if(tsi>=0)o.ts=(x[tsi]||'').trim().slice(0,12);return o}).filter(x=>x.riot||x.name).slice(0,400);
+    const rk=h.map((x,i)=>/rank|peak|\bact\b|v\d+a\d/.test(x)&&i!==ti&&i!==ri&&i!==ni?i:-1).filter(i=>i>=0).slice(0,3),tsi=h.findIndex((x,i)=>/tracker.*score|trn|\bscore\b/.test(x)&&i!==ti&&i!==ri&&i!==ni&&!rk.includes(i)),roi=h.findIndex((x,i)=>/\brole/.test(x)&&i!==ti&&i!==ri&&i!==ni&&i!==tsi&&!rk.includes(i));
+    const cv=(x,i)=>{const v=(x[i]||'').trim();return /^#(N\/A|REF!|VALUE!|ERROR!|NAME\?|DIV\/0!|NUM!|NULL!)/i.test(v)?'':v};
+    const list=body.map(x=>{const o={team:ti>=0?cv(x,ti):'',riot:ri>=0?cv(x,ri).replace(/\s*#\s*/,'#'):'',name:ni>=0?cv(x,ni):''};if(rk.length)o.rk=rk.map(i=>cv(x,i).slice(0,20));if(tsi>=0)o.ts=cv(x,tsi).slice(0,12);if(roi>=0){const rl=parseRoles(cv(x,roi));if(rl.length)o.role=rl}return o}).filter(x=>x.riot||x.name).slice(0,400);
     const same=JSON.stringify(list)===JSON.stringify(S.roster||[]);if(!same){S.roster=list;refreshAll();renderTeams()}
     const teamsSeen=[...new Set(list.map(x=>x.team).filter(Boolean))],miss=teamsSeen.filter(t=>!Array.from({length:S.count},(_,i)=>normN(nameOf(i))).includes(normN(t)));
     sheetMsg(`${list.length} players loaded at ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}.`+(miss.length?` These teams in the sheet don't match a team name here: ${miss.join(', ')}.`:'')+(manual&&same?' No changes.':''))}
@@ -2189,6 +2193,7 @@ body.nodr a[data-p=draft]{display:none!important}
 .donc{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--ac);color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 10px;border-radius:999px;white-space:nowrap}.dboard.big .donc{font-size:14px;top:-13px}
 .dsl[data-du]{cursor:pointer}.dsl[data-du]:hover{outline:2px solid #ff6b6b;outline-offset:-2px}
 .drboardw{margin:4px 0 18px}.drset summary{cursor:pointer;font-size:15px}
+.rlz{display:inline-flex!important;gap:3px;align-items:center;flex:none!important;margin-left:2px;overflow:visible!important}.rli{width:16px;height:16px;object-fit:contain;opacity:.9}.dboard.big .rli{width:22px;height:22px}.rlf{font-style:normal;font-size:9px;font-weight:800;letter-spacing:.04em;padding:1px 4px;border-radius:4px;background:#ffffff1f;color:var(--mute);line-height:1.3}.dboard.big .rlf{font-size:12px}.dpr.taken .rlz{opacity:.35}
 .dpr.taken{background:#121217;border-color:#1f1f27}.dpr.taken b,.dpr.taken .dar{color:#5c5c6b}.dpr.taken .rpb{opacity:.35}#drView>.hint{margin-bottom:22px}.dpr.taken b{text-decoration:line-through}
 .dtg{position:absolute;right:-6px;top:-7px;font-style:normal;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;background:var(--ac);color:#fff}
 .rpb{display:block;text-align:center;font-size:11.5px;font-weight:800;padding:3px 6px;border-radius:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:color-mix(in srgb,var(--tc,#888) 22%,transparent);color:var(--tc,#bbb);border:1px solid color-mix(in srgb,var(--tc,#888) 45%,transparent)}

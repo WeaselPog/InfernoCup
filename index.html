@@ -666,7 +666,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1797912886;/*APP_V*/
+const APP_V=1797913034;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const DOCK=/[?&]dock\b/.test(location.search)&&!/[?&](obs|now|nowbox|board|games|draft)\b/.test(location.search);
 const OBS=!DOCK&&(!!window.obsstudio||/[?&](obs|now|nowbox|board|games|draft)\b/.test(location.search));if(DOCK)document.documentElement.classList.add('dock');
@@ -1245,8 +1245,8 @@ function parseRank(t){t=String(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(
   const tier={iron:0,ir:0,i:0,bronze:1,br:1,b:1,silver:2,silv:2,s:2,gold:3,g:3,platinum:4,plat:4,p:4,diamond:5,dia:5,d:5,ascendant:6,asc:6,a:6,immortal:7,imm:7,im:7}[m[1]];return tier*3+n}
 function drKey(r){return normN(r.riot||r.name||'')}
 const ROLEK=['duelist','initiator','controller','sentinel','flex'],ROLEID={duelist:'dbe8757e-9e92-4ed4-b39f-9dfc589691d4',initiator:'1b47567f-8f7b-444b-aae3-b0c634622d10',controller:'4ee40330-ecdd-4f2f-98a8-eb1243428373',sentinel:'5fc02f99-4091-4486-a531-98459a3e95e9'};
-function parseRoles(v){const out=[];String(v||'').toLowerCase().split(/[,;/|&]+|\band\b/).forEach(t=>{t=t.trim();const k=ROLEK.find(r=>t.startsWith(r.slice(0,4)));if(k&&!out.includes(k))out.push(k)});return out}
-function roleIcons(rs){return (rs||[]).map(r=>ROLEID[r]?`<img class="rli" src="https://media.valorant-api.com/agents/roles/${ROLEID[r]}/displayicon.png" alt="${r}" title="${r[0].toUpperCase()+r.slice(1)}" loading="lazy" onerror="this.remove()">`:`<i class="rlf" title="Flex">FLEX</i>`).join('')}
+function parseRoles(v){const out=[];String(v||'').toLowerCase().split(/[,;/|&]+|\band\b/).forEach(t=>{t=t.trim();const k=ROLEK.find(r=>t.startsWith(r.slice(0,4)));if(k&&!out.includes(k))out.push(k)});return ['duelist','initiator','controller','sentinel'].every(r=>out.includes(r))?['flex']:out}
+function roleIcons(rs){if(['duelist','initiator','controller','sentinel'].every(r=>(rs||[]).includes(r)))rs=['flex'];return (rs||[]).map(r=>ROLEID[r]?`<img class="rli" src="https://media.valorant-api.com/agents/roles/${ROLEID[r]}/displayicon.png" alt="${r}" title="${r[0].toUpperCase()+r.slice(1)}" loading="lazy" onerror="this.remove()">`:`<i class="rlf" title="Flex">FLEX</i>`).join('')}
 function drPool(){const seen=new Set(),out=[];(S.roster||[]).forEach(r=>{const k=drKey(r);if(!k||seen.has(k))return;seen.add(k);out.push({k,name:r.name||r.riot,riot:r.riot||'',rk:r.rk||[],ts:r.ts||'',role:r.role||[],capt:!!r.capt})});
   (S.draft.extra||[]).forEach(x=>{const k=normN(x.name);if(!k||seen.has(k))return;seen.add(k);out.push({k,name:x.name,riot:'',rk:[],ts:'',extra:true})});return out}
 function drInfo(pl){const o=S.draft.p[pl.k]||{};const r=[0,1,2].map(i=>(o.r&&o.r[i])||parseRank(pl.rk[i]));const got=r.filter(Boolean);const avg=got.length?Math.round(got.reduce((a,b)=>a+b,0)/got.length):0;

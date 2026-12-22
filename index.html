@@ -143,7 +143,7 @@ nav .btn.ico{font-size:18px;line-height:1;padding:8px 12px}
 .tsr .metal{color:var(--pc)}.tsr>span em{display:block;min-width:0}.tsr>span em>span{display:inline}
 .ovts{position:relative}.ovts>.tsb{position:absolute;inset:0;display:flex;flex-direction:column;margin:0;overflow:hidden}.ovts .tsl{flex:1 1 auto;justify-content:space-evenly}
 .fblogo{width:92px;height:92px;object-fit:contain;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--ac) 55%,transparent))}
-.fprize{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}.fprize span{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}.fprize b{font-family:var(--hf);font-weight:var(--hw);font-size:30px;line-height:1}
+.fprize{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}.fprize span{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}.money{background:linear-gradient(180deg,#d9fbe5 0%,#4ade80 45%,#16a34a 75%,#0f7a37 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.35)) drop-shadow(0 0 10px rgba(34,197,94,.35))}.dprize:has(.money){border-color:#22c55e}.fprize b{font-family:var(--hf);font-weight:var(--hw);font-size:30px;line-height:1}
 .fwatch{margin-top:12px;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--mute);text-decoration:none;flex-wrap:wrap}.fwatch svg{color:#a970ff;flex:none}.fwatch b{color:var(--ink);font-weight:700}
 .syncbar{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:60;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:min(760px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--ac);border-radius:12px;padding:12px 14px;box-shadow:0 10px 40px #000a;font-size:14px}.syncbar span{flex:1;min-width:220px}
 .shotp{width:min(1240px,100%)}#shotDlg [hidden]{display:none!important}.shotg{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;margin-top:12px}.shotset{display:flex;flex-direction:column;gap:10px}.shsub{display:flex;flex-direction:column;gap:10px;padding-left:12px;border-left:2px solid var(--line)}
@@ -666,7 +666,7 @@ if(/[?&]sheetproxy\b/.test(location.search)){window.__SP=1;const u=decodeURIComp
 </script>
 <script>
 if(!window.__SP){
-const APP_V=1797799868;/*APP_V*/
+const APP_V=1797912032;/*APP_V*/
 const KEY='bracket-builder-v1',LK='bracket-obs-conn';
 const DOCK=/[?&]dock\b/.test(location.search)&&!/[?&](obs|now|nowbox|board|games|draft)\b/.test(location.search);
 const OBS=!DOCK&&(!!window.obsstudio||/[?&](obs|now|nowbox|board|games|draft)\b/.test(location.search));if(DOCK)document.documentElement.classList.add('dock');
@@ -965,7 +965,7 @@ function topStatsHTML(){const rows=leaderRows('r',10,1);if(!rows.length)return '
   return `<div class="fb tsb"><h3>${esc(L().topStats||'Stats leaders')}</h3><div class="tsl"><div class="tsr tsh"><i></i><span></span><b>Rating</b></div>${rows.map((o,i)=>{const m=i<3?` metal pm${i+1}`:'';
     return `<div class="tsr"><i class="${m.trim()}">${i+1}</i><span class="tlink" data-team="${o.team}">${logoImg(o.team)}<em title="${esc(o.n)}"><span class="${m.trim()}">${esc(o.n)}</span></em></span><b class="tsrt">${o.r.toFixed(2)}</b></div>`}).join('')}</div></div>`}
 function finExtra(){const pr=S.draft&&S.draft.prize,tw=pubLinks().tw;let h='';
-  if(pr)h+=`<div class="fprize"><span>Prize pool</span><b class="metal pm1">${esc(pr)}</b></div>`;
+  if(pr)h+=`<div class="fprize"><span>Prize pool</span><b class="money">${esc(pr)}</b></div>`;
   if(tw)h+=`<a class="fwatch" href="${esc(tw)}" target="_blank" rel="noopener">${ICO.tw}<span>Watch live</span><b>${esc(tw.replace(/^https?:\/\/(www\.)?/,''))}</b></a>`;return h}
 function finalsHTML(){
   const k=CK,l=L(),pl=S.theme.showPlaces;let h='';
@@ -1366,7 +1366,7 @@ function draftHTML(big,edit){const D=S.draft,pool=drPool();if(!pool.length&&!D.r
       <div class="dtt"><span>Total RP</span><b class="${rp>capE?'over':''}">${rp} / ${capE} RP used</b></div></div>`};
   return `<div class="dboard${big?' big':''}"><div class="dpool">${head}${PT?secL:L.map(row).join('')}</div>
     <div class="dmid"><div class="dtitle">${esc(S.title||'Draft')} Draft</div><div class="dteams">${teams.map(team).join('')}</div></div>
-    <div class="dpool">${head}${PT?secR:R.map(row).join('')}<div class="dside">${D.prize?`<div class="dprize"><span>Total prize pool</span><b>${esc(D.prize)}</b></div>`:''}<div class="dleg"><div><i class="c"></i>Captain</div><div><i class="p"></i>Captain's choice</div><div><i class="r"></i>${PT?'Pot pick':'Placed by RP'}</div></div></div></div></div>`}
+    <div class="dpool">${head}${PT?secR:R.map(row).join('')}<div class="dside">${D.prize?`<div class="dprize"><span>Total prize pool</span><b class="money">${esc(D.prize)}</b></div>`:''}<div class="dleg"><div><i class="c"></i>Captain</div><div><i class="p"></i>Captain's choice</div><div><i class="r"></i>${PT?'Pot pick':'Placed by RP'}</div></div></div></div></div>`}
 
 function renderDraft(){if(!$('p-draft')||!$('p-draft').classList.contains('on'))return;if(VIEWER){$('drView').innerHTML=S.draft.pub?`<h2>Draft</h2><p class="hint">Captains pick one player each. ${S.draft.mode==='pots'?'Everyone else is split into pots by rank, and every team gets one player from each pot. Players not placed in their pot move down to the next one. ':'Everyone else is placed automatically. '}Teams are kept as close in RP as possible (cap ${drCapEff()} RP), with all four roles covered when possible.</p>${draftHTML(false)||'<p class="hint">The draft hasn\u2019t started yet.</p>'}`:'';return}const D=S.draft,pool=drPool(),teamsOpt=i=>Array.from({length:S.count},(_,t)=>`<option value="${t}" ${t===i?'selected':''}>${esc(nameOf(t))}</option>`).join('');
   {const mn=drPotMins(),opts=v=>[7,6,5,4,3,2,1].map(x=>`<option value="${x}"${x===v?' selected':''}>${RPNAME[x]}</option>`).join('');
